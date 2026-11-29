@@ -35,6 +35,9 @@ namespace FlowIoC.Editor.ModuleInstall
 
             EditorApplication.update -= RunOnce;
             new ModuleUpdatesStartupNotice().Run();
+
+            if (!Application.isBatchMode)
+                new ModuleLibraryArrivalsStartup().Run();
         }
     }
 
