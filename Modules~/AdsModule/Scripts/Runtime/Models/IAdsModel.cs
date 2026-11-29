@@ -58,6 +58,11 @@ namespace Modules.AdsModule.Models
 
         void SetConsent(AdsConsentVO consent);
 
+        /// <summary>The do-not-sell choice on its own; null until the game sets it.</summary>
+        bool? DoNotSell { get; }
+
+        void SetDoNotSell(bool doNotSell);
+
         void SetMuted(bool muted);
 
         /// <summary>An interstitial closed at this time: the pacing clock restarts and the session count rises.</summary>

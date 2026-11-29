@@ -57,6 +57,8 @@ namespace Modules.AnalyticsModule.AnalyticsTestModule.Services
 
         public void SetConsent(AnalyticsConsentVO consent) => Record("SetConsent " + consent);
 
+        public void ResetData() => Record("ResetData");
+
         private void Record(string call)
         {
             Calls.Add(call);

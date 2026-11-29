@@ -15,6 +15,11 @@ namespace Modules.AnalyticsModule.Models
     {
         IReadOnlyList<ProviderSlotVO> Slots { get; }
 
+        AnalyticsSettingsCVO Settings { get; }
+
+        /// <summary>CD_Analytics.HoldUntilConsent is on and no consent has come yet: nothing reaches a provider.</summary>
+        bool IsHolding { get; }
+
         bool IsLaunched { get; }
 
         string UserId { get; }
@@ -36,5 +41,8 @@ namespace Modules.AnalyticsModule.Models
         void SetConsent(AnalyticsConsentVO consent);
 
         void SetUserProperty(string name, string value);
+
+        /// <summary>Forgets the user id and the user properties; consent stays.</summary>
+        void ClearIdentity();
     }
 }

@@ -22,6 +22,8 @@ namespace Modules.ConsentModule.Services
 
         public void ShowPrivacyOptions() => _signals.ShowPrivacyOptions.Dispatch();
 
+        public void Reset() => _signals.Reset.Dispatch();
+
         public void Plug(IConsentProvider provider) => _signals.Plug.Dispatch(provider);
 
         public void Unplug(IConsentProvider provider) => _signals.Unplug.Dispatch(provider);

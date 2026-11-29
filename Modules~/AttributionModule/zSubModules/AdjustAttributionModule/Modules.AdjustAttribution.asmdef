@@ -1,0 +1,25 @@
+{
+  "name": "Modules.AdjustAttribution",
+  "references": [
+    "FlowIoC",
+    "Modules.Attribution",
+    "AdjustSdk.Scripts"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "FLOWIOC_ADJUST"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.adjust.sdk",
+      "expression": "",
+      "define": "FLOWIOC_ADJUST"
+    }
+  ],
+  "noEngineReferences": false
+}

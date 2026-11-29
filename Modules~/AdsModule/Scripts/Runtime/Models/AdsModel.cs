@@ -117,6 +117,10 @@ namespace Modules.AdsModule.Models
 
         public void SetConsent(AdsConsentVO consent) => Consent = consent;
 
+        public bool? DoNotSell { get; private set; }
+
+        public void SetDoNotSell(bool doNotSell) => DoNotSell = doNotSell;
+
         public void SetMuted(bool muted) => Muted = muted;
 
         public void MarkInterstitialShown(float time)

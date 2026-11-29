@@ -1,3 +1,4 @@
+using FlowIoC.ConsoleModule;
 using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Shared.Enums;
 
@@ -33,6 +34,14 @@ namespace Modules.AdsModule.Services
         void SetConsent(AdsConsentVO consent);
 
         void SetMuted(bool muted);
+
+        /// <summary>
+        /// The US "Do not sell or share my personal information" choice alone, leaving GDPR consent
+        /// - and the TCF string a consent form wrote - as it is. The body here is for a plug written
+        /// before the call existed: it logs that the choice is not passed on.
+        /// </summary>
+        void SetDoNotSell(bool doNotSell) =>
+            FlowLogger.Log($"DoNotSell - '{Name}' ignores do-not-sell; this provider does not implement it.");
 
         /// <summary>The SDK's own debug screen - MAX's mediation debugger. A no-op where there is none.</summary>
         void ShowDebugger();

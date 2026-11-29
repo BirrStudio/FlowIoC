@@ -20,6 +20,10 @@ namespace Modules.AnalyticsModule.Controllers
             _model.SetUserId(_userId);
             FlowLogger.Log($"SetUserId - {_userId}");
 
+            // Held until consent: the id is current and goes out with the consent.
+            if (_model.IsHolding)
+                return;
+
             foreach (ProviderSlotVO slot in _model.Slots)
             {
                 if (slot.State != AnalyticsProviderState.Ready)

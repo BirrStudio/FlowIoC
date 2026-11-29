@@ -87,6 +87,8 @@ namespace Modules.AdsModule.MockAdsModule.Services
 
         public void SetMuted(bool muted) => FlowLogger.Log($"SetMuted - mock {muted}");
 
+        public void SetDoNotSell(bool doNotSell) => FlowLogger.Log($"SetDoNotSell - mock {doNotSell}");
+
         public void ShowDebugger() => FlowLogger.Log("ShowDebugger - the mock has no debugger");
     }
 }

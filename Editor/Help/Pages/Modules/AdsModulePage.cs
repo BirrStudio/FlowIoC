@@ -58,7 +58,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.SubHeading("What it gives you");
             painter.Bullet(
                 "IAdsService: ShowRewarded and ShowInterstitial with a placement and a callback, IsReady "
-                + "for a button, SetConsent, SetAdsRemoved, SetMuted. A Service, so any module references "
+                + "for a button, SetConsent, SetDoNotSell, SetAdsRemoved, SetMuted. A Service, so any module references "
                 + "Modules.Ads and injects it.");
             painter.Bullet(
                 "A socket: IAdsProvider, one mediation SDK. The shipped AppLovin MAX plug compiles only "
@@ -68,18 +68,20 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "retried with backoff, the next ad loaded after every close, interstitials paced and "
                 + "skipped once ads are removed, a show nobody answers timed out.");
             painter.Bullet(
-                "Five steps a game binds: Commands.ShowRewarded (releases only when the reward was "
+                "Six steps a game binds: Commands.ShowRewarded (releases only when the reward was "
                 + "earned), Commands.ShowInterstitial (always releases), Commands.SetConsent, "
-                + "Commands.SetAdsRemoved, Commands.Initialize.");
+                + "Commands.SetDoNotSell, Commands.SetAdsRemoved, Commands.Initialize.");
             painter.Bullet(
                 "Outgoing signals for what the whole game cares about: ReadyChanged, Opened, Closed, "
-                + "Failed, RevenuePaid.");
+                + "RewardGranted (the placement, once per rewarded show, at its close), Failed, RevenuePaid.");
 
             painter.Space();
             painter.Note(
-                "The module resolves no consent. A game in the EEA runs the Consent module - or MAX's own "
-                + "flow, enabled in the Integration Manager - and hands the answer to Commands.SetConsent; "
-                + "until then the SDK runs with its own default.");
+                "The module resolves no consent. A game in the EEA runs the Consent module - with the UMP "
+                + "plug, or the MAX plug over MAX's own flow - and hands the answer on. With a form that "
+                + "answers Granted or Denied that is Commands.SetConsent; with a TCF form (UMP, or MAX's "
+                + "flow) it is nothing, because MAX reads the TCF string and SetConsent would override it, "
+                + "and the US do-not-sell choice goes alone through Commands.SetDoNotSell.");
         }
 
         private void DrawSetup(HelpPainter painter)
@@ -175,7 +177,8 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.SubHeading("The button, the audio, the revenue");
             painter.Bullet("A watch-ad button reads IsReady(AdFormat.Rewarded) when it opens and follows Outgoing.ReadyChanged while it is open.");
             painter.Bullet("A Connector carries Outgoing.Opened and Closed to the audio module's mute and unmute.");
-            painter.Bullet("A Connector carries Outgoing.RevenuePaid to the module that logs analytics, whose Command builds the ad_impression event from AdRevenueVO.");
+            painter.Bullet("A Connector carries Outgoing.RevenuePaid to the module that logs analytics, whose Command builds the ad_impression event from AdRevenueVO, and to Attribution's TrackAdRevenue.");
+            painter.Bullet("A Connector carries Outgoing.RewardGranted to whatever counts rewarded views - an attribution event every tenth view, say.");
             painter.Bullet("SetAdsRemoved(true) after the purchase and again at boot from the save; the module persists nothing.");
         }
 
@@ -192,6 +195,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "    void Show(AdFormat format, string placement);\n"
                 + "    void SetConsent(AdsConsentVO consent);\n"
                 + "    void SetMuted(bool muted);\n"
+                + "    void SetDoNotSell(bool doNotSell);   // default body: logs and ignores\n"
                 + "    void ShowDebugger();\n"
                 + "}\n"
                 + "\n"
@@ -243,7 +247,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.SubHeading("Shipped: AppLovin MAX");
             painter.Bullet("Assembly Modules.AppLovinMaxAds, define FLOWIOC_APPLOVIN_MAX from a version define on com.applovin.mediation.ads; references MaxSdk.Scripts.");
             painter.Bullet("CD_AppLovinMaxAds with the four ad unit ids, filed in AdsServiceRoot's Shared Scriptables.");
-            painter.Bullet("Consent as SetHasUserConsent and SetDoNotSell; the age-restricted flag is the dashboard's in MAX 8.");
+            painter.Bullet("Consent as SetHasUserConsent and SetDoNotSell, and Commands.SetDoNotSell as MaxSdk.SetDoNotSell alone, leaving the TCF string as MAX's flow wrote it; the age-restricted flag is the dashboard's in MAX 8.");
             painter.Bullet("In the Editor MAX shows its stub ads, so the whole callback path runs without a phone.");
         }
     }

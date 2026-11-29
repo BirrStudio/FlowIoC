@@ -19,5 +19,8 @@ namespace Modules.ConsentModule.Data.ValueObjects
 
         [Tooltip("Editor and Development Build with no provider plugged, on iOS: what the stand-in answers for the tracking prompt.")]
         public TrackingStatus DevelopmentTracking = TrackingStatus.Authorized;
+
+        [Tooltip("Editor and Development Build with no provider plugged: the country the stand-in reports, ISO 3166 alpha-2. Empty: none.")]
+        public string DevelopmentCountryCode = "US";
     }
 }

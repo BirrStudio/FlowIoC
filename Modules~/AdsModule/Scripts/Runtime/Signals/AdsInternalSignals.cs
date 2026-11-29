@@ -30,6 +30,7 @@ namespace Modules.AdsModule.Signals
         public Signal<AdFormat> Closed = new();
         public Signal<AdRevenueVO> RevenuePaid = new();
         public Signal<AdsConsentVO> SetConsent = new();
+        public Signal<bool> SetDoNotSell = new();
         public Signal<bool> SetAdsRemoved = new();
         public Signal<bool> SetMuted = new();
         public Signal ShowDebugger = new();

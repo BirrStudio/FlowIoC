@@ -11,7 +11,7 @@ namespace Modules.ConsentModule.Services
     /// socket is empty. It shows nothing and answers at once from CD_Consent, so the flow after
     /// consent runs before an SDK is chosen. A release build does not have it.
     /// </summary>
-    internal class DevelopmentConsentProvider : IConsentProvider, ITrackingProvider
+    internal class DevelopmentConsentProvider : ICountryConsentProvider, ITrackingProvider
     {
         private readonly ConsentSettingsCVO _settings;
 
@@ -28,6 +28,13 @@ namespace Modules.ConsentModule.Services
 #endif
 
         public void ShowPrivacyOptions(Action<ConsentStatus> done) => done(_settings.DevelopmentConsent);
+
+        public string ReadCountryCode() => _settings.DevelopmentCountryCode ?? string.Empty;
+
+        /// <summary>The stand-in stores nothing: answering from CD_Consent again is what a first install sees.</summary>
+        public void Reset()
+        {
+        }
     }
 }
 

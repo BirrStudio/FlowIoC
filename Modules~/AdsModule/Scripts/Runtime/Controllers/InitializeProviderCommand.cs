@@ -34,6 +34,9 @@ namespace Modules.AdsModule.Controllers
                 if (_model.Consent.HasValue)
                     provider.SetConsent(_model.Consent.Value);
 
+                if (_model.DoNotSell.HasValue)
+                    provider.SetDoNotSell(_model.DoNotSell.Value);
+
                 provider.Initialize(_listener);
             }
             catch (Exception exception)

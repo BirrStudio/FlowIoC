@@ -10,7 +10,8 @@ analytics, event, log event, track, tracking, user property, user id, consent, p
 socket, Firebase, Facebook, funnel, IAnalyticsService, IAnalyticsProvider, AnalyticsEventVO
 
 ## Using it
-1. `AnalyticsServiceRoot` into the scene the game boots from, Initialize Order -85.
+1. `AnalyticsServiceRoot` into the scene the game boots from, Initialize Order -85. `CD_Analytics`
+   ships filed on its adapter: `HoldUntilConsent` (off).
 2. The SDKs the game wants, their own setup done, and their define where the plug's card says so.
 3. On the Root, Add Sub Context: `FirebaseAnalyticsServiceContext`, `FacebookAnalyticsServiceContext`,
    or the game's own `[AllowAsSubContext]` context that plugs its own `IAnalyticsProvider` - and
@@ -24,6 +25,16 @@ socket, Firebase, Facebook, funnel, IAnalyticsService, IAnalyticsProvider, Analy
    Nothing in the Connector.
 5. One `SetConsent` from wherever consent is resolved, `SetUserId` once the player is known,
    `SetUserProperty` for what the dashboards segment on - the A/B group, the player level.
+6. A "Delete my data" flow binds `IAnalyticsService.Commands.ResetData`: Firebase clears the
+   device's analytics data and gets a new app instance id, so the events after it no longer link
+   to the old player. What the SDKs' servers already hold is not touched.
+7. A game whose consent form answers after boot - MAX's flow, UMP - and that must not collect
+   before it, files a copy of `CD_Analytics` with `HoldUntilConsent` on: no provider is handed an
+   event, a user id or a user property until the first `SetConsent`, then the consent goes first
+   and the rest follows in order. For Firebase's own events (`first_open`, `session_start`) to wait
+   too, the game ships `firebase_analytics_collection_enabled=false` in its AndroidManifest and
+   `FIREBASE_ANALYTICS_COLLECTION_ENABLED=NO` in Info.plist; the plug switches collection on after
+   it applies the consent.
 
 ## Decisions
 - **A Service with a socket, not a listener.** HitNPoP's analytics module bound the signal holders
@@ -47,10 +58,30 @@ socket, Firebase, Facebook, funnel, IAnalyticsService, IAnalyticsProvider, Analy
 - **Providers plug in Setup, the service initializes in Launch.** Every Setup in the scene runs
   before any Launch, so every plug listed on the Root has plugged by then. A provider plugged
   later is initialized at once and sees events from then on.
+- **A reset forgets the identity, not the consent.** `ResetData` clears the user id and the user
+  properties the module would hand a provider coming up, drops every queued event, resets a Ready
+  provider at once and one still coming up first at its flush. Consent stays: it is the device's
+  current answer. A provider with no reset - Facebook, or a plug written before the call - keeps
+  its data and logs that it does, through `IAnalyticsProvider.ResetData`'s default body.
 - **Consent handed on, never resolved.** `AnalyticsConsentVO` is Google Consent Mode's four flags;
   the consent form and the ATT prompt are another module's.
-- **No `Scripts/Signals`, no `Scripts/Shared`, no asset, no event vocabulary.** The interface is
-  the whole surface; the queue absorbs the only wait; a game keeps its names beside its Commands.
+- **Held until consent, by choice.** Firebase on mobile has no default consent per region:
+  denied everywhere loses the first minutes of every install, granted everywhere collects in the
+  EEA before the form answers. `HoldUntilConsent` waits instead - each provider queues as if it
+  were still coming up, the per-slot cap and drop report included - and the first `SetConsent`
+  flushes every ready provider the way one that just came up is flushed: consent, user id,
+  properties, events. A second consent only re-applies itself. `ResetData` drops the held events
+  like any queue. Off by default, so a game without a late form is unchanged.
+- **The Firebase plug switches collection on after consent.** `SetConsent` then
+  `SetAnalyticsCollectionEnabled(true)`; both persist across launches in Firebase. The manifest
+  and plist entries that keep collection off until then are the game's: the plug does not write
+  into the game's AndroidManifest or Info.plist. With neither entry collection is already on and
+  the call changes nothing. Its `ResetData` puts both back - every consent type denied, collection
+  off - because Firebase keeps them across launches and would otherwise collect on the old answer
+  before the player is asked again; the next `SetConsent` switches collection on.
+- **No `Scripts/Signals`, no `Scripts/Shared`, no event vocabulary.** The interface is the whole
+  surface; the queue absorbs the only wait; a game keeps its names beside its Commands.
+  `CD_Analytics` carries the one setting.
 - **The Firebase plug asks the dependency check again when it faults.** A second Firebase SDK in
   the game (Crashlytics, Messaging) runs the same check at boot, and Firebase answers a concurrent
   call with a faulted task ("Don't call other Firebase functions while CheckDependencies is
@@ -73,8 +104,10 @@ socket, Firebase, Facebook, funnel, IAnalyticsService, IAnalyticsProvider, Analy
 - No typed helpers for purchase, ad revenue or progression events.
 - No panel; the test scene's label is the one view of the slots.
 - Consent is not remembered across sessions; the game's consent flow re-applies it at boot.
+- Whether Firebase still logs `first_open` when collection is switched on after a first launch
+  that had it off is undocumented; check it in DebugView on a device.
 
-Version: 1.1.3
+Version: 1.2.1
 
 <!-- FLOWIOC:BEGIN version=1 hash=a661cbea | generated by Tools/FlowIoC/Module Scanner - do not edit inside this block -->
 **Kind** Main · **Assemblies** Modules.Analytics

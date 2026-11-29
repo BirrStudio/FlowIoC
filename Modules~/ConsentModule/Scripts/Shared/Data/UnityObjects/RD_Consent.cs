@@ -26,5 +26,12 @@ namespace Modules.ConsentModule.Shared.Data.UnityObjects
             _current = consent;
             _isResolved = true;
         }
+
+        /// <summary>Written by the consent module only, after a Reset: unresolved again.</summary>
+        public void Clear()
+        {
+            _current = new ConsentVO(Enums.ConsentStatus.Unknown, Enums.TrackingStatus.NotApplicable, false);
+            _isResolved = false;
+        }
     }
 }

@@ -56,6 +56,17 @@ namespace Modules.ConsentModule.UmpConsentModule.Services
             });
         }
 
+        /// <summary>
+        /// "Delete my data": UMP forgets its consent state - a call Google documents for testing, and
+        /// the one that makes the next launch show the form like a first install - and the IAB TCF
+        /// keys go too, so no ad SDK reads the old answer before the form runs again.
+        /// </summary>
+        public void Reset()
+        {
+            ConsentInformation.Reset();
+            new TcfStorage().ClearKeys();
+        }
+
         /// <summary>UMP writes it where each platform's TCF string lives; GMA's ApplicationPreferences reads both.</summary>
         public string ReadPurposeConsents() => ApplicationPreferences.GetString("IABTCF_PurposeConsents") ?? string.Empty;
 

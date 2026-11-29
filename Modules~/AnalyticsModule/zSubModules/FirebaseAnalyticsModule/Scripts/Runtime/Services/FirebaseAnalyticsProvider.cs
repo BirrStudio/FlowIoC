@@ -106,7 +106,15 @@ namespace Modules.AnalyticsModule.FirebaseAnalyticsModule.Services
 
         public void SetUserId(string userId) => FirebaseAnalytics.SetUserId(userId);
 
-        public void SetConsent(AnalyticsConsentVO consent) =>
+        /// <summary>
+        /// The consent, then collection switched on. A game that waits for consent ships
+        /// firebase_analytics_collection_enabled=false (AndroidManifest) and
+        /// FIREBASE_ANALYTICS_COLLECTION_ENABLED=NO (Info.plist), so Firebase's own events wait too;
+        /// collection starts here, once consent is in. Firebase keeps both across launches.
+        /// Without those two entries collection is already on and the call changes nothing.
+        /// </summary>
+        public void SetConsent(AnalyticsConsentVO consent)
+        {
             FirebaseAnalytics.SetConsent(new Dictionary<ConsentType, ConsentStatus>
             {
                 {ConsentType.AnalyticsStorage, Status(consent.AnalyticsStorage)},
@@ -114,6 +122,29 @@ namespace Modules.AnalyticsModule.FirebaseAnalyticsModule.Services
                 {ConsentType.AdUserData, Status(consent.AdUserData)},
                 {ConsentType.AdPersonalization, Status(consent.AdPersonalization)}
             });
+
+            FirebaseAnalytics.SetAnalyticsCollectionEnabled(true);
+        }
+
+        /// <summary>
+        /// Clears the analytics data on the device and resets the app instance id; what Firebase's
+        /// servers hold stays. Firebase keeps the consent and the collection switch across launches,
+        /// so both go back too - every consent type denied, collection off - or the next launch would
+        /// collect on the old answer before the player has been asked again. The next SetConsent
+        /// switches collection on.
+        /// </summary>
+        public void ResetData()
+        {
+            FirebaseAnalytics.ResetAnalyticsData();
+            FirebaseAnalytics.SetConsent(new Dictionary<ConsentType, ConsentStatus>
+            {
+                {ConsentType.AnalyticsStorage, ConsentStatus.Denied},
+                {ConsentType.AdStorage, ConsentStatus.Denied},
+                {ConsentType.AdUserData, ConsentStatus.Denied},
+                {ConsentType.AdPersonalization, ConsentStatus.Denied}
+            });
+            FirebaseAnalytics.SetAnalyticsCollectionEnabled(false);
+        }
 
         private Parameter ToParameter(AnalyticsParameterVO parameter) => parameter.Kind switch
         {

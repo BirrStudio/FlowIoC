@@ -53,19 +53,20 @@ namespace FlowIoC.Editor.Help.Pages.Modules
         {
             painter.SubHeading("What it gives you");
             painter.Bullet(
-                "IConsentService: IsResolved, Current, Request, ShowPrivacyOptions. A Service, so any "
-                + "module references Modules.Consent and injects it.");
+                "IConsentService: IsResolved, Current, Request, ShowPrivacyOptions, Reset. A Service, so "
+                + "any module references Modules.Consent and injects it.");
             painter.Bullet(
                 "Two sockets: IConsentProvider for the consent form and ITrackingProvider for the "
-                + "tracking prompt. The Google UMP and Apple ATT plugs ship, each compiled only when its "
-                + "SDK is in the project.");
+                + "tracking prompt. The Google UMP, Apple ATT and AppLovin MAX plugs ship, each compiled "
+                + "only when its SDK is in the project.");
             painter.Bullet(
-                "Two steps a game binds: Commands.Request, when CD_Consent.RequestOnLaunch is off, and "
-                + "Commands.ShowPrivacyOptions, for a settings button.");
+                "Three steps a game binds: Commands.Request, when CD_Consent.RequestOnLaunch is off, "
+                + "Commands.ShowPrivacyOptions, for a settings button, and Commands.Reset, for a "
+                + "\"Delete my data\" flow.");
             painter.Bullet(
                 "ConsentVO with Google consent mode's four flags - AdStorage, AdUserData, AdPersonalization, "
-                + "AnalyticsStorage - plus CanPersonalise and CanTrack, announced on Outgoing.Resolved and "
-                + "filed in RD_Consent for a module that reads it later.");
+                + "AnalyticsStorage - plus CanPersonalise, CanTrack and the CountryCode a plug reports, "
+                + "announced on Outgoing.Resolved and filed in RD_Consent for a module that reads it later.");
 
             painter.Separator();
             painter.SubHeading("When it decides");
@@ -96,7 +97,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 "ConsentServiceRoot into the scene the game boots from, Initialize Order -86, ahead of "
                 + "Analytics and Ads. CD_Consent ships filed on its adapter: RequestOnLaunch (on), "
                 + "ReleaseConsentWithoutPlug (Denied), DevelopmentConsent (Granted), DevelopmentTracking "
-                + "(Authorized); RD_Consent ships in its Shared Scriptables.");
+                + "(Authorized), DevelopmentCountryCode (US); RD_Consent ships in its Shared Scriptables.");
             painter.Image(_images.Get("ConsentRootHierarchy.png"),
                 "ConsentServiceRoot in MainScene, in the Services band.");
             painter.Image(_images.Get("ConsentRootAdapter.png"),
@@ -106,8 +107,8 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.SubHeading("The plug");
             painter.Note(
                 "Important: a plug is an entry on ConsentServiceRoot's Sub Context Types with AutoSetup "
-                + "on - UmpConsentServiceContext for the form, AttTrackingServiceContext for the iOS "
-                + "prompt. With none, a release build answers ReleaseConsentWithoutPlug - Denied as shipped "
+                + "on - UmpConsentServiceContext for the form and AttTrackingServiceContext for the iOS "
+                + "prompt, or MaxConsentServiceContext alone, which takes both from MAX's own flow. With none, a release build answers ReleaseConsentWithoutPlug - Denied as shipped "
                 + "- for every player: the error is the only report, and neither personalised ads nor "
                 + "analytics run. A tester build without the SDK sets NotRequired there.");
             painter.Note(
@@ -122,6 +123,11 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 "Important: copy CD_Ads, turn InitializeOnLaunch off, and file the copy on AdsServiceRoot "
                 + "in place of the shipped one. Left on, the ad SDK starts before the form is answered and "
                 + "nothing reports it; the Connector sequence on the Usage tab initializes it instead.");
+            painter.Note(
+                "Important: with the MAX plug it is the other way round. MAX shows the form while it "
+                + "initializes, so Ads starts first - the shipped CD_Ads, InitializeOnLaunch on. With the "
+                + "copy above, consent waits for MAX and MAX for consent, and the boot hangs; the plug's "
+                + "warning after ten seconds is the only report.");
         }
 
         private void DrawUsage(HelpPainter painter)
@@ -155,17 +161,42 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "    .ToSequence<IAnalyticsService.Commands.SetConsent>()\n"
                 + "    .ToSequence<IAdsService.Commands.Initialize>();",
                 "With a plug that answers Granted or Denied - your own form, or the stand-ins.");
+            painter.Code(
+                "CommandBinder.Bind(_consent.Outgoing.Resolved)\n"
+                + "    .ToSequence<ToAnalyticsConsentCommand>()\n"
+                + "    .ToSequence<IAnalyticsService.Commands.SetConsent>()\n"
+                + "    .ToSequence<IAttributionService.Commands.Initialize>();",
+                "With the MAX plug: Ads is already up, so the sequence hands it nothing.");
             painter.Paragraph(
                 "Resolved goes out again after the privacy options answer; the second Initialize is "
                 + "logged and ignored.");
 
             painter.Separator();
-            painter.SubHeading("The privacy button");
+            painter.SubHeading("The privacy buttons");
             painter.Paragraph(
-                "A settings screen shows it when RD_Consent.Current.PrivacyOptionsRequired is set, and "
-                + "binds the click to the shipped step:");
+                "A settings screen shows the privacy options button when "
+                + "RD_Consent.Current.PrivacyOptionsRequired is set, and binds the click to the shipped step:");
             painter.Code(
                 "CommandBinder.Bind(_signals.Incoming.PrivacyClicked).ToSequence<IConsentService.Commands.ShowPrivacyOptions>();");
+            painter.Paragraph(
+                "A US \"Your Privacy Choices\" button shows when RD_Consent.Current.CountryCode is \"US\" - "
+                + "the MAX plug reports it, the stand-in takes it from CD_Consent.DevelopmentCountryCode - "
+                + "and hands the choice to IAdsService.Commands.SetDoNotSell and "
+                + "IAttributionService.Commands.SetThirdPartySharing.");
+
+            painter.Separator();
+            painter.SubHeading("Delete my data");
+            painter.Paragraph(
+                "Commands.Reset: the plug forgets the stored answer - UMP's own reset and every IABTCF_ "
+                + "and IABGPP_ key, which live in the app's default SharedPreferences and NSUserDefaults, "
+                + "not in PlayerPrefs - and RD_Consent is unresolved again. Nothing asks again this "
+                + "session: the next launch asks like a first install. The ATT answer is the system's and "
+                + "stays.");
+            painter.Note(
+                "Google documents UMP's reset for testing; it is the one call that makes UMP show the "
+                + "form again, which is what deleting the player's data needs. ShowPrivacyOptions refuses "
+                + "an unresolved answer, so after a Reset ask again first - the scene reloaded, or "
+                + "Commands.Request.");
         }
 
         private void DrawProviders(HelpPainter painter)
@@ -187,6 +218,15 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.Bullet(
                 "AttTrackingServiceContext - Apple ATT. A status already decided is answered without "
                 + "the prompt; off an iPhone the answer is NotApplicable.");
+            painter.Bullet(
+                "MaxConsentServiceContext - AppLovin MAX's Terms and Privacy Policy flow, both sockets. "
+                + "It shows nothing: it waits for MAX to initialize - or answers at once when MAX already "
+                + "is - and reads the geography, the TCF answer, the ATT status and the country MAX "
+                + "gathered. GDPR with a TCF string is Recorded, GDPR without one Unknown (the form is "
+                + "needed), elsewhere NotRequired; the privacy options are MAX's own CMP.");
+            painter.Paragraph(
+                "A plug that knows the player's country implements ICountryConsentProvider beside "
+                + "IConsentProvider; Reset has a default body, so a plug written before it keeps compiling.");
 
             painter.Separator();
             painter.SubHeading("Your own plug");

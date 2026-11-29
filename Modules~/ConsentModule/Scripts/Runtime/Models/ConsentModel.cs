@@ -26,6 +26,7 @@ namespace Modules.ConsentModule.Models
         private TrackingStatus _tracking;
         private bool _privacyOptionsRequired;
         private string _purposes = string.Empty;
+        private string _countryCode = string.Empty;
 
         public bool IsPostConstructed { get; set; }
 
@@ -94,9 +95,25 @@ namespace Modules.ConsentModule.Models
 
         public void SetPurposes(string purposeConsents) => _purposes = purposeConsents ?? string.Empty;
 
+        public void SetCountryCode(string countryCode) => _countryCode = countryCode ?? string.Empty;
+
+        public void Clear()
+        {
+            _consent = ConsentStatus.Unknown;
+            _tracking = TrackingStatus.NotApplicable;
+            _privacyOptionsRequired = false;
+            _purposes = string.Empty;
+            _countryCode = string.Empty;
+            Current = new ConsentVO(ConsentStatus.Unknown, TrackingStatus.NotApplicable, false);
+            IsResolved = false;
+
+            if (_published != null)
+                _published.Clear();
+        }
+
         public ConsentVO Publish()
         {
-            Current = new ConsentVO(_consent, _tracking, _privacyOptionsRequired, _purposes);
+            Current = new ConsentVO(_consent, _tracking, _privacyOptionsRequired, _purposes, _countryCode);
             IsResolved = true;
 
             if (_published != null)

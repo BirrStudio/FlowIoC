@@ -24,6 +24,13 @@ namespace Modules.AnalyticsModule.Services
         /// <summary>Handed on to every provider as given; the module resolves nothing.</summary>
         void SetConsent(AnalyticsConsentVO consent);
 
+        /// <summary>
+        /// "Delete my data": every provider forgets its device data and identity, and the module
+        /// forgets the user id and the user properties it would hand a provider coming up. Consent
+        /// stays - it is the device's current answer.
+        /// </summary>
+        void ResetData();
+
         /// <summary>Called by a provider's hosted context in its Setup. A provider plugged after Launch is initialized at once.</summary>
         void Plug(IAnalyticsProvider provider);
 

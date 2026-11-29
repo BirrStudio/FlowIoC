@@ -43,6 +43,12 @@ namespace Modules.ConsentModule.Models
         /// <summary>The TCF purposes the form recorded; empty for a form that is not TCF.</summary>
         void SetPurposes(string purposeConsents);
 
+        /// <summary>The country the provider reported; empty when it reports none.</summary>
+        void SetCountryCode(string countryCode);
+
+        /// <summary>Forgets every answer and the result, RD_Consent's too: IsResolved is false again.</summary>
+        void Clear();
+
         /// <summary>Takes the answers so far as the result and writes it into RD_Consent.</summary>
         ConsentVO Publish();
     }

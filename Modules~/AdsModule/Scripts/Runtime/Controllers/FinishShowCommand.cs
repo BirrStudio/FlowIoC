@@ -14,7 +14,7 @@ namespace Modules.AdsModule.Controllers
     /// <summary>
     /// The ad left the screen: the outcome is decided from what was heard - Rewarded, Completed
     /// for an interstitial, Dismissed for a rewarded ad without its reward - the game hears
-    /// Closed, the asker is answered, and the next ad of the format is loaded. A callback that
+    /// Closed, and RewardGranted for a rewarded one, the asker is answered, and the next ad of the format is loaded. A callback that
     /// throws is reported once and does not stop the reload.
     /// </summary>
     internal class FinishShowCommand : Command
@@ -50,6 +50,9 @@ namespace Modules.AdsModule.Controllers
 
             _model.EndShow();
             _ads.Outgoing.Closed.Dispatch(_format, current.Placement);
+
+            if (outcome == AdOutcome.Rewarded)
+                _ads.Outgoing.RewardGranted.Dispatch(current.Placement);
 
             try
             {

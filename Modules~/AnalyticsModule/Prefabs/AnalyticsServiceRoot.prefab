@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8722526290139423812}
   - component: {fileID: 1682039017670191483}
+  - component: {fileID: 7531022994954752241}
   m_Layer: 0
   m_Name: AnalyticsServiceRoot
   m_TagString: Untagged
@@ -52,3 +53,32 @@ MonoBehaviour:
   AutoSetup: 1
   AutoLaunch: 1
   IsTest: 0
+  references:
+    version: 2
+    RefIds: []
+--- !u!114 &7531022994954752241
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7904428281543688210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f39bbf08b2e417abc79bcaf1de79c9d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FlowIoC::FlowIoC.BaseModule.Adapters.RootAdapter
+  _scriptableMap:
+    m_Keys:
+    - CD_Analytics
+    m_Values:
+    - {fileID: 11400000, guid: 0ee6df7e78e55064d852ee1f9588a6cc, type: 2}
+  _sharedScriptableMap:
+    m_Keys: []
+    m_Values: []
+  _monoMap:
+    m_Keys: []
+    m_Values: []
+  _sharedMonoMap:
+    m_Keys: []
+    m_Values: []

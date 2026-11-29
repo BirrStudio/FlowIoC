@@ -70,8 +70,9 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "the count reported - and the current consent, user id and properties applied at that "
                 + "moment, consent first.");
             painter.Bullet(
-                "Three steps a game binds: Commands.Log with a fixed event, Commands.SetUserProperty, "
-                + "Commands.SetConsent after the step that resolved it.");
+                "Four steps a game binds: Commands.Log with a fixed event, Commands.SetUserProperty, "
+                + "Commands.SetConsent after the step that resolved it, and Commands.ResetData for a "
+                + "\"Delete my data\" flow.");
             painter.Bullet(
                 "Every event, plug and state change on the module's channel, so a flow reads in the Flow "
                 + "Console with no SDK at all.");
@@ -79,15 +80,18 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.Space();
             painter.Note(
                 "The module resolves no consent. A game in the EEA needs a consent flow of its own and "
-                + "one SetConsent call; until then each SDK runs with its own default.");
+                + "one SetConsent call; until then each SDK runs with its own default - unless "
+                + "CD_Analytics.HoldUntilConsent holds everything until that call (the Setup tab).");
         }
 
         private void DrawSetup(HelpPainter painter)
         {
             painter.SubHeading("The Root");
-            painter.Bullet("AnalyticsServiceRoot into the scene the game boots from, Initialize Order -85. No adapter, no asset.");
+            painter.Bullet("AnalyticsServiceRoot into the scene the game boots from, Initialize Order -85. CD_Analytics ships filed on its adapter: HoldUntilConsent (off).");
             painter.Image(_images.Get("AnalyticsRootHierarchy.png"),
                 "The Root in the scene, beside the other Roots; the test scene shown.");
+            painter.Image(_images.Get("AnalyticsRootAdapter.png"),
+                "Its adapter as it ships: CD_Analytics in the Scriptable Map.");
 
             painter.Separator();
             painter.SubHeading("The plugs");
@@ -110,6 +114,20 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 "The SDKs' own setup is theirs: google-services.json and GoogleService-Info.plist for "
                 + "Firebase, the App ID in FacebookSettings for Facebook. The module cannot see whether "
                 + "they are there; the SDK reports what it will at initialize.");
+
+            painter.Separator();
+            painter.SubHeading("Waiting for consent");
+            painter.Paragraph(
+                "A game whose consent form answers after boot - MAX's flow, UMP - files a copy of "
+                + "CD_Analytics with HoldUntilConsent on. No plug is handed an event, a user id or a user "
+                + "property until the first SetConsent; then each gets the consent first and the rest in "
+                + "order, capped at 200 events a plug. A later SetConsent only re-applies itself.");
+            painter.Note(
+                "Important: HoldUntilConsent holds the module's calls, not Firebase's own events. For "
+                + "first_open and session_start to wait too, ship firebase_analytics_collection_enabled=false "
+                + "in the AndroidManifest and FIREBASE_ANALYTICS_COLLECTION_ENABLED=NO in Info.plist; the "
+                + "plug switches collection on right after it applies the consent. Without those two "
+                + "entries Firebase collects from the first launch, and nothing reports it.");
 
             painter.Separator();
             painter.SubHeading("Order");
@@ -148,6 +166,20 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + ".ToSequence<ResolveConsentCommand>()\n"
                 + ".ToSequence<IAnalyticsService.Commands.SetConsent>()",
                 "Current values: a plug that comes up later receives them at its flush, consent first.");
+
+            painter.Separator();
+            painter.SubHeading("Delete my data");
+            painter.Code(
+                "CommandBinder.Bind(_signals.Incoming.DeleteMyData)\n"
+                + "    .ToSequence<IAnalyticsService.Commands.ResetData>()\n"
+                + "    .ToSequence<IConsentService.Commands.Reset>()\n"
+                + "    .ToSequence<IAttributionService.Commands.ForgetDevice>();",
+                "Firebase clears the device's analytics data and gets a new app instance id, its stored "
+                + "consent goes back to denied and collection off until the next SetConsent; the module "
+                + "forgets the user id, the user properties and every queued event.");
+            painter.Paragraph(
+                "What the SDKs' servers already hold is not touched. A plug with no reset - Facebook, or one "
+                + "written before the call - keeps its data and logs that it does.");
         }
 
         private void DrawProviders(HelpPainter painter)
@@ -162,6 +194,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "    void SetUserProperty(string name, string value);\n"
                 + "    void SetUserId(string userId);\n"
                 + "    void SetConsent(AnalyticsConsentVO consent);\n"
+                + "    void ResetData();   // default body: logs that the data stays\n"
                 + "}",
                 "Until ready reports, the service queues for the plug; a false report drops the queue.");
 
@@ -169,15 +202,15 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.SubHeading("Your own plug");
             painter.Code(
                 "[AllowAsSubContext]\n"
-                + "public class AdjustAnalyticsServiceContext : Context\n"
+                + "public class MyAnalyticsServiceContext : Context\n"
                 + "{\n"
                 + "    private IAnalyticsService _analytics;\n"
-                + "    private AdjustAnalyticsProvider _provider;\n\n"
+                + "    private MyAnalyticsProvider _provider;\n\n"
                 + "    public override void Setup()\n"
                 + "    {\n"
                 + "        base.Setup();\n"
                 + "        _analytics = InjectionBinderCrossContext.GetInstance<IAnalyticsService>();\n"
-                + "        _provider  = new AdjustAnalyticsProvider();\n"
+                + "        _provider  = new MyAnalyticsProvider();\n"
                 + "        _analytics.Plug(_provider);\n"
                 + "    }\n\n"
                 + "    public override void DestroyContext()\n"

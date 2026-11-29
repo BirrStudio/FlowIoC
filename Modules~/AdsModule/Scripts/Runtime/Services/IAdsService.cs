@@ -35,6 +35,13 @@ namespace Modules.AdsModule.Services
         /// <summary>Handed on to the provider as given, before it initializes if it has not yet; the module resolves nothing.</summary>
         void SetConsent(AdsConsentVO consent);
 
+        /// <summary>
+        /// The US do-not-sell choice alone, before the SDK initializes if it has not yet. With a TCF
+        /// consent form (UMP, or MAX's own flow) this is the call, not SetConsent: SetConsent also
+        /// sets GDPR consent, which overrides what the form wrote.
+        /// </summary>
+        void SetDoNotSell(bool doNotSell);
+
         /// <summary>The "no ads" purchase. Not persisted here: the game re-applies it at boot from its own save.</summary>
         void SetAdsRemoved(bool removed);
 

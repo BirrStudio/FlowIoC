@@ -28,6 +28,10 @@ namespace Modules.AnalyticsModule.Controllers
             _model.SetUserProperty(_name, value);
             FlowLogger.Log($"SetUserProperty - {_name}={value}");
 
+            // Held until consent: the value is current and goes out with the consent.
+            if (_model.IsHolding)
+                return;
+
             foreach (ProviderSlotVO slot in _model.Slots)
             {
                 if (slot.State != AnalyticsProviderState.Ready)

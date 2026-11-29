@@ -114,6 +114,9 @@ namespace Modules.AdsModule.AppLovinMaxAdsModule.Services
             }
         }
 
+        /// <summary>Do-not-sell alone: SetHasUserConsent is left as MAX's own consent flow, or the TCF string, set it.</summary>
+        public void SetDoNotSell(bool doNotSell) => MaxSdk.SetDoNotSell(doNotSell);
+
         public void SetMuted(bool muted) => MaxSdk.SetMuted(muted);
 
         public void ShowDebugger() => MaxSdk.ShowMediationDebugger();

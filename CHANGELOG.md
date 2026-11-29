@@ -5,11 +5,21 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.40.0] - 2026-11-30
+
+### Added
+
+- Attribution module (beta): events, ad revenue, Google DMA, third-party sharing and ForgetDevice through `IAttributionService`, queued until the SDK starts; an Adjust 5.x plug and a mock.
+- Consent: a MAX plug (`MaxConsentServiceContext`) that reads the consent, ATT status and country from MAX's own Terms and Privacy Policy flow.
+- Consent: `IConsentService.Commands.Reset` forgets the stored answer (UMP's reset and the IABTCF/IABGPP keys), so the next launch asks like a first install; `ConsentVO.CountryCode`, reported by the MAX plug and `CD_Consent.DevelopmentCountryCode`.
+- Ads: `Outgoing.RewardGranted` (once per rewarded show) and `IAdsService.Commands.SetDoNotSell`, the US choice without touching the TCF string.
+- Analytics: `IAnalyticsService.Commands.ResetData` for a "Delete my data" flow, and `CD_Analytics.HoldUntilConsent` to hand no SDK anything until the first `SetConsent`; the Firebase plug switches collection on after consent.
 
 ### Changed
 
-- Modules: Analytics 1.1.3.
+- Modules: Ads 1.3.0, Analytics 1.2.1, Consent 1.1.0, Attribution 1.0.0.
+- New provider members (`ResetData`, `SetDoNotSell`, `Reset`) have default bodies, so existing plugs keep compiling.
+- Help updated.
 
 ### Fixed
 

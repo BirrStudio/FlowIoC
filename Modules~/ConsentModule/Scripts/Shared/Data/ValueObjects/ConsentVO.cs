@@ -17,13 +17,20 @@ namespace Modules.ConsentModule.Shared.Data.ValueObjects
         /// <summary>IABTCF_PurposeConsents as the TCF form wrote it: '1' at index n is consent to purpose n+1. Empty without a TCF form.</summary>
         public readonly string TcfPurposeConsents;
 
+        /// <summary>
+        /// The ISO 3166 alpha-2 country the provider reported - "US", "DE" - or empty when it reports
+        /// none. What a game reads to show a choice one country's law asks for.
+        /// </summary>
+        public readonly string CountryCode;
+
         public ConsentVO(ConsentStatus consent, TrackingStatus tracking, bool privacyOptionsRequired,
-            string tcfPurposeConsents = null)
+            string tcfPurposeConsents = null, string countryCode = null)
         {
             Consent = consent;
             Tracking = tracking;
             PrivacyOptionsRequired = privacyOptionsRequired;
             TcfPurposeConsents = tcfPurposeConsents ?? string.Empty;
+            CountryCode = countryCode ?? string.Empty;
         }
 
         /// <summary>
@@ -62,6 +69,7 @@ namespace Modules.ConsentModule.Shared.Data.ValueObjects
 
         public override string ToString() =>
             $"consent={Consent} tracking={Tracking} privacy_options={(PrivacyOptionsRequired ? "required" : "no")}"
-            + (IsInTcfString ? $" tcf_purposes={TcfPurposeConsents}" : string.Empty);
+            + (IsInTcfString ? $" tcf_purposes={TcfPurposeConsents}" : string.Empty)
+            + (string.IsNullOrEmpty(CountryCode) ? string.Empty : $" country={CountryCode}");
     }
 }

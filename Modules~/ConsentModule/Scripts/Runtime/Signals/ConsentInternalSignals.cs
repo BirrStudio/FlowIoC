@@ -12,5 +12,6 @@ namespace Modules.ConsentModule.Signals
         public Signal Launched = new();
         public Signal Request = new();
         public Signal ShowPrivacyOptions = new();
+        public Signal Reset = new();
     }
 }

@@ -24,6 +24,12 @@ namespace Modules.AdsModule.Signals
         /// <summary>The ad left the screen: format and placement. Whoever asked has already been answered.</summary>
         public Signal<AdFormat, string> Closed = new();
 
+        /// <summary>
+        /// A rewarded ad was watched to its reward: the placement. Once per show, at its close,
+        /// just before the asker hears Rewarded. What a game counts rewarded views from.
+        /// </summary>
+        public Signal<string> RewardGranted = new();
+
         /// <summary>The SDK could not show what was asked: format, placement, reason.</summary>
         public Signal<AdFormat, string, string> Failed = new();
 

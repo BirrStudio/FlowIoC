@@ -39,7 +39,12 @@ namespace Modules.AnalyticsModule.Controllers
 
             foreach (ProviderSlotVO slot in _model.Slots)
             {
-                switch (slot.State)
+                // Held until consent: a ready provider queues like one still coming up.
+                AnalyticsProviderState state = _model.IsHolding && slot.State == AnalyticsProviderState.Ready
+                    ? AnalyticsProviderState.Initializing
+                    : slot.State;
+
+                switch (state)
                 {
                     case AnalyticsProviderState.Ready:
                         try

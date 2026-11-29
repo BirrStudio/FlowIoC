@@ -75,6 +75,8 @@ namespace Modules.AdsModule.RootsContexts
 
             CommandBinder.Bind(_signals.SetConsent).ToSequence<SetConsentCommand>();
 
+            CommandBinder.Bind(_signals.SetDoNotSell).ToSequence<SetDoNotSellCommand>();
+
             CommandBinder.Bind(_signals.SetAdsRemoved).ToSequence<SetAdsRemovedCommand>();
 
             CommandBinder.Bind(_signals.SetMuted).ToSequence<SetMutedCommand>();

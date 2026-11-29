@@ -5,7 +5,7 @@ The Google UMP plug for the Consent module: the consent form and the privacy opt
 `IConsentProvider`, compiled only when the Google Mobile Ads package is in the project.
 
 ## Concepts
-UMP, User Messaging Platform, Google, consent form, privacy options, IAB TCF, TCF string, Recorded,
+UMP, User Messaging Platform, Google, consent form, privacy options, IAB TCF, TCF string, Recorded, reset,
 FLOWIOC_GOOGLE_UMP
 
 ## Using it
@@ -27,6 +27,9 @@ FLOWIOC_GOOGLE_UMP
 - **`NotRequired` passes as it is; a form that could not be shown is `Denied`.** Its error is a
   warning; the flow goes on.
 - **Answers come back on the main thread they were asked from**, whatever thread UMP calls back on.
+- **`Reset` is UMP's own reset plus the TCF keys.** `ConsentInformation.Reset()` - documented by
+  Google for testing, and the only call that makes UMP show the form again like a first install -
+  then every `IABTCF_` and `IABGPP_` key through the Consent module's `TcfStorage`.
 
 ## Known gaps
 - Compiled against Google Mobile Ads 11.7.0 in FlowIoC-dev on 2026-11-25, and run in the Editor,

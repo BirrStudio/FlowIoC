@@ -45,6 +45,7 @@ namespace Modules.ConsentModule.Controllers
                     FlowLogger.Log($"Request - consent {status} from '{provider.Name}'");
                     model.SetConsent(status, privacyOptionsRequired);
                     model.SetPurposes(ReadPurposes(provider));
+                    model.SetCountryCode(ReadCountry(provider));
                     Release();
                 });
             }
@@ -56,6 +57,23 @@ namespace Modules.ConsentModule.Controllers
                 FlowLogger.LogError($"Request - '{provider.Name}' threw on RequestConsent; consent counts as Denied: {exception.Message}");
                 model.SetConsent(ConsentStatus.Denied, false);
                 Release();
+            }
+        }
+
+        /// <summary>The country, for a provider that knows it; one that throws reading it records none.</summary>
+        private static string ReadCountry(IConsentProvider provider)
+        {
+            if (!(provider is ICountryConsentProvider country))
+                return string.Empty;
+
+            try
+            {
+                return country.ReadCountryCode() ?? string.Empty;
+            }
+            catch (Exception exception)
+            {
+                FlowLogger.LogError($"Request - '{provider.Name}' threw reading the country; none is recorded: {exception.Message}");
+                return string.Empty;
             }
         }
 

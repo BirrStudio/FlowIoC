@@ -11,7 +11,7 @@ using Modules.AnalyticsModule.Services;
 namespace Modules.AnalyticsModule.Controllers
 {
     /// <summary>
-    /// A provider answered. Ready: the current consent, then the user id, then every user
+    /// A provider answered. Ready: a reset it missed while coming up, the current consent, then the user id, then every user
     /// property, then the queue oldest first - consent before the first event, because Firebase
     /// wants it so. Not ready: the slot is Failed and its queue is dropped with one line saying
     /// how many. A call that throws is reported once and the flush carries on.
@@ -40,11 +40,24 @@ namespace Modules.AnalyticsModule.Controllers
             }
 
             slot.State = AnalyticsProviderState.Ready;
+
+            if (_model.IsHolding)
+            {
+                FlowLogger.Log($"Flush - '{_provider.Name}' ready; {slot.PendingCount} queued event(s) held until consent (CD_Analytics.HoldUntilConsent).");
+                return;
+            }
+
             int capDropped = slot.TakeDropped();
 
             FlowLogger.Log(capDropped > 0
                 ? $"Flush - '{_provider.Name}' ready; {capDropped} event(s) were dropped by the queue cap while it came up, {slot.PendingCount} follow."
                 : $"Flush - '{_provider.Name}' ready; {slot.PendingCount} queued event(s) follow.");
+
+            if (slot.ResetPending)
+            {
+                slot.ResetPending = false;
+                Send(() => _provider.ResetData(), "ResetData");
+            }
 
             if (_model.Consent.HasValue)
             {

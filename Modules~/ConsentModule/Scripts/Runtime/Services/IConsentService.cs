@@ -23,6 +23,13 @@ namespace Modules.ConsentModule.Services
         /// <summary>Shows the privacy options form; refused before consent is first resolved.</summary>
         void ShowPrivacyOptions();
 
+        /// <summary>
+        /// "Delete my data": the provider forgets the stored answer and the module forgets its own,
+        /// RD_Consent included; nothing asks again this session, the next launch asks like a first
+        /// install. Refused while a form is up.
+        /// </summary>
+        void Reset();
+
         void Plug(IConsentProvider provider);
 
         void Unplug(IConsentProvider provider);

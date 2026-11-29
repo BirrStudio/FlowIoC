@@ -33,7 +33,7 @@ namespace Modules.ConsentModule.Controllers
         {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             FlowLogger.LogWarning(
-                $"Request - no consent provider plugged; the development stand-in answers {_model.Settings.DevelopmentConsent} from CD_Consent. A release build answers Denied instead.");
+                $"Request - no consent provider plugged; the development stand-in answers {_model.Settings.DevelopmentConsent} from CD_Consent. A release build answers {_model.Settings.ReleaseConsentWithoutPlug} instead (CD_Consent.ReleaseConsentWithoutPlug).");
             _model.Plug(new DevelopmentConsentProvider(_model.Settings));
 #else
             ConsentStatus answer = _model.Settings.ReleaseConsentWithoutPlug;

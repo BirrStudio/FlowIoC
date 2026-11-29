@@ -37,6 +37,8 @@ namespace Modules.AdsModule.Services
 
         public void SetConsent(AdsConsentVO consent) => _signals.SetConsent.Dispatch(consent);
 
+        public void SetDoNotSell(bool doNotSell) => _signals.SetDoNotSell.Dispatch(doNotSell);
+
         public void SetAdsRemoved(bool removed) => _signals.SetAdsRemoved.Dispatch(removed);
 
         public void SetMuted(bool muted) => _signals.SetMuted.Dispatch(muted);

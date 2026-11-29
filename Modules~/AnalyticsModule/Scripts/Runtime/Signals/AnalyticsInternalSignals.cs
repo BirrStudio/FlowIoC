@@ -19,5 +19,6 @@ namespace Modules.AnalyticsModule.Signals
         public Signal<string, string> SetUserProperty = new();
         public Signal<string> SetUserId = new();
         public Signal<AnalyticsConsentVO> SetConsent = new();
+        public Signal ResetData = new();
     }
 }

@@ -55,6 +55,8 @@ namespace Modules.AnalyticsModule.RootsContexts
             CommandBinder.Bind(_signals.SetUserId).ToSequence<SetUserIdCommand>();
 
             CommandBinder.Bind(_signals.SetConsent).ToSequence<SetConsentCommand>();
+
+            CommandBinder.Bind(_signals.ResetData).ToSequence<ResetDataCommand>();
         }
 
         public override void Launch()

@@ -61,6 +61,8 @@ namespace Modules.ConsentModule.RootsContexts
             CommandBinder.Bind(_internalSignals.ShowPrivacyOptions)
                 .ToSequence<ShowPrivacyOptionsCommand>()
                 .ToSequence<PublishConsentCommand>();
+
+            CommandBinder.Bind(_internalSignals.Reset).ToSequence<ResetConsentCommand>();
         }
 
         public override void Launch()

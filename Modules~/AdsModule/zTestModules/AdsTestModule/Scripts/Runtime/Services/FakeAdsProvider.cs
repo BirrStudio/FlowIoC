@@ -138,6 +138,8 @@ namespace Modules.AdsModule.AdsTestModule.Services
 
         public void SetMuted(bool muted) => Calls.Add("SetMuted " + muted);
 
+        public void SetDoNotSell(bool doNotSell) => Calls.Add("SetDoNotSell " + doNotSell);
+
         public void ShowDebugger() => Calls.Add("ShowDebugger");
     }
 }

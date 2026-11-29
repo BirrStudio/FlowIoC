@@ -1,4 +1,5 @@
 using System;
+using FlowIoC.ConsoleModule;
 using Modules.AnalyticsModule.Data.ValueObjects;
 
 namespace Modules.AnalyticsModule.Services
@@ -29,5 +30,13 @@ namespace Modules.AnalyticsModule.Services
         void SetUserId(string userId);
 
         void SetConsent(AnalyticsConsentVO consent);
+
+        /// <summary>
+        /// Forgets the analytics data and the identity the SDK keeps on this device - the "Delete my
+        /// data" call - so the events after it no longer link to the old player. The body here is
+        /// for a plug written before the call existed, and for an SDK with no reset: it logs that
+        /// the data stays.
+        /// </summary>
+        void ResetData() => FlowLogger.Log($"ResetData - '{Name}' keeps its data; this provider has no reset.");
     }
 }

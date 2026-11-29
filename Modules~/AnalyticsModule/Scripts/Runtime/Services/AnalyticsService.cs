@@ -26,6 +26,8 @@ namespace Modules.AnalyticsModule.Services
 
         public void SetConsent(AnalyticsConsentVO consent) => _signals.SetConsent.Dispatch(consent);
 
+        public void ResetData() => _signals.ResetData.Dispatch();
+
         public void Plug(IAnalyticsProvider provider) => _signals.Plug.Dispatch(provider);
 
         public void Unplug(IAnalyticsProvider provider) => _signals.Unplug.Dispatch(provider);

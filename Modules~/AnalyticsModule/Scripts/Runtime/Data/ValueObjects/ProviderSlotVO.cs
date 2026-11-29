@@ -24,6 +24,9 @@ namespace Modules.AnalyticsModule.Data.ValueObjects
 
         public int PendingCount => _pending.Count;
 
+        /// <summary>ResetData came while the provider was still coming up: its flush resets it first.</summary>
+        public bool ResetPending { get; set; }
+
         public ProviderSlotVO(IAnalyticsProvider provider)
         {
             Provider = provider;
