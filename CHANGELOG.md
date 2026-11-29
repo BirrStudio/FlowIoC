@@ -5,10 +5,16 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.40.2] - 2026-11-30
+
+### Changed
+
+- Modules: Ads 1.3.2, Consent 1.1.2, Attribution 1.0.2.
 
 ### Fixed
 
+- Adjust plug: the Setup check and Initialize read the same platform's app token, and a `TODO_` placeholder counts as missing.
+- MAX plugs: the missing-key warning names a `TODO_` placeholder and says MAX fails on a device; the Editor's stub still starts.
 - Help: a project that never opened the Module Library before an update now flags the modules the update brings as NEW; the record is kept from Editor startup.
 
 ## [1.40.1] - 2026-11-30

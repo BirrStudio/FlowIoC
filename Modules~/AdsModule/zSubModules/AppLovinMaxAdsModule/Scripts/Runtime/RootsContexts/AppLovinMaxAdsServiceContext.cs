@@ -57,7 +57,7 @@ namespace Modules.AdsModule.AppLovinMaxAdsModule.RootsContexts
 #if UNITY_EDITOR
         /// <summary>
         /// Play in the Editor with the plug ticked on and no SDK key: warned here, early and readable,
-        /// because MAX then fails inside its own init. The key is in AppLovin's Integration Manager
+        /// because MAX then fails inside its own init on a device - the Editor's stub starts regardless. The key is in AppLovin's Integration Manager
         /// (AppLovinSettings, an Editor asset with no runtime getter), read as serialized data so the
         /// plug needs no reference to MAX's Editor assembly. A build carries the key in its manifest.
         /// </summary>
@@ -73,7 +73,7 @@ namespace Modules.AdsModule.AppLovinMaxAdsModule.RootsContexts
                 return;
 
             FlowLogger.LogWarning(
-                "Setup - AppLovin MAX has no SDK key in AppLovin's Integration Manager (AppLovinSettings), so MAX will not initialize. "
+                "Setup - AppLovin MAX has no SDK key (empty or a TODO_ placeholder) in AppLovin's Integration Manager (AppLovinSettings), so MAX will not initialize on a device. "
                 + "Fill the key, or switch the plug off until it arrives: untick AutoSetup on AppLovinMaxAdsServiceContext in AdsServiceRoot's Sub Context Types. Ads then answers NotReady.");
         }
 #endif

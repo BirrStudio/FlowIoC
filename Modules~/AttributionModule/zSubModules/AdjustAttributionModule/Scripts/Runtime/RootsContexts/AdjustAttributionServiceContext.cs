@@ -3,6 +3,7 @@ using FlowIoC.BaseModule.Contexts;
 using FlowIoC.BaseModule.SharedData;
 using FlowIoC.ConsoleModule;
 using Modules.AttributionModule.AdjustAttributionModule.Data.UnityObjects;
+using Modules.AttributionModule.AdjustAttributionModule.Data.ValueObjects;
 using Modules.AttributionModule.AdjustAttributionModule.Services;
 using Modules.AttributionModule.Services;
 
@@ -53,19 +54,18 @@ namespace Modules.AttributionModule.AdjustAttributionModule.RootsContexts
         /// </summary>
         private void WarnIfNoAppToken(CD_AdjustAttribution asset)
         {
-#if UNITY_IOS
-            const string PLATFORM = "iOS";
-            string token = asset != null && asset.Settings != null ? asset.Settings.IosAppToken : null;
-#else
-            const string PLATFORM = "Android";
-            string token = asset != null && asset.Settings != null ? asset.Settings.AndroidAppToken : null;
-#endif
+            AdjustAttributionSettingsCVO settings = asset != null ? asset.Settings : null;
 
-            if (!string.IsNullOrWhiteSpace(token) && !token.StartsWith("TODO_"))
+            if (settings != null && settings.HasAppToken)
                 return;
 
+            string platform = (settings ?? new AdjustAttributionSettingsCVO()).AppTokenPlatform;
+            string cause = asset == null
+                ? "CD_AdjustAttribution is not filed on AttributionServiceRoot's Shared Scriptables"
+                : "empty or a TODO_ placeholder";
+
             FlowLogger.LogWarning(
-                $"Setup - Adjust has no {PLATFORM} app token ({(asset == null ? "CD_AdjustAttribution is not filed on AttributionServiceRoot's Shared Scriptables" : "CD_AdjustAttribution's token is empty")}), so Adjust will not start. "
+                $"Setup - Adjust has no {platform} app token ({cause}), so Adjust will not start. "
                 + "Fill it, or switch the plug off until it arrives: untick AutoSetup on AdjustAttributionServiceContext in AttributionServiceRoot's Sub Context Types. Attribution then queues its sends, capped.");
         }
     }

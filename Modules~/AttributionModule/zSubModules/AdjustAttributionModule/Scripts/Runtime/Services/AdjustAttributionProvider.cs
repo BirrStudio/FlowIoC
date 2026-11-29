@@ -42,11 +42,9 @@ namespace Modules.AttributionModule.AdjustAttributionModule.Services
 
         public void Initialize(Action<bool> ready)
         {
-            string appToken = Application.platform == RuntimePlatform.IPhonePlayer ? _settings.IosAppToken : _settings.AndroidAppToken;
-
-            if (string.IsNullOrEmpty(appToken))
+            if (!_settings.HasAppToken)
             {
-                FlowLogger.LogError($"Initialize - CD_AdjustAttribution has no app token for {Application.platform}; Adjust is not started. File the asset in AttributionServiceRoot's Shared Scriptables and fill it.");
+                FlowLogger.LogError($"Initialize - CD_AdjustAttribution has no {_settings.AppTokenPlatform} app token (empty or a TODO_ placeholder); Adjust is not started. Fill it in AttributionServiceRoot's Shared Scriptables, or untick AutoSetup on AdjustAttributionServiceContext until it arrives.");
                 ready(false);
                 return;
             }
@@ -56,7 +54,7 @@ namespace Modules.AttributionModule.AdjustAttributionModule.Services
                 ? AdjustEnvironment.Sandbox
                 : AdjustEnvironment.Production;
 
-            var config = new AdjustConfig(appToken, environment);
+            var config = new AdjustConfig(_settings.AppToken, environment);
             config.LogLevel = development ? AdjustLogLevel.Verbose : AdjustLogLevel.Warn;
 
             if (_settings.AttConsentWaitingIntervalSeconds > 0)

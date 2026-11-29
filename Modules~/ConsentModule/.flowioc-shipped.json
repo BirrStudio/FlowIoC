@@ -1,6 +1,6 @@
 {
   "files": {
-    "MODULE.md": "a6b20773f639728167c2ed8eaa5d46b5d9cc681c",
+    "MODULE.md": "59838bfb8f7f6028fe0c18f0962a0ebab9fe3470",
     "MODULE.md.meta": "cb7451f757303286fec79928dfff76652245b690",
     "Modules.Consent.asmdef": "7df4ceaf9315fe0664c6b8a0e9ad0b0e535349d8",
     "Modules.Consent.asmdef.meta": "ba00dba3ba541f836aada68900bc855c0b6a468b",
@@ -138,7 +138,7 @@
     "zSubModules/AttTrackingModule/Scripts/Runtime/Services/AttTrackingProvider.cs.meta": "2edd1b192cb85398343b71617b75c1bbcef34b23",
     "zSubModules/AttTrackingModule/Scripts/Runtime/ViewsMediators.meta": "5e68c2e5ef0791e6ab344cab0a67da77f7e76288",
     "zSubModules/MaxConsentModule.meta": "56ceac1a38627c509e0d99e7335a40114f9e9beb",
-    "zSubModules/MaxConsentModule/MODULE.md": "7a7cd2923481b55daae588be01c5fbbba1346be0",
+    "zSubModules/MaxConsentModule/MODULE.md": "dd3c6c988f645749bc433e0bded48bf80544f424",
     "zSubModules/MaxConsentModule/MODULE.md.meta": "45f328929d837d865082fa85d205612ea6b44450",
     "zSubModules/MaxConsentModule/Modules.MaxConsent.asmdef": "2df20050e8c2e8bf9265a7b12403980ffa062365",
     "zSubModules/MaxConsentModule/Modules.MaxConsent.asmdef.meta": "32af6a53660e1063f03d80cb407637da5cd259b3",
@@ -154,7 +154,7 @@
     "zSubModules/MaxConsentModule/Scripts/Runtime/Entities.meta": "96191f61948df971d8a87111249eb7e42c10a2b4",
     "zSubModules/MaxConsentModule/Scripts/Runtime/Models.meta": "24d7754f7dcb1e3e368a64e3269809cc73eae6dd",
     "zSubModules/MaxConsentModule/Scripts/Runtime/RootsContexts.meta": "ad3dea9afe6c71284c72cdf994e4d50d8437b7a6",
-    "zSubModules/MaxConsentModule/Scripts/Runtime/RootsContexts/MaxConsentServiceContext.cs": "d12a2d2ce18cd82baa66dc40524c328536c39252",
+    "zSubModules/MaxConsentModule/Scripts/Runtime/RootsContexts/MaxConsentServiceContext.cs": "24dfddbdf8a3f05d615a084f06aa081de95cd6a2",
     "zSubModules/MaxConsentModule/Scripts/Runtime/RootsContexts/MaxConsentServiceContext.cs.meta": "d75af720fe733d014ced81a63ebb8769b1a76c10",
     "zSubModules/MaxConsentModule/Scripts/Runtime/RootsContexts/MaxConsentServiceRoot.cs": "7cdff2b904f4a09b74259403a6994a5a12a996fa",
     "zSubModules/MaxConsentModule/Scripts/Runtime/RootsContexts/MaxConsentServiceRoot.cs.meta": "3aa16425903456572e7e646fedec98f5017c694e",

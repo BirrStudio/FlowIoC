@@ -21,9 +21,10 @@ CD_AdjustAttribution, FLOWIOC_ADJUST
    dashboard. File the asset in `AttributionServiceRoot`'s **Shared Scriptables**.
 3. `AttributionServiceRoot` > Sub Context Types > Add > `AdjustAttributionServiceContext`,
    **AutoSetup** on.
-4. **Switching it off** - until the app token arrives, untick AutoSetup: Attribution queues its
-   sends, capped. Ticked on with no token for the build's platform (or a `TODO_` placeholder),
-   Play warns at Setup.
+4. **Off until the token arrives.** While the app token is missing the plug stays unticked -
+   Attribution queues its sends, capped - and it is ticked on the day the token arrives. Ticked on
+   without one for the build's platform (empty or a `TODO_` placeholder), Play warns at Setup and
+   Initialize reports an error: on purpose, the reminder to switch it off.
 
 ## Decisions
 - **Sandbox wherever it is not a store build.** The Editor and a Development Build always report

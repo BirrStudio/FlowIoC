@@ -23,10 +23,11 @@ ConsentFlowUserGeography, AppTrackingStatus, country code, IABTCF, reset, FLOWIO
    `ShowPrivacyOptions` refuses an unresolved answer: ask again first - the scene reloaded, so the
    Root requests on launch, or `IConsentService.Commands.Request` - and the answer is `Unknown` in
    GDPR geography, the form needed; then `ShowPrivacyOptions` opens it.
-5. **Switching it off** - until the SDK key arrives, untick AutoSetup. Both sockets are empty:
-   the Editor and a Development Build answer from `CD_Consent`, a release build answers
-   `CD_Consent.ReleaseConsentWithoutPlug` (`NotRequired` while the plug is off, `Denied` with the
-   key). Ticked on with the key empty (or a `TODO_` placeholder), Play warns at Setup.
+5. **Off until the key arrives.** While the SDK key is missing the plug stays unticked and is
+   ticked on the day the key arrives. Off, both sockets are empty: the Editor and a Development
+   Build answer from `CD_Consent`, a release build answers `CD_Consent.ReleaseConsentWithoutPlug`
+   (`NotRequired` while the plug is off, `Denied` with the key). Ticked on without one (empty or a
+   `TODO_` placeholder), Play warns at Setup: on purpose, the reminder to switch it off.
 
 ## Decisions
 - **No form of its own.** MAX shows UMP and ATT inside `MaxSdk.InitializeSdk`, which the Ads
