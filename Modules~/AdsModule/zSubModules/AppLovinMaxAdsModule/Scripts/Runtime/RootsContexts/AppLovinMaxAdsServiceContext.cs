@@ -24,6 +24,10 @@ namespace Modules.AdsModule.AppLovinMaxAdsModule.RootsContexts
         {
             base.Setup();
 
+#if UNITY_EDITOR
+            WarnIfNoSdkKey();
+#endif
+
             _ads = InjectionBinderCrossContext.GetInstance<IAdsService>();
 
             if (_ads == null)
@@ -49,5 +53,29 @@ namespace Modules.AdsModule.AppLovinMaxAdsModule.RootsContexts
 
             base.DestroyContext();
         }
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// Play in the Editor with the plug ticked on and no SDK key: warned here, early and readable,
+        /// because MAX then fails inside its own init. The key is in AppLovin's Integration Manager
+        /// (AppLovinSettings, an Editor asset with no runtime getter), read as serialized data so the
+        /// plug needs no reference to MAX's Editor assembly. A build carries the key in its manifest.
+        /// </summary>
+        private void WarnIfNoSdkKey()
+        {
+            string[] guids = UnityEditor.AssetDatabase.FindAssets("t:AppLovinSettings");
+            UnityEngine.Object settings = guids.Length > 0
+                ? UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.Object>(UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]))
+                : null;
+            string key = settings != null ? new UnityEditor.SerializedObject(settings).FindProperty("sdkKey")?.stringValue : null;
+
+            if (!string.IsNullOrWhiteSpace(key) && !key.StartsWith("TODO_"))
+                return;
+
+            FlowLogger.LogWarning(
+                "Setup - AppLovin MAX has no SDK key in AppLovin's Integration Manager (AppLovinSettings), so MAX will not initialize. "
+                + "Fill the key, or switch the plug off until it arrives: untick AutoSetup on AppLovinMaxAdsServiceContext in AdsServiceRoot's Sub Context Types. Ads then answers NotReady.");
+        }
+#endif
     }
 }

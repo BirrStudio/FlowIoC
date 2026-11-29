@@ -123,7 +123,11 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "Android and iOS app tokens, the release environment, on iOS the seconds Adjust waits for "
                 + "the ATT answer, and one row per event: its name and the token from Adjust's dashboard. "
                 + "File it in AttributionServiceRoot's Shared Scriptables. Without an app token the plug "
-                + "reports an error and never starts; an event with no token is logged and not sent.");
+                + "warns at Setup and never starts; an event with no token is logged and not sent.");
+            painter.Note(
+                "Switching an SDK off while its token has not arrived: untick the plug's AutoSetup. Events "
+                + "and revenue then queue, capped at 200, nothing is reported as an error, and nothing "
+                + "else in the game changes; tick it on again with the token.");
             painter.Paragraph(
                 "The Editor and a Development Build always report to Sandbox, whatever the asset says, so "
                 + "testing never counts as a real install. Every Adjust call is a no-op in the Editor.");

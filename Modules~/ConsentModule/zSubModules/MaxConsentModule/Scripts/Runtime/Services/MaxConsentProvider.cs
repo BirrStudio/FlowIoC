@@ -86,6 +86,16 @@ namespace Modules.ConsentModule.MaxConsentModule.Services
             _storage.ClearKeys();
         }
 
+        /// <summary>Drops the SDK-initialized subscription and whatever still waits on it; called when the plug's context is destroyed.</summary>
+        public void Detach()
+        {
+            if (_subscribed)
+                MaxSdkCallbacks.OnSdkInitializedEvent -= OnSdkInitialized;
+
+            _subscribed = false;
+            _waiting.Clear();
+        }
+
         private ConsentStatus Read(MaxSdkBase.SdkConfiguration configuration)
         {
             if (configuration == null || !configuration.IsSuccessfullyInitialized)

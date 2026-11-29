@@ -1,6 +1,6 @@
 {
   "files": {
-    "MODULE.md": "54e449fe81ec5e97d7a5f8f23a8f63b8912de268",
+    "MODULE.md": "860cece2b176b36a463c0e3e82151891f1c38041",
     "MODULE.md.meta": "562ee6a94156183fa4c7467ec1929d22c413769e",
     "Modules.Ads.asmdef": "8af327a81541991a0aee437caec187ff6ef17fa5",
     "Modules.Ads.asmdef.meta": "0de25a3fa7e470814653bf5706ad95c5de40ebe6",
@@ -140,7 +140,7 @@
     "Scripts/Signals/Modules.Ads.Signals.asmdef.meta": "88907d13ca40ce904305cc392daaf68b6b5b9a9a",
     "zSubModules.meta": "ed0640d480be4efd10353872435a4dade9fd0318",
     "zSubModules/AppLovinMaxAdsModule.meta": "4e0e7b6c488deae5edc75b612aea30a073e70f18",
-    "zSubModules/AppLovinMaxAdsModule/MODULE.md": "75e6bdbc8395ac3295d01c6aa8000b99169bf1df",
+    "zSubModules/AppLovinMaxAdsModule/MODULE.md": "8a4f8b1f1cd5eb7ad51079a86fec576bd45985ff",
     "zSubModules/AppLovinMaxAdsModule/MODULE.md.meta": "8b8d94f695552026ac0890f2d5e8f11da4d0490a",
     "zSubModules/AppLovinMaxAdsModule/Modules.AppLovinMaxAds.asmdef": "a46323234c523fdb917b04c78d08e01e81428105",
     "zSubModules/AppLovinMaxAdsModule/Modules.AppLovinMaxAds.asmdef.meta": "15858774e7296a262c91b690a7c19213a8ff007d",
@@ -160,7 +160,7 @@
     "zSubModules/AppLovinMaxAdsModule/Scripts/Runtime/Entities.meta": "fe6421eb79ed6e3705ef8759357dcab424fc93aa",
     "zSubModules/AppLovinMaxAdsModule/Scripts/Runtime/Models.meta": "48d3f1c52c08c4b82b09437c3b31abffcbaad796",
     "zSubModules/AppLovinMaxAdsModule/Scripts/Runtime/RootsContexts.meta": "88b5dddbc162033fa02380d343e8fdc2915f7770",
-    "zSubModules/AppLovinMaxAdsModule/Scripts/Runtime/RootsContexts/AppLovinMaxAdsServiceContext.cs": "f51acc19e95da97cd1dbfb0b2bb1b6e8fcc2c6f5",
+    "zSubModules/AppLovinMaxAdsModule/Scripts/Runtime/RootsContexts/AppLovinMaxAdsServiceContext.cs": "22fb8999c8bc18e42b88686c0fa1514517533410",
     "zSubModules/AppLovinMaxAdsModule/Scripts/Runtime/RootsContexts/AppLovinMaxAdsServiceContext.cs.meta": "a5ff76e2d0c16e1120b6568a63232fe627e7199c",
     "zSubModules/AppLovinMaxAdsModule/Scripts/Runtime/RootsContexts/AppLovinMaxAdsServiceRoot.cs": "c1a815b68bed3dffe6164bc859373c72c29bc4cd",
     "zSubModules/AppLovinMaxAdsModule/Scripts/Runtime/RootsContexts/AppLovinMaxAdsServiceRoot.cs.meta": "475c126deabe3f114d46a1315bc2c72eb2cd614b",

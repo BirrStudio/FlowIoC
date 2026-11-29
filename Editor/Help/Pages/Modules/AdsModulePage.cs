@@ -114,7 +114,11 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 "Create > FlowIoC > AppLovinMaxAdsModule > Data > CD_AppLovinMaxAds, fill the four ad unit "
                 + "ids from the AppLovin dashboard, and file the asset in AdsServiceRoot's Shared Scriptables. "
                 + "Without it the plug reports at Setup and never initializes; the SDK key itself lives in "
-                + "AppLovin's Integration Manager, where the module cannot see it.");
+                + "AppLovin's Integration Manager; with the plug ticked on and that key empty, Play warns at Setup.");
+            painter.Note(
+                "Switching an SDK off while its key has not arrived: untick the plug's AutoSetup. Every "
+                + "show then answers NotReady, nothing is reported as an error, and nothing else in the "
+                + "game changes; tick it on again with the key.");
             painter.Note(
                 "No SDK chosen yet: list MockAdsServiceContext instead. It answers by itself - loads land "
                 + "in half a second, a show lasts one, and CD_MockAds (filed in Shared Scriptables, or the "

@@ -11,7 +11,7 @@ namespace Modules.ConsentModule.Data.ValueObjects
         [Tooltip("Ask when the Root launches. Off: the game binds IConsentService.Commands.Request where its flow wants the form.")]
         public bool RequestOnLaunch = true;
 
-        [Tooltip("Release build with no consent provider plugged: the answer, reported as an error. Denied keeps a store build from using personal data; NotRequired keeps a tester build measured before the consent SDK is in.")]
+        [Tooltip("Release build with no consent provider plugged - forgotten, or switched off by unticking its AutoSetup: the answer. Denied keeps a store build from using personal data; NotRequired keeps a build measured while the consent SDK is off.")]
         public ConsentStatus ReleaseConsentWithoutPlug = ConsentStatus.Denied;
 
         [Tooltip("Editor and Development Build with no provider plugged: what the stand-in answers for the consent form.")]

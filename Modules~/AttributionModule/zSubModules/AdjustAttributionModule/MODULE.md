@@ -21,6 +21,9 @@ CD_AdjustAttribution, FLOWIOC_ADJUST
    dashboard. File the asset in `AttributionServiceRoot`'s **Shared Scriptables**.
 3. `AttributionServiceRoot` > Sub Context Types > Add > `AdjustAttributionServiceContext`,
    **AutoSetup** on.
+4. **Switching it off** - until the app token arrives, untick AutoSetup: Attribution queues its
+   sends, capped. Ticked on with no token for the build's platform (or a `TODO_` placeholder),
+   Play warns at Setup.
 
 ## Decisions
 - **Sandbox wherever it is not a store build.** The Editor and a Development Build always report
@@ -42,8 +45,8 @@ CD_AdjustAttribution, FLOWIOC_ADJUST
   (`int?`), `Adjust.GdprForgetMe` unchanged.
 
 ## Known gaps
-- Not compiled in FlowIoC-dev, which has no Adjust SDK; compiled against a stub of the v5.6.0 API
-  on 2026-11-29, and first compiled for real in a game with Adjust 5.x.
+- Not compiled in FlowIoC-dev, which has no Adjust SDK; compiled clean in RollEmCoaster against
+  Adjust 5.6.0 on 2026-11-30.
 - Every Adjust call is a no-op in the Editor; nothing reaches Adjust until a device build.
 - No attribution callback, deeplinks, purchase verification or revenue for events.
 

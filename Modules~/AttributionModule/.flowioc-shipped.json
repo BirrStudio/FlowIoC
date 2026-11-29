@@ -1,6 +1,6 @@
 {
   "files": {
-    "MODULE.md": "794bc2bc2049c0e9c1ff98f406533dca29d8c632",
+    "MODULE.md": "01abf3d8518794f24d9ca965e457cebdd327c427",
     "MODULE.md.meta": "87e01aa771370476bee35df265e2cc42dd868e9a",
     "Modules.Attribution.asmdef": "3b42ff2dd1a69e5046545d00df9c4e95f9c3e8f9",
     "Modules.Attribution.asmdef.meta": "1e2f3b8af417962768d9da8c223152fce09bd90c",
@@ -91,7 +91,7 @@
     "Scripts/Runtime/ViewsMediators.meta": "e2cb90b1ac24e1885fdc23f7c38208ce38d85655",
     "zSubModules.meta": "eb4736468edaf7a3f6714a7cce7ca56c9d62116b",
     "zSubModules/AdjustAttributionModule.meta": "f5732751f8cd54d2c096e363a6eeee7d3c285090",
-    "zSubModules/AdjustAttributionModule/MODULE.md": "1487b85dd82aa54f0039abb1e94d0e82bc5f8f5b",
+    "zSubModules/AdjustAttributionModule/MODULE.md": "8d1ab9762bff6280ecba5adb70bfe45edf29b8e5",
     "zSubModules/AdjustAttributionModule/MODULE.md.meta": "67fcaf3fc263f1aa1cf090e4e887ad1f87d50ce2",
     "zSubModules/AdjustAttributionModule/Modules.AdjustAttribution.asmdef": "f2af43d12ea0d03bb2963c8c4394e500b8a6fef5",
     "zSubModules/AdjustAttributionModule/Modules.AdjustAttribution.asmdef.meta": "9c2a592253c6a8826f980b907b131def8c3c72e5",
@@ -116,7 +116,7 @@
     "zSubModules/AdjustAttributionModule/Scripts/Runtime/Enums/AdjustReleaseEnvironment.cs.meta": "bc68749ff347a4abe0e4b27afd3702cc61082acc",
     "zSubModules/AdjustAttributionModule/Scripts/Runtime/Models.meta": "2514ee9160adf32bc63065660b078459612d6381",
     "zSubModules/AdjustAttributionModule/Scripts/Runtime/RootsContexts.meta": "1fa26db31e91aa80c835228792379b36df6dae19",
-    "zSubModules/AdjustAttributionModule/Scripts/Runtime/RootsContexts/AdjustAttributionServiceContext.cs": "fcac6935c0219d6214182165ae6304ee063cd3fa",
+    "zSubModules/AdjustAttributionModule/Scripts/Runtime/RootsContexts/AdjustAttributionServiceContext.cs": "70f37560c2abd23dc00a7a683b6f6efb1200be62",
     "zSubModules/AdjustAttributionModule/Scripts/Runtime/RootsContexts/AdjustAttributionServiceContext.cs.meta": "f1c5ba4eee33e982bc1ddb604d5787a39e23636c",
     "zSubModules/AdjustAttributionModule/Scripts/Runtime/RootsContexts/AdjustAttributionServiceRoot.cs": "df9281e51dc832eefd9d02e4d97835ae911bb350",
     "zSubModules/AdjustAttributionModule/Scripts/Runtime/RootsContexts/AdjustAttributionServiceRoot.cs.meta": "43ae4b88feb16e7131faa6690e8e607431998b78",

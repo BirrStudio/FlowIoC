@@ -5,6 +5,23 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.40.1] - 2026-11-30
+
+### Added
+
+- The MAX plugs warn at Play when AppLovin's SDK key is empty or a `TODO_` placeholder; the Adjust plug warns at Setup when the build platform's app token is missing.
+
+### Changed
+
+- An SDK plug is switched off by unticking its AutoSetup on the Root's Sub Context Types; the module then answers on its own (Ads: NotReady; Consent: `ReleaseConsentWithoutPlug`; Attribution: sends queue).
+- Consent: a release build with no consent or tracking plug logs a plain line instead of an error; the answer is unchanged.
+- Modules: Ads 1.3.1, Consent 1.1.1, Attribution 1.0.1.
+- Help updated.
+
+### Fixed
+
+- Consent: the MAX plug drops its SDK-initialized subscription when its context is destroyed.
+
 ## [1.40.0] - 2026-11-30
 
 ### Added

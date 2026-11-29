@@ -23,6 +23,10 @@ ConsentFlowUserGeography, AppTrackingStatus, country code, IABTCF, reset, FLOWIO
    `ShowPrivacyOptions` refuses an unresolved answer: ask again first - the scene reloaded, so the
    Root requests on launch, or `IConsentService.Commands.Request` - and the answer is `Unknown` in
    GDPR geography, the form needed; then `ShowPrivacyOptions` opens it.
+5. **Switching it off** - until the SDK key arrives, untick AutoSetup. Both sockets are empty:
+   the Editor and a Development Build answer from `CD_Consent`, a release build answers
+   `CD_Consent.ReleaseConsentWithoutPlug` (`NotRequired` while the plug is off, `Denied` with the
+   key). Ticked on with the key empty (or a `TODO_` placeholder), Play warns at Setup.
 
 ## Decisions
 - **No form of its own.** MAX shows UMP and ATT inside `MaxSdk.InitializeSdk`, which the Ads
@@ -51,8 +55,8 @@ ConsentFlowUserGeography, AppTrackingStatus, country code, IABTCF, reset, FLOWIO
   SDKs' name and does not exist in Unity.
 
 ## Known gaps
-- Not compiled in FlowIoC-dev, which has no MAX SDK; compiled against a stub of the MAX 8.7 API on
-  2026-11-29, and first compiled for real in a game with MAX 8.x.
+- Not compiled in FlowIoC-dev, which has no MAX SDK; compiled clean in RollEmCoaster against
+  MAX 8.6.6 on 2026-11-30.
 - Not run on a phone yet; whether UMP's reset clears the IABTCF keys by itself is not documented,
   so they are removed either way.
 

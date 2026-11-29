@@ -77,9 +77,9 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.Note(
                 "With no plug, the Editor and a Development Build plug a stand-in that answers "
                 + "DevelopmentConsent and DevelopmentTracking from CD_Consent, with a warning. A release "
-                + "build reports the missing plug as an error and answers ReleaseConsentWithoutPlug - "
-                + "Denied as shipped, so nothing personal is used because a plug was forgotten; a tester "
-                + "build made before the consent SDK is in sets NotRequired and stays measured.");
+                + "build logs the empty socket and answers ReleaseConsentWithoutPlug - Denied as shipped, "
+                + "so nothing personal is used because a plug was forgotten; a build made while the "
+                + "consent SDK is switched off sets NotRequired and stays measured.");
 
             painter.Separator();
             painter.SubHeading("Trying it out");
@@ -108,9 +108,14 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.Note(
                 "Important: a plug is an entry on ConsentServiceRoot's Sub Context Types with AutoSetup "
                 + "on - UmpConsentServiceContext for the form and AttTrackingServiceContext for the iOS "
-                + "prompt, or MaxConsentServiceContext alone, which takes both from MAX's own flow. With none, a release build answers ReleaseConsentWithoutPlug - Denied as shipped "
-                + "- for every player: the error is the only report, and neither personalised ads nor "
-                + "analytics run. A tester build without the SDK sets NotRequired there.");
+                + "prompt, or MaxConsentServiceContext alone, which takes both from MAX's own flow. With none, a "
+                + "release build answers ReleaseConsentWithoutPlug - Denied as shipped - for every player: "
+                + "a plain log line is the only report, and neither personalised ads nor analytics run.");
+            painter.Note(
+                "Switching an SDK off while its key has not arrived: untick the plug's AutoSetup, and set "
+                + "ReleaseConsentWithoutPlug to NotRequired in the game's CD_Consent meanwhile - back to "
+                + "Denied with the key. Nothing else in the game changes. The MAX plug ticked on with an "
+                + "empty SDK key warns at Play.");
             painter.Note(
                 "The UMP plug compiles only when com.google.ads.mobile is in the manifest (OpenUPM); from "
                 + "the .unitypackage, add FLOWIOC_GOOGLE_UMP to Scripting Define Symbols. The ATT plug "

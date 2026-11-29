@@ -19,6 +19,8 @@ AppLovinMaxAdsProvider, CD_AppLovinMaxAds, mediation debugger
 4. `AdsServiceRoot` > Sub Context Types > Add > `AppLovinMaxAdsServiceContext`. Leave
    **AutoSetup** on: a Root runs a sub-context's Setup only when the entry says so, and an
    unticked plug never plugs, with nothing logged.
+5. **Switching it off** - until the SDK key arrives, untick AutoSetup: Ads answers `NotReady`.
+   Ticked on with the key empty (or a `TODO_` placeholder), Play warns at Setup and says so.
 
 ## Decisions
 - **Compiles only under its define.** The ads core never references an SDK; this assembly

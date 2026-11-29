@@ -33,6 +33,7 @@ namespace Modules.AttributionModule.AdjustAttributionModule.RootsContexts
 
             // A missing filing is reported by the shared data model itself; the provider then refuses to start.
             CD_AdjustAttribution asset = InjectionBinderCrossContext.GetInstance<ISharedDataModel>().GetScriptable<CD_AdjustAttribution>();
+            WarnIfNoAppToken(asset);
             _provider = new AdjustAttributionProvider(asset != null ? asset.Settings : null);
             _attribution.Plug(_provider);
         }
@@ -44,6 +45,28 @@ namespace Modules.AttributionModule.AdjustAttributionModule.RootsContexts
                 _attribution?.Unplug(_provider);
 
             base.DestroyContext();
+        }
+
+        /// <summary>
+        /// The plug ticked on with no app token for the platform being built: warned at Setup, the
+        /// early and readable report - Initialize refuses to start Adjust later on its own.
+        /// </summary>
+        private void WarnIfNoAppToken(CD_AdjustAttribution asset)
+        {
+#if UNITY_IOS
+            const string PLATFORM = "iOS";
+            string token = asset != null && asset.Settings != null ? asset.Settings.IosAppToken : null;
+#else
+            const string PLATFORM = "Android";
+            string token = asset != null && asset.Settings != null ? asset.Settings.AndroidAppToken : null;
+#endif
+
+            if (!string.IsNullOrWhiteSpace(token) && !token.StartsWith("TODO_"))
+                return;
+
+            FlowLogger.LogWarning(
+                $"Setup - Adjust has no {PLATFORM} app token ({(asset == null ? "CD_AdjustAttribution is not filed on AttributionServiceRoot's Shared Scriptables" : "CD_AdjustAttribution's token is empty")}), so Adjust will not start. "
+                + "Fill it, or switch the plug off until it arrives: untick AutoSetup on AdjustAttributionServiceContext in AttributionServiceRoot's Sub Context Types. Attribution then queues its sends, capped.");
         }
     }
 }

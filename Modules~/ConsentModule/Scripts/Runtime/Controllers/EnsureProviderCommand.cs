@@ -11,10 +11,11 @@ namespace Modules.ConsentModule.Controllers
 {
     /// <summary>
     /// A socket still empty when consent is asked: the Editor and a Development Build plug the
-    /// stand-in that answers from CD_Consent, with a warning; a release build reports the missing
-    /// plug as an error and falls back to CD_Consent.ReleaseConsentWithoutPlug - Denied unless the
-    /// developer chose otherwise, so no store build uses personal data unasked by default.
-    /// A missing tracking plug is reported only on iOS, the one platform with a prompt.
+    /// stand-in that answers from CD_Consent, with a warning; a release build logs the empty socket
+    /// and answers CD_Consent.ReleaseConsentWithoutPlug - Denied unless the developer chose
+    /// otherwise, so no store build uses personal data unasked by default. An empty socket in a
+    /// release build is a plug switched off on purpose (AutoSetup unticked), so it is not an error.
+    /// A missing tracking plug is logged only on iOS, the one platform with a prompt.
     /// </summary>
     internal class EnsureProviderCommand : Command
     {
@@ -37,7 +38,7 @@ namespace Modules.ConsentModule.Controllers
             _model.Plug(new DevelopmentConsentProvider(_model.Settings));
 #else
             ConsentStatus answer = _model.Settings.ReleaseConsentWithoutPlug;
-            FlowLogger.LogError(
+            FlowLogger.Log(
                 $"Request - no consent provider plugged on ConsentServiceRoot; consent is resolved as {answer} from CD_Consent.ReleaseConsentWithoutPlug.");
             _model.Plug(new FallbackConsentProvider(answer));
 #endif
@@ -49,7 +50,7 @@ namespace Modules.ConsentModule.Controllers
             _model.PlugTracking(new DevelopmentConsentProvider(_model.Settings));
 #else
 #if UNITY_IOS
-            FlowLogger.LogError(
+            FlowLogger.Log(
                 "Request - no tracking provider plugged on ConsentServiceRoot; on iOS tracking is resolved as Denied and the ATT prompt is never shown.");
 #endif
             _model.PlugTracking(new FallbackConsentProvider(_model.Settings.ReleaseConsentWithoutPlug));

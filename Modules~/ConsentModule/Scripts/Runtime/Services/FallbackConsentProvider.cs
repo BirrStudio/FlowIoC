@@ -8,7 +8,7 @@ namespace Modules.ConsentModule.Services
     /// CD_Consent.ReleaseConsentWithoutPlug says - Denied unless the developer chose otherwise, so
     /// nothing personal is used without consent by default, and a tester build can stay measured.
     /// Tracking is Denied on iOS, where no prompt was shown, and NotApplicable elsewhere. The module
-    /// reports a missing plug before it falls back.
+    /// logs the empty socket before it falls back.
     /// </summary>
     internal class FallbackConsentProvider : IConsentProvider, ITrackingProvider
     {
