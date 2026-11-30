@@ -8,7 +8,7 @@ namespace Modules.DeviceDebuggerModule.Controllers
 {
     /// <summary>
     /// Which tab opens: the one asked for; for Last, the Console when an error waits unread, else
-    /// whichever was open. A tab the config does not show is never opened - the first shown one
+    /// the config's OpenTab, or whichever was open when it says Last. A tab the config does not show is never opened - the first shown one
     /// is, in the bar's order. Then the panel is open and the mediator is told.
     /// </summary>
     internal class ShowPanelCommand : Command
@@ -22,10 +22,15 @@ namespace Modules.DeviceDebuggerModule.Controllers
 
             DebugTab tab = _tab;
 
-            if (tab == DebugTab.Last)
-                tab = _model.Logs.UnreadErrors > 0 ? DebugTab.Console : _model.ActiveTab;
-
             DebugTabs shown = _model.Config.Tabs;
+
+            if (tab == DebugTab.Last)
+            {
+                if (_model.Logs.UnreadErrors > 0 && IsShown(DebugTab.Console, shown))
+                    tab = DebugTab.Console;
+                else
+                    tab = _model.Config.OpenTab != DebugTab.Last ? _model.Config.OpenTab : _model.ActiveTab;
+            }
 
             if (!IsShown(tab, shown)) tab = FirstShown(shown);
 

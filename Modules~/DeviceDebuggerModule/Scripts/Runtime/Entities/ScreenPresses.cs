@@ -17,6 +17,10 @@ namespace Modules.DeviceDebuggerModule.Entities
     public class ScreenPresses
     {
         private readonly List<Vector2> _presses = new();
+#if DEVICE_DEBUGGER_INPUT_SYSTEM && ENABLE_INPUT_SYSTEM
+        private HashSet<int> _seenBefore = new();
+        private HashSet<int> _seenNow = new();
+#endif
 
         public IReadOnlyList<Vector2> ThisFrame()
         {
@@ -25,13 +29,26 @@ namespace Modules.DeviceDebuggerModule.Entities
 #if DEVICE_DEBUGGER_INPUT_SYSTEM && ENABLE_INPUT_SYSTEM
             Touchscreen touchscreen = Touchscreen.current;
 
+            _seenNow.Clear();
+
             if (touchscreen != null)
             {
+                // A touch is new when its id was not there last frame. wasPressedThisFrame missed the
+                // first touch of a session on Android - the device arrives with that touch, so there
+                // is no frame before it to compare against - and the first of three taps was lost.
                 foreach (TouchControl touch in touchscreen.touches)
                 {
-                    if (touch.press.wasPressedThisFrame) _presses.Add(touch.position.ReadValue());
+                    int id = touch.touchId.ReadValue();
+
+                    if (id == 0 || touch.phase.ReadValue() == UnityEngine.InputSystem.TouchPhase.None) continue;
+
+                    _seenNow.Add(id);
+
+                    if (!_seenBefore.Contains(id)) _presses.Add(touch.position.ReadValue());
                 }
             }
+
+            (_seenBefore, _seenNow) = (_seenNow, _seenBefore);
 
             // A device may report a touch as the mouse too; the touches are the presses there.
             Mouse mouse = Mouse.current;

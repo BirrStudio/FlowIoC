@@ -57,6 +57,10 @@ namespace Modules.DeviceDebuggerModule.Data.UnityObjects
         [SerializeField]
         private DebugTabs _tabs = DebugTabs.All;
 
+        [Tooltip("The tab the trigger opens on. Last opens whichever was open before. Either way an unread error opens the Console first while the Console is shown.")]
+        [SerializeField]
+        private DebugTab _openTab = DebugTab.Last;
+
         [Tooltip("The [DebugOption] categories the Options page shows, by name. Empty shows every category.")]
         [SerializeField]
         private List<string> _optionCategories = new();
@@ -98,6 +102,8 @@ namespace Modules.DeviceDebuggerModule.Data.UnityObjects
 
         /// <summary>The badge opens the Console, so it is off while the Console is not shown.</summary>
         public bool ShowErrorBadge => _showErrorBadge && (Tabs & DebugTabs.Console) != 0;
+
+        public DebugTab OpenTab => _openTab;
 
         public DebugTabs Tabs => (_tabs & DebugTabs.All) == DebugTabs.None ? DebugTabs.All : _tabs & DebugTabs.All;
 
