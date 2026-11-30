@@ -5,6 +5,14 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Module updates write `Update: never` onto an install-once sub module's card installed before the rule, so Loading's screen says it is the game's after an update.
+- A module update that changes no file says only its version moves, instead of "0 files change".
+- A Library module that needs other FlowIoC modules points at installing them, or Install All, instead of importing an asset.
+
 ## [1.41.0] - 2026-11-30
 
 ### Added

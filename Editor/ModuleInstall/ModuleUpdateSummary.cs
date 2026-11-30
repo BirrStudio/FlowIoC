@@ -33,9 +33,17 @@ namespace FlowIoC.Editor.ModuleInstall
             int added = plan.Count(ModuleUpdateVerdict.Copy);
             int removed = plan.Count(ModuleUpdateVerdict.Delete);
 
-            text.Append(Files(changed)).Append(changed == 1 ? " changes, " : " change, ")
-                .Append(Files(added)).Append(added == 1 ? " is added, " : " are added, ")
-                .Append(Files(removed)).Append(removed == 1 ? " is removed.\n" : " are removed.\n");
+            if (plan.ChangesNothing)
+            {
+                text.Append("No file of the module changes: only the version on its card and its record move to ")
+                    .Append(to).Append(".\n");
+            }
+            else
+            {
+                text.Append(Files(changed)).Append(changed == 1 ? " changes, " : " change, ")
+                    .Append(Files(added)).Append(added == 1 ? " is added, " : " are added, ")
+                    .Append(Files(removed)).Append(removed == 1 ? " is removed.\n" : " are removed.\n");
+            }
 
             int edited = plan.Count(ModuleUpdateVerdict.KeepEdited);
 
@@ -71,8 +79,16 @@ namespace FlowIoC.Editor.ModuleInstall
                 bool one = plan.LeftToGame.Count == 1;
 
                 text.Append('\n').Append(string.Join(", ", Names(plan.LeftToGame)))
-                    .Append(one ? " is yours since it was installed, and is left as it is.\n"
-                                : " are yours since they were installed, and are left as they are.\n");
+                    .Append(one ? " is yours since it was installed, and is left as it is"
+                                : " are yours since they were installed, and are left as they are");
+
+                if (plan.CardsToMark.Count == 0)
+                    text.Append(".\n");
+                else if (one)
+                    text.Append(" - only its card gains the Update: never line that says so.\n");
+                else
+                    text.Append(" - only the card of ").Append(string.Join(", ", Names(plan.CardsToMark)))
+                        .Append(" gains the Update: never line that says so.\n");
             }
 
             if (references != null && references.Count > 0)
@@ -131,8 +147,15 @@ namespace FlowIoC.Editor.ModuleInstall
 
             var text = new StringBuilder();
 
-            text.Append(title).Append(" is now ").Append(to).Append(".\n\n")
-                .Append(Files(written)).Append(" written, ").Append(removed).Append(" removed.");
+            text.Append(title).Append(" is now ").Append(to).Append(".\n\n");
+
+            if (written == 0 && removed == 0 && kept.Count == 0)
+                text.Append("No file of the module changed: its card and its record say ").Append(to).Append('.');
+            else
+                text.Append(Files(written)).Append(" written, ").Append(removed).Append(" removed.");
+
+            if (plan.CardsToMark.Count > 0)
+                text.Append("\nMarked Update: never: ").Append(string.Join(", ", Names(plan.CardsToMark))).Append('.');
 
             if (kept.Count > 0)
                 text.Append("\nKept yours: ").Append(string.Join(", ", kept)).Append('.');

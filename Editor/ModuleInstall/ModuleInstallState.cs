@@ -17,6 +17,8 @@ namespace FlowIoC.Editor.ModuleInstall
     /// </summary>
     internal class ModuleInstallState
     {
+        private const string MODULE_PREFIX = "Modules.";
+
         private readonly bool _payloadResolved;
         private readonly bool _installed;
         private readonly IReadOnlyList<string> _missingAssemblies;
@@ -91,10 +93,26 @@ namespace FlowIoC.Editor.ModuleInstall
                 if (_missingAssemblies.Count == 0)
                     return null;
 
-                return "This module references "
-                       + string.Join(", ", _missingAssemblies)
-                       + ", which this project does not have. Import the asset that brings it "
-                       + "before installing the module.";
+                var modules = new List<string>();
+                var assets = new List<string>();
+
+                foreach (string assembly in _missingAssemblies)
+                    (assembly.StartsWith(MODULE_PREFIX, System.StringComparison.Ordinal) ? modules : assets).Add(assembly);
+
+                var note = "This module references " + string.Join(", ", _missingAssemblies)
+                                                     + ", which this project does not have.";
+
+                // A Modules.* assembly is another FlowIoC module - most likely one this Library
+                // installs - so pointing at an asset to import would send the reader the wrong way.
+                if (modules.Count > 0)
+                    note += " Install those modules first - from their own pages here, or all of a group "
+                            + "at once with Install All on its overview.";
+
+                if (assets.Count > 0)
+                    note += (modules.Count > 0 ? " And import the asset that brings " : " Import the asset that brings ")
+                            + string.Join(", ", assets) + " before installing the module.";
+
+                return note;
             }
         }
 

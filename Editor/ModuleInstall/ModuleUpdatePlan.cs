@@ -75,8 +75,17 @@ namespace FlowIoC.Editor.ModuleInstall
 
             foreach (string folder in installOnce)
             {
-                if (Directory.Exists(Path.Combine(installedFolder, folder.Replace('/', Path.DirectorySeparatorChar))))
+                string inProject = Path.Combine(installedFolder, folder.Replace('/', Path.DirectorySeparatorChar));
+
+                if (Directory.Exists(inProject))
+                {
                     plan.LeftToGame.Add(folder);
+
+                    string card = new ModuleCardFile().Read(inProject);
+
+                    if (card != null && !new ModuleCardUpdateLine().InstallsOnce(card))
+                        plan.CardsToMark.Add(folder);
+                }
                 else if (!WasInstalled(installed, folder))
                     newInstallOnce.Add(folder);
             }

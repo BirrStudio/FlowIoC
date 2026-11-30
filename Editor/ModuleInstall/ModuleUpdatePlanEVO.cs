@@ -31,6 +31,13 @@ namespace FlowIoC.Editor.ModuleInstall
         internal List<string> LeftToGame { get; } = new List<string>();
 
         /// <summary>
+        /// Of <see cref="LeftToGame"/>, the sub modules whose card in the project does not say
+        /// Update: never - installed before the rule. The update adds that one line and touches
+        /// nothing else there, so the card says what the record knows.
+        /// </summary>
+        internal List<string> CardsToMark { get; } = new List<string>();
+
+        /// <summary>
         /// The conflicts the package no longer ships: its side of them is no file at all, so the
         /// reader is offered keep or remove rather than mine or the package's.
         /// </summary>

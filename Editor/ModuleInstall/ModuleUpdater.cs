@@ -25,6 +25,7 @@ namespace FlowIoC.Editor.ModuleInstall
         private readonly ShippedRecord _record = new ShippedRecord();
         private readonly ModuleCardVersionLine _version = new ModuleCardVersionLine();
         private readonly ModuleCardFile _card = new ModuleCardFile();
+        private readonly ModuleCardUpdateLine _updateLine = new ModuleCardUpdateLine();
         private readonly ProjectLineEndings _lineEndings = new ProjectLineEndings();
 
         /// <summary>
@@ -78,6 +79,16 @@ namespace FlowIoC.Editor.ModuleInstall
 
                 _lineEndings.Apply(Path.Combine(installedFolder, ShippedRecord.FILE_NAME));
                 _lineEndings.Apply(_card.PathFor(installedFolder));
+
+                // A sub module left to the game gains the one line that says so, and nothing else.
+                foreach (string folder in plan.CardsToMark)
+                {
+                    string subModule = Full(installedFolder, folder);
+                    string subCard = _card.Read(subModule);
+
+                    if (subCard != null)
+                        _card.Write(subModule, _updateLine.Mark(subCard));
+                }
             }
             catch (Exception exception)
             {

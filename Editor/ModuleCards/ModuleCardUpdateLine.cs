@@ -39,6 +39,45 @@ namespace FlowIoC.Editor.ModuleCards
 
             return false;
         }
+
+        /// <summary>
+        /// The card with the line above its generated block - or at its end when it has none - and
+        /// a blank line either side; a card that already says it comes back as it was. An update
+        /// uses it on a sub module installed before the rule, whose card would otherwise never say
+        /// what the record knows.
+        /// </summary>
+        internal string Mark(string cardText)
+        {
+            string text = cardText ?? string.Empty;
+
+            if (InstallsOnce(text))
+                return text;
+
+            string newLine = text.IndexOf("\r\n", StringComparison.Ordinal) >= 0 ? "\r\n" : "\n";
+            var lines = new System.Collections.Generic.List<string>(text.Replace("\r\n", "\n").Split('\n'));
+
+            int blockAt = lines.FindIndex(line => line.TrimStart().StartsWith(BLOCK_BEGIN, StringComparison.Ordinal));
+            int insertAt = blockAt < 0 ? lines.Count : blockAt;
+
+            // The blank lines before the insertion point are folded to one, then the line, then a
+            // blank before whatever follows.
+            while (insertAt > 0 && lines[insertAt - 1].Trim().Length == 0)
+            {
+                lines.RemoveAt(insertAt - 1);
+                insertAt--;
+            }
+
+            var inserted = new System.Collections.Generic.List<string> {string.Empty, LINE, string.Empty};
+
+            if (insertAt == 0)
+                inserted.RemoveAt(0);
+
+            lines.InsertRange(insertAt, inserted);
+
+            return string.Join(newLine, lines);
+        }
+
+        private const string LINE = "Update: never";
     }
 }
 
