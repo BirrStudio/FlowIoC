@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using FlowIoC.Editor.Addressables;
@@ -158,58 +159,12 @@ namespace FlowIoC.Editor.SetupModules
         /// </summary>
         private void RegisterAddressables(string[] installedModules)
         {
-            var entries = new ScreenAddressableEntries();
-            var addressables = new ScreenAddressables();
-            var registered = false;
+            var folders = new List<string>();
 
             foreach (string moduleFolderName in installedModules)
-            {
-                string module = _installer.TargetOf(moduleFolderName);
+                folders.Add(_installer.TargetOf(moduleFolderName));
 
-                if (!Directory.Exists(module))
-                    continue;
-
-                foreach (string prefab in Directory.GetFiles(module, "*Screen.prefab", SearchOption.AllDirectories))
-                {
-                    if (!entries.IsAddressable(prefab))
-                        continue;
-
-                    ScreenAddressableEntry entry = entries.For(Path.GetFileNameWithoutExtension(prefab));
-                    entry.AssetPath = AssetPath(prefab);
-
-                    addressables.Register(entry);
-                    registered = true;
-                }
-
-                foreach (string artFolder in Directory.GetDirectories(module, "Art", SearchOption.AllDirectories))
-                {
-                    string screen = entries.ScreenOfArtFolder(artFolder);
-
-                    if (screen == null)
-                        continue;
-
-                    foreach (string art in Directory.GetFiles(artFolder))
-                    {
-                        if (art.EndsWith(".meta", StringComparison.OrdinalIgnoreCase))
-                            continue;
-
-                        addressables.Register(entries.ForArt(screen, AssetPath(art)));
-                        registered = true;
-                    }
-                }
-            }
-
-            // ScreenAddressables leaves saving to its caller, so the whole set is written back out
-            // once rather than after each of the entries above.
-            if (registered)
-                AssetDatabase.SaveAssets();
-        }
-
-        private string AssetPath(string fullPath)
-        {
-            string assets = Path.Combine(_projectRoot, "Assets");
-
-            return "Assets" + fullPath.Substring(assets.Length).Replace(Path.DirectorySeparatorChar, '/');
+            new InstalledScreenAddressables().Register(_projectRoot, folders);
         }
 
         /// <summary>
@@ -259,9 +214,6 @@ namespace FlowIoC.Editor.SetupModules
         internal bool IsInstalled() => _installer.IsInstalled();
 
         internal bool OthersInstalled(string moduleFolderName) => _installer.OthersInstalled(moduleFolderName);
-
-        /// <summary>The Addressables registration for one module put back on its own.</summary>
-        internal void RegisterAddressablesOf(string moduleFolderName) => RegisterAddressables(new[] {moduleFolderName});
 
         private static string PackageRoot()
         {

@@ -24,6 +24,13 @@ namespace FlowIoC.Editor.ModuleInstall
         internal List<string> RemovedModules { get; } = new List<string>();
 
         /// <summary>
+        /// The sub modules whose shipped card says Update: never and that are in the project,
+        /// relative to the module: the game's since they were installed, so nothing under them
+        /// has a verdict and the dialog names them on one line.
+        /// </summary>
+        internal List<string> LeftToGame { get; } = new List<string>();
+
+        /// <summary>
         /// The conflicts the package no longer ships: its side of them is no file at all, so the
         /// reader is offered keep or remove rather than mine or the package's.
         /// </summary>

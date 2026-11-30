@@ -1,0 +1,17 @@
+{
+  "name": "Modules.PrivacyChoices.Screen",
+  "references": [
+    "FlowIoC",
+    "Modules.PrivacyChoices.Screen.Signals",
+    "Modules.Privacy.Shared"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

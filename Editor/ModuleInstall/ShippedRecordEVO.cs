@@ -14,6 +14,14 @@ namespace FlowIoC.Editor.ModuleInstall
     {
         internal SortedDictionary<string, string> Files { get; } =
             new SortedDictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// The sub module folders whose card says Update: never, relative to the module -
+        /// zScreenModules/LoadingScreenModule. The game owns them once installed, so none of their
+        /// files is hashed; the list is what lets an update tell a folder the game deleted from one
+        /// that is new in this version.
+        /// </summary>
+        internal SortedSet<string> InstallOnce { get; } = new SortedSet<string>(StringComparer.Ordinal);
     }
 }
 

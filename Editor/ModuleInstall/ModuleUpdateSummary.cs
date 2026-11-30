@@ -66,6 +66,15 @@ namespace FlowIoC.Editor.ModuleInstall
                 Listed(text, plan.RemovedModules);
             }
 
+            if (plan.LeftToGame.Count > 0)
+            {
+                bool one = plan.LeftToGame.Count == 1;
+
+                text.Append('\n').Append(string.Join(", ", Names(plan.LeftToGame)))
+                    .Append(one ? " is yours since it was installed, and is left as it is.\n"
+                                : " are yours since they were installed, and are left as they are.\n");
+            }
+
             if (references != null && references.Count > 0)
             {
                 text.Append("\nYour project references ").Append(references.Count == 1 ? "an assembly" : "assemblies")
@@ -135,6 +144,13 @@ namespace FlowIoC.Editor.ModuleInstall
             string.IsNullOrEmpty(version) || version == ModuleCardVersionLine.NONE
                 ? "(no version recorded)"
                 : version;
+
+        /// <summary>Each folder by its last segment, the sub module's name.</summary>
+        private static IEnumerable<string> Names(IEnumerable<string> folders)
+        {
+            foreach (string folder in folders)
+                yield return folder.Substring(folder.LastIndexOf('/') + 1);
+        }
 
         private static string Files(int count) => count == 1 ? "1 file" : count + " files";
 

@@ -16,6 +16,8 @@ namespace FlowIoC.Editor.Help.Pages.Modules
 
         public override string ModuleFolderName => "ConsentModule";
 
+        public override string Category => "Publishing";
+
         public override string Title => "Consent Module";
 
         public override string Subtitle => "The consent form and the tracking prompt before the ad and analytics SDKs start";
@@ -125,8 +127,8 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.Separator();
             painter.SubHeading("The SDKs wait");
             painter.Note(
-                "Important: copy CD_Ads, turn InitializeOnLaunch off, and file the copy on AdsServiceRoot "
-                + "in place of the shipped one. Left on, the ad SDK starts before the form is answered and "
+                "Important: with the UMP plug or one of your own, copy CD_Ads, turn InitializeOnLaunch off, "
+                + "and file the copy on AdsServiceRoot in place of the shipped one. Left on, the ad SDK starts before the form is answered and "
                 + "nothing reports it; the Connector sequence on the Usage tab initializes it instead.");
             painter.Note(
                 "Important: with the MAX plug it is the other way round. MAX shows the form while it "
@@ -142,6 +144,11 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 "A sub-context in the game's ConnectorModule, because it knows both SDK modules. Which "
                 + "sequence it hangs on Resolved depends on the form's plug - a choice the game makes once. "
                 + "The To steps only translate the payload and hand it on with Release.");
+            painter.Paragraph(
+                "With the Publishing Connector installed, its consent sub-context is this hand-over - "
+                + "Attribution's DMA signal and Initialize, and Privacy, included. List the one for the "
+                + "plug and write none of the sequences below.");
+            painter.PageLink("Publishing Connector Module");
             painter.Note(
                 "Important: with the UMP plug, hand the ad SDK no consent flag. The answer is Recorded and "
                 + "the player's choices are in the IAB TCF string MAX and AdMob read themselves; a "
@@ -184,15 +191,15 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.Code(
                 "CommandBinder.Bind(_signals.Incoming.PrivacyClicked).ToSequence<IConsentService.Commands.ShowPrivacyOptions>();");
             painter.Paragraph(
-                "A US \"Your Privacy Choices\" button shows when RD_Consent.Current.CountryCode is \"US\" - "
-                + "the MAX plug reports it, the stand-in takes it from CD_Consent.DevelopmentCountryCode - "
-                + "and hands the choice to IAdsService.Commands.SetDoNotSell and "
-                + "IAttributionService.Commands.SetThirdPartySharing.");
+                "The US \"Your Privacy Choices\" button is the Privacy module's. The country it reads is "
+                + "RD_Consent.Current.CountryCode - the MAX plug reports it, the stand-in takes it from "
+                + "CD_Consent.DevelopmentCountryCode.");
+            painter.PageLink("Privacy Module");
 
             painter.Separator();
             painter.SubHeading("Delete my data");
             painter.Paragraph(
-                "Commands.Reset: the plug forgets the stored answer - UMP's own reset and every IABTCF_ "
+                "The Privacy module's deletion runs this step when it is installed. Commands.Reset: the plug forgets the stored answer - UMP's own reset and every IABTCF_ "
                 + "and IABGPP_ key, which live in the app's default SharedPreferences and NSUserDefaults, "
                 + "not in PlayerPrefs - and RD_Consent is unresolved again. Nothing asks again this "
                 + "session: the next launch asks like a first install. The ATT answer is the system's and "

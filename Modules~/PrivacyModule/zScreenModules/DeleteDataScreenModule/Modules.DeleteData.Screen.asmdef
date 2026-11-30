@@ -1,0 +1,17 @@
+{
+  "name": "Modules.DeleteData.Screen",
+  "references": [
+    "FlowIoC",
+    "Modules.DeleteData.Screen.Signals",
+    "Modules.Privacy.Shared"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

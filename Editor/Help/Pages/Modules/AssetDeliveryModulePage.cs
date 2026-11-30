@@ -20,7 +20,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
 
         public override string Subtitle => "Store-delivered content on the device before the boot needs it";
 
-        public override FlowIcon Icon => FlowIcon.Layers;
+        public override FlowIcon Icon => FlowIcon.Download;
 
         public override IReadOnlyList<string> RequiredPackages => new[] { "com.unity.addressables.android" };
 

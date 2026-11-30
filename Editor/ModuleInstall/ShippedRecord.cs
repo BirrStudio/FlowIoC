@@ -27,26 +27,86 @@ namespace FlowIoC.Editor.ModuleInstall
     /// checkout with autocrlf would otherwise read as a game that edited every file. And
     /// Scripts/Generated is not tracked at all: the rescan rewrites it, so it is always the
     /// package's and never a conflict.
+    ///
+    /// A sub module whose card says Update: never is the game's once installed: none of its files
+    /// is hashed, and the record lists the folder under installOnce instead.
     /// </summary>
     internal class ShippedRecord
     {
         internal const string FILE_NAME = ".flowioc-shipped.json";
 
         private const string FILES_KEY = "files";
+        private const string INSTALL_ONCE_KEY = "installOnce";
         private const string CARD = "MODULE.md";
         private const string GENERATED = "Scripts/Generated/";
         private const string BLOCK_BEGIN = "<!-- FLOWIOC:BEGIN";
         private const string BLOCK_END = "<!-- FLOWIOC:END";
 
+        private readonly ModuleCardUpdateLine _updateLine = new ModuleCardUpdateLine();
+
         internal ShippedRecordEVO Build(string moduleFolder)
         {
             var record = new ShippedRecordEVO();
+            IReadOnlyList<string> installOnce = InstallOnceFoldersUnder(moduleFolder);
+
+            foreach (string folder in installOnce)
+                record.InstallOnce.Add(folder);
 
             foreach (string relative in FilesUnder(moduleFolder))
-                record.Files[relative] = HashOf(moduleFolder, relative);
+            {
+                if (!IsUnder(relative, installOnce))
+                    record.Files[relative] = HashOf(moduleFolder, relative);
+            }
 
             return record;
         }
+
+        /// <summary>
+        /// Every sub folder of the module holding a card that says Update: never, relative and
+        /// forward-slashed, sorted. The module's own card is not one of them - whether the module
+        /// itself installs once is the publisher's business - and a folder nested under one that is
+        /// listed is covered by it and not listed again.
+        /// </summary>
+        internal IReadOnlyList<string> InstallOnceFoldersUnder(string moduleFolder)
+        {
+            var folders = new List<string>();
+
+            foreach (string relative in Under(moduleFolder, IsSubModuleCard))
+            {
+                string folder = relative.Substring(0, relative.Length - CARD.Length - 1);
+                string card = new LongPath().Of(Path.Combine(moduleFolder, relative.Replace('/', Path.DirectorySeparatorChar)));
+
+                if (_updateLine.InstallsOnce(File.ReadAllText(card)))
+                    folders.Add(folder);
+            }
+
+            // Sorted, so a parent comes before everything under it.
+            var outermost = new List<string>();
+
+            foreach (string folder in folders)
+            {
+                if (!IsUnder(folder, outermost))
+                    outermost.Add(folder);
+            }
+
+            return outermost;
+        }
+
+        /// <summary>True when the path is one of the folders or lies inside one of them.</summary>
+        internal bool IsUnder(string relativePath, IEnumerable<string> folders)
+        {
+            foreach (string folder in folders)
+            {
+                if (string.Equals(relativePath, folder, StringComparison.Ordinal)
+                    || relativePath.StartsWith(folder + "/", StringComparison.Ordinal))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static bool IsSubModuleCard(string relativePath) =>
+            relativePath.EndsWith("/" + CARD, StringComparison.Ordinal);
 
         /// <summary>The record in the folder, or null when it keeps none.</summary>
         internal ShippedRecordEVO Read(string moduleFolder)
@@ -57,9 +117,15 @@ namespace FlowIoC.Editor.ModuleInstall
                 return null;
 
             var record = new ShippedRecordEVO();
-            var files = JObject.Parse(File.ReadAllText(path))[FILES_KEY] as JObject;
+            JObject root = JObject.Parse(File.ReadAllText(path));
 
-            if (files == null)
+            if (root[INSTALL_ONCE_KEY] is JArray installOnce)
+            {
+                foreach (JToken folder in installOnce)
+                    record.InstallOnce.Add(folder.ToString());
+            }
+
+            if (!(root[FILES_KEY] is JObject files))
                 return record;
 
             foreach (JProperty property in files.Properties())
@@ -76,6 +142,11 @@ namespace FlowIoC.Editor.ModuleInstall
                 files[pair.Key] = pair.Value;
 
             var root = new JObject {[FILES_KEY] = files};
+
+            // Only written when there is one, so a module without install-once folders keeps the
+            // record it always had.
+            if (record.InstallOnce.Count > 0)
+                root[INSTALL_ONCE_KEY] = new JArray(record.InstallOnce);
 
             Directory.CreateDirectory(moduleFolder);
             File.WriteAllText(Path.Combine(moduleFolder, FILE_NAME), root.ToString(Formatting.Indented) + "\n");

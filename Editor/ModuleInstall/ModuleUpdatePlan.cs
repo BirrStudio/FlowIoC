@@ -28,6 +28,12 @@ namespace FlowIoC.Editor.ModuleInstall
     /// project, so they read as the game's edits and would stay, and its generated parts are not
     /// recorded at all. Left behind, they declare an assembly the moved copy declares too, and
     /// hold the GUIDs the moved copy's generated parts ship with.
+    ///
+    /// A sub module whose shipped card says Update: never - Loading's screen - is the game's once
+    /// installed. Nothing under it gets a verdict and it is never read as removed, even where a
+    /// record from before the rule hashed its files. Missing from the project, it is copied in
+    /// whole when this version brings it for the first time, and stays missing when the game
+    /// deleted it.
     /// </summary>
     internal class ModuleUpdatePlan
     {
@@ -51,8 +57,29 @@ namespace FlowIoC.Editor.ModuleInstall
 
             var plan = new ModuleUpdatePlanEVO {HadRecord = installed != null};
 
+            // The shipped side says which sub modules are the game's; the shipped cards are read
+            // too, so a shipped copy recorded before the rule still counts.
+            var installOnce = new SortedSet<string>(shipped.InstallOnce, StringComparer.Ordinal);
+            installOnce.UnionWith(_record.InstallOnceFoldersUnder(shippedFolder));
+
             if (installed != null)
-                plan.RemovedModules.AddRange(RemovedModules(installed, shipped));
+            {
+                foreach (string folder in RemovedModules(installed, shipped))
+                {
+                    if (!_record.IsUnder(folder, installOnce))
+                        plan.RemovedModules.Add(folder);
+                }
+            }
+
+            var newInstallOnce = new List<string>();
+
+            foreach (string folder in installOnce)
+            {
+                if (Directory.Exists(Path.Combine(installedFolder, folder.Replace('/', Path.DirectorySeparatorChar))))
+                    plan.LeftToGame.Add(folder);
+                else if (!WasInstalled(installed, folder))
+                    newInstallOnce.Add(folder);
+            }
 
             var paths = new SortedSet<string>(StringComparer.Ordinal);
             paths.UnionWith(shipped.Files.Keys);
@@ -60,6 +87,10 @@ namespace FlowIoC.Editor.ModuleInstall
 
             if (installed != null)
                 paths.UnionWith(installed.Files.Keys);
+
+            // Nothing under a folder the game owns is compared - not even what a record from before
+            // the rule hashed there.
+            paths.RemoveWhere(path => _record.IsUnder(path, installOnce));
 
             var raw = new Dictionary<string, ModuleUpdateVerdict>(StringComparer.Ordinal);
             var present = new HashSet<string>(StringComparer.Ordinal);
@@ -105,7 +136,10 @@ namespace FlowIoC.Editor.ModuleInstall
             }
 
             foreach (string generated in _record.GeneratedFilesUnder(shippedFolder))
-                plan.Verdicts[generated] = ModuleUpdateVerdict.Regenerate;
+            {
+                if (!_record.IsUnder(generated, installOnce))
+                    plan.Verdicts[generated] = ModuleUpdateVerdict.Regenerate;
+            }
 
             foreach (string generated in _record.GeneratedFilesUnder(installedFolder))
             {
@@ -113,7 +147,45 @@ namespace FlowIoC.Editor.ModuleInstall
                     plan.Verdicts[generated] = ModuleUpdateVerdict.Delete;
             }
 
+            // A folder the game owns that is new in this version arrives whole, once.
+            foreach (string folder in newInstallOnce)
+            {
+                foreach (string path in _record.FilesUnder(shippedFolder))
+                {
+                    if (_record.IsUnder(path, new[] {folder}))
+                        plan.Verdicts[path] = ModuleUpdateVerdict.Copy;
+                }
+
+                foreach (string path in _record.GeneratedFilesUnder(shippedFolder))
+                {
+                    if (_record.IsUnder(path, new[] {folder}))
+                        plan.Verdicts[path] = ModuleUpdateVerdict.Copy;
+                }
+            }
+
             return plan;
+        }
+
+        /// <summary>
+        /// Whether an install-once folder missing from the project was there before: the installed
+        /// record lists it, or - a record from before the rule - hashes a file under it. Then the
+        /// game deleted it, and it stays deleted.
+        /// </summary>
+        private bool WasInstalled(ShippedRecordEVO installed, string folder)
+        {
+            if (installed == null)
+                return false;
+
+            if (installed.InstallOnce.Contains(folder))
+                return true;
+
+            foreach (string path in installed.Files.Keys)
+            {
+                if (_record.IsUnder(path, new[] {folder}))
+                    return true;
+            }
+
+            return false;
         }
 
         /// <summary>

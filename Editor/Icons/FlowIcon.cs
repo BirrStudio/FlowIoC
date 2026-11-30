@@ -58,7 +58,12 @@ namespace FlowIoC.Editor.Icons
         Speaker = 36,
         ScreenStack = 37,
         Recycle = 38,
-        SwitchArrows = 39
+        SwitchArrows = 39,
+        Shield = 40,
+        Hourglass = 41,
+        Bell = 42,
+        Download = 43,
+        Plug = 44
     }
 }
 

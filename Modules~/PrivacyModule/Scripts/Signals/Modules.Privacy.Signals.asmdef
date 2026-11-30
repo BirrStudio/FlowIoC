@@ -1,0 +1,17 @@
+{
+  "name": "Modules.Privacy.Signals",
+  "references": [
+    "FlowIoC",
+    "Modules.Privacy.Shared",
+    "Modules.Consent.Shared"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

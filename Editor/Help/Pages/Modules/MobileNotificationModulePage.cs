@@ -19,7 +19,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
 
         public override string Subtitle => "Local notifications from a catalogue, the permission ask as a step, come-back reminders for free";
 
-        public override FlowIcon Icon => FlowIcon.Stopwatch;
+        public override FlowIcon Icon => FlowIcon.Bell;
 
         public override IReadOnlyList<string> RequiredPackages => new[] {"com.unity.mobile.notifications"};
 

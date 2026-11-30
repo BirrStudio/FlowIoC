@@ -18,7 +18,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
 
         public override string Subtitle => "Sets, steps and the bar that shows them";
 
-        public override FlowIcon Icon => FlowIcon.Stopwatch;
+        public override FlowIcon Icon => FlowIcon.Hourglass;
 
         public override string ModuleFolderName => "LoadingModule";
 
@@ -115,6 +115,11 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "name in the Local_Screen-Loading group, and a new file dropped in beside it is "
                 + "not addressable until it is. A load that brings nothing is an error from the asset "
                 + "service and leaves the bundled art on stage.");
+            painter.Note(
+                "Important: the loading screen is the game's once installed. Its card says Update: "
+                + "never, so an update of Loading never touches LoadingScreenModule - restyle it, "
+                + "rewrite its View, add an animation. A fix to the shipped screen does not reach a "
+                + "game that installed it: the CHANGELOG says what to change by hand.");
 
             painter.Separator();
             painter.SubHeading("Reporting a step");

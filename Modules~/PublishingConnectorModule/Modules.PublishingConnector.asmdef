@@ -1,0 +1,27 @@
+{
+  "name": "Modules.PublishingConnector",
+  "references": [
+    "FlowIoC",
+    "Modules.Ads",
+    "Modules.Ads.Shared",
+    "Modules.Ads.Signals",
+    "Modules.Analytics",
+    "Modules.Attribution",
+    "Modules.Consent",
+    "Modules.Consent.Shared",
+    "Modules.Consent.Signals",
+    "Modules.Privacy.Shared",
+    "Modules.Privacy.Signals",
+    "Modules.DeleteData.Screen.Signals",
+    "Modules.PrivacyChoices.Screen.Signals"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

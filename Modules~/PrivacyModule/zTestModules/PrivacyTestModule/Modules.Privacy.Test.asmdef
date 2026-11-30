@@ -1,0 +1,21 @@
+{
+  "name": "Modules.Privacy.Test",
+  "references": [
+    "FlowIoC",
+    "Modules.Privacy.Shared",
+    "Modules.Privacy.Signals",
+    "Modules.Privacy",
+    "Modules.DeleteData.Screen.Signals",
+    "Modules.PrivacyControls.Screen",
+    "Modules.PrivacyControls.Screen.Signals"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using FlowIoC.BaseModule.Attributes;
+using FlowIoC.Editor.Addressables;
 using FlowIoC.Editor.AgentRules;
 using FlowIoC.Editor.Icons;
 using FlowIoC.Editor.ModuleCards;
@@ -348,8 +349,9 @@ namespace FlowIoC.Editor.Help
 
             if (_installer.TryInstall(_page.ModuleFolderName, out string error))
             {
-                // A setup module's screens are addressable the way the set's install made them.
-                _setup?.RegisterAddressablesOf(_page.ModuleFolderName);
+                // Its screens are addressable the way the set's install makes a setup module's.
+                new InstalledScreenAddressables().Register(_asmdefs.ProjectRoot,
+                    new[] {_installer.TargetOf(_page.ModuleFolderName)});
 
                 EditorUtility.DisplayDialog($"{_page.Title} installed", InstalledMessage(), "OK");
 

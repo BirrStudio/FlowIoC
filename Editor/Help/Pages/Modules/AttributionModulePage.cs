@@ -16,6 +16,8 @@ namespace FlowIoC.Editor.Help.Pages.Modules
 
         public override string ModuleFolderName => "AttributionModule";
 
+        public override string Category => "Publishing";
+
         public override string Title => "Attribution Module";
 
         public override string Subtitle => "Install attribution - events, ad revenue and privacy - to Adjust or your own SDK behind a plug";
@@ -165,10 +167,15 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.SubHeading("Privacy");
             painter.Bullet("SetGoogleDma(new GoogleDmaVO(eea, adPersonalization, adUserData)) for an EEA player, built from the consent answer.");
             painter.Bullet("SetThirdPartySharing(false) for the US \"Do not sell or share my personal information\" choice.");
-            painter.Paragraph("Both may come before the SDK starts; they reach it before InitSdk.");
+            painter.Paragraph(
+                "Both may come before the SDK starts; they reach it before InitSdk. The Publishing "
+                + "Connector hands both on, from Consent's answer and Privacy's choice.");
 
             painter.Separator();
             painter.SubHeading("Delete my data");
+            painter.Paragraph(
+                "With the Privacy module installed, its deletion runs this step. A game without it binds "
+                + "the steps itself:");
             painter.Code(
                 "CommandBinder.Bind(_signals.Incoming.DeleteMyData)\n"
                 + "    .ToSequence<IAnalyticsService.Commands.ResetData>()\n"

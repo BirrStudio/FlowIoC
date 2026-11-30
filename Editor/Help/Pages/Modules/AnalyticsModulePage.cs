@@ -15,6 +15,8 @@ namespace FlowIoC.Editor.Help.Pages.Modules
 
         public override string ModuleFolderName => "AnalyticsModule";
 
+        public override string Category => "Publishing";
+
         public override string Title => "Analytics Module";
 
         public override string Subtitle => "One Log call from anywhere, every plugged SDK behind it - Firebase, Facebook, or your own";
@@ -169,6 +171,9 @@ namespace FlowIoC.Editor.Help.Pages.Modules
 
             painter.Separator();
             painter.SubHeading("Delete my data");
+            painter.Paragraph(
+                "With the Privacy module installed, its deletion runs this step. A game without it binds "
+                + "the steps itself:");
             painter.Code(
                 "CommandBinder.Bind(_signals.Incoming.DeleteMyData)\n"
                 + "    .ToSequence<IAnalyticsService.Commands.ResetData>()\n"

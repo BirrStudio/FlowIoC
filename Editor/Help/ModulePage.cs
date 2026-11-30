@@ -52,6 +52,13 @@ namespace FlowIoC.Editor.Help
         public virtual bool InSetupSet => false;
 
         /// <summary>
+        /// A group of modules inside the package's category - "Publishing" - that install and
+        /// read as one: such pages sit together in a nested section placed first, under the
+        /// overview the package ships for that group. Null leaves the page among the package's own.
+        /// </summary>
+        public virtual string Category => null;
+
+        /// <summary>
         /// Assemblies the module's asmdefs reference that no package brings - a paid asset
         /// imported into Assets. The Install button stays disabled until they are all here,
         /// because copying the module in without them stops the project compiling.

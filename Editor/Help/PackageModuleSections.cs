@@ -28,6 +28,7 @@ namespace FlowIoC.Editor.Help
         private readonly IReadOnlyList<ModulePage> _pages;
         private readonly Func<ModulePage, ModuleGroup> _groupOf;
         private readonly ProjectAsmdefs _asmdefs;
+        private readonly IReadOnlyList<ModuleCategoryOverview> _overviews;
 
         internal PackageModuleSections()
             : this(new ProjectAsmdefs(new ProjectRoot().Resolve()))
@@ -39,7 +40,7 @@ namespace FlowIoC.Editor.Help
         /// pages beside them, so the whole library reads what is installed once.
         /// </summary>
         internal PackageModuleSections(ProjectAsmdefs asmdefs)
-            : this(Found(), page => ModuleGroup.Of(page.GetType().Assembly), asmdefs)
+            : this(Found(), page => ModuleGroup.Of(page.GetType().Assembly), asmdefs, FoundOverviews())
         {
         }
 
@@ -49,11 +50,24 @@ namespace FlowIoC.Editor.Help
         }
 
         internal PackageModuleSections(IReadOnlyList<ModulePage> pages, Func<ModulePage, ModuleGroup> groupOf,
+            IReadOnlyList<ModuleCategoryOverview> overviews)
+            : this(pages, groupOf, new ProjectAsmdefs(new ProjectRoot().Resolve()), overviews)
+        {
+        }
+
+        internal PackageModuleSections(IReadOnlyList<ModulePage> pages, Func<ModulePage, ModuleGroup> groupOf,
             ProjectAsmdefs asmdefs)
+            : this(pages, groupOf, asmdefs, new ModuleCategoryOverview[0])
+        {
+        }
+
+        internal PackageModuleSections(IReadOnlyList<ModulePage> pages, Func<ModulePage, ModuleGroup> groupOf,
+            ProjectAsmdefs asmdefs, IReadOnlyList<ModuleCategoryOverview> overviews)
         {
             _pages = pages ?? new ModulePage[0];
             _groupOf = groupOf;
             _asmdefs = asmdefs;
+            _overviews = overviews ?? new ModuleCategoryOverview[0];
         }
 
         /// <summary>
@@ -87,6 +101,22 @@ namespace FlowIoC.Editor.Help
             }
 
             return pages;
+        }
+
+        /// <summary>Every group overview declared anywhere in the project, stepping over the same kinds of type Found does.</summary>
+        internal static IReadOnlyList<ModuleCategoryOverview> FoundOverviews()
+        {
+            var overviews = new List<ModuleCategoryOverview>();
+
+            foreach (Type type in TypeCache.GetTypesDerivedFrom<ModuleCategoryOverview>())
+            {
+                if (type.IsAbstract || type.IsNested || type.GetConstructor(Type.EmptyTypes) == null)
+                    continue;
+
+                overviews.Add((ModuleCategoryOverview) Activator.CreateInstance(type));
+            }
+
+            return overviews;
         }
 
         /// <summary>
@@ -136,16 +166,63 @@ namespace FlowIoC.Editor.Help
             return string.CompareOrdinal(left.Title, right.Title);
         }
 
+        /// <summary>
+        /// The package's pages by title, with those that name a category of their own gathered
+        /// into a nested section per category, placed first and by name, each opening on the
+        /// overview the project declares for it.
+        /// </summary>
         private HelpSection CategoryOf(ModuleGroup group, List<ModulePage> pages)
         {
             pages.Sort((left, right) => string.CompareOrdinal(left.Title, right.Title));
 
-            var sections = new IHelpPage[pages.Count];
+            var groups = new SortedDictionary<string, List<HelpSection>>(StringComparer.Ordinal);
+            var loose = new List<HelpSection>();
 
-            for (int index = 0; index < pages.Count; index++)
-                sections[index] = new ModulePageAdapter(pages[index], _asmdefs);
+            foreach (ModulePage page in pages)
+            {
+                var section = new HelpSection(new ModulePageAdapter(page, _asmdefs));
 
-            return new HelpSection(group.Title, CategoryIcon, sections);
+                if (string.IsNullOrEmpty(page.Category))
+                {
+                    loose.Add(section);
+                    continue;
+                }
+
+                if (!groups.TryGetValue(page.Category, out List<HelpSection> members))
+                {
+                    members = new List<HelpSection>();
+                    groups[page.Category] = members;
+                }
+
+                members.Add(section);
+            }
+
+            var children = new List<HelpSection>();
+
+            foreach (KeyValuePair<string, List<HelpSection>> pair in groups)
+            {
+                ModuleCategoryOverview overview = OverviewOf(pair.Key);
+
+                if (overview != null)
+                    pair.Value.Insert(0, new HelpSection(overview));
+
+                children.Add(new HelpSection(pair.Key, overview != null ? overview.Icon : CategoryIcon, pair.Value.ToArray()));
+            }
+
+            children.AddRange(loose);
+
+            return new HelpSection(group.Title, CategoryIcon, children.ToArray());
+        }
+
+        private ModuleCategoryOverview OverviewOf(string category)
+        {
+            foreach (ModuleCategoryOverview overview in _overviews)
+            {
+                if (string.Equals(overview.Category, category, StringComparison.Ordinal))
+                    return overview;
+            }
+
+            return null;
         }
     }
 }

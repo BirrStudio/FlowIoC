@@ -116,8 +116,10 @@ namespace FlowIoC.Editor.Help
                 return;
             }
 
-            var button = new Rect(bar.xMax - inset - _theme.ActionWidth, bar.y + inset,
-                _theme.ActionWidth, _theme.ActionHeight);
+            // At least ActionWidth, so Install and Update keep one size; wider when the label needs
+            // it - "Install All Publishing" was cut off at the fixed width.
+            float width = Mathf.Max(_theme.ActionWidth, _theme.ActionButton.CalcSize(new GUIContent(action.Label)).x);
+            var button = new Rect(bar.xMax - inset - width, bar.y + inset, width, _theme.ActionHeight);
 
             Color previous = GUI.backgroundColor;
             GUI.backgroundColor = _theme.Action;
