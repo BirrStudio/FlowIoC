@@ -1,7 +1,8 @@
 {
   "name": "Modules.DeviceDebugger",
   "references": [
-    "FlowIoC"
+    "FlowIoC",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
@@ -10,6 +11,12 @@
   "precompiledReferences": [],
   "autoReferenced": true,
   "defineConstraints": [],
-  "versionDefines": [],
+  "versionDefines": [
+    {
+      "name": "com.unity.inputsystem",
+      "expression": "1.0.0",
+      "define": "DEVICE_DEBUGGER_INPUT_SYSTEM"
+    }
+  ],
   "noEngineReferences": false
 }

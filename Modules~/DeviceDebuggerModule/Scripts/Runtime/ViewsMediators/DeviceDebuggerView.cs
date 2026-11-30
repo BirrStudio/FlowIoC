@@ -5,6 +5,7 @@ using FlowIoC.BaseModule.ViewsMediators.View;
 using FlowIoC.ConsoleModule;
 using Modules.DeviceDebuggerModule.Data.UnityObjects;
 using Modules.DeviceDebuggerModule.Data.ValueObjects;
+using Modules.DeviceDebuggerModule.Entities;
 using Modules.DeviceDebuggerModule.Enums;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -68,9 +69,9 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         private string _triggerLabelText = string.Empty;
         private bool _badgeEnabled = true;
         private bool _badgeShowing;
-        private int _taps;
         private Rect _appliedSafeArea = new(-1f, -1f, 0f, 0f);
-        private float _firstTapAt;
+        private readonly TripleTapCounter _tapCounter = new();
+        private readonly ScreenPresses _presses = new();
         private bool _built;
 
         /// <summary>What the Console shows; the painter owns it, the mediator reads it.</summary>
@@ -104,6 +105,8 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             if (!_built) Build();
 
             if (_built && _appliedSafeArea != Screen.safeArea) ApplySafeArea();
+
+            if (_built) CountZoneTaps();
 
             OnTick?.Invoke(Time.unscaledDeltaTime);
         }
@@ -293,39 +296,45 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         {
             pointer.StopPropagation();
 
-            if (_triggerKind == DebugTrigger.None || _triggerKind == DebugTrigger.Button || _badgeShowing)
-            {
-                // A visible pill, or the badge on any trigger, opens on one tap. Read on the release
-                // rather than the press, so the panel that appears under the finger does not take
-                // the same touch as a tap of its own.
-                OnTriggerTapped?.Invoke();
-                return;
-            }
-
-            float now = Time.unscaledTime;
-
-            if (_taps == 0 || now - _firstTapAt > _tripleTapWindowSeconds)
-            {
-                _taps = 0;
-                _firstTapAt = now;
-            }
-
-            _taps++;
-
-            if (_taps < 3) return;
-
-            _taps = 0;
+            // A visible pill, or the badge on any trigger, opens on one tap. Read on the release
+            // rather than the press, so the panel that appears under the finger does not take the
+            // same touch as a tap of its own. A bare TripleTap zone catches nothing and never gets
+            // here: its taps are counted by CountZoneTaps.
             OnTriggerTapped?.Invoke();
         }
 
         /// <summary>
-        /// A None trigger is invisible and inert unless the badge is showing; a TripleTap zone is
-        /// invisible but catches taps; a Button is always drawn.
+        /// The TripleTap zone lets every press through to whatever sits under it - the game's
+        /// profile button in that corner keeps working - so its taps are read from the input
+        /// rather than caught, and counted against the zone's rectangle.
+        /// </summary>
+        private void CountZoneTaps()
+        {
+            if (_triggerKind != DebugTrigger.TripleTap || _badgeShowing) return;
+            if (_panel.style.display == DisplayStyle.Flex) return;
+
+            IPanel panel = _root.panel;
+
+            if (panel == null) return;
+
+            foreach (Vector2 press in _presses.ThisFrame())
+            {
+                Vector2 point = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(press.x, Screen.height - press.y));
+
+                if (_tapCounter.Press(point, _trigger.worldBound, Time.unscaledTime, _tripleTapWindowSeconds))
+                    OnTriggerTapped?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// A None trigger and a TripleTap zone are invisible and catch nothing unless the badge is
+        /// showing; a Button is always drawn and caught.
         /// </summary>
         private void RefreshTriggerVisibility()
         {
             bool visible = _triggerKind == DebugTrigger.Button || _badgeShowing;
-            bool interactive = _triggerKind != DebugTrigger.None || _badgeShowing;
+            // A TripleTap zone catches nothing; its taps are counted from the input.
+            bool interactive = _triggerKind == DebugTrigger.Button || _badgeShowing;
 
             _trigger.style.opacity = visible ? 1f : 0f;
             _trigger.pickingMode = interactive ? PickingMode.Position : PickingMode.Ignore;
