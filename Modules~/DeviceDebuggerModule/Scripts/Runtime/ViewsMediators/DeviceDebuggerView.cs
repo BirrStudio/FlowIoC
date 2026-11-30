@@ -64,6 +64,7 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         private float _bottomInset;
         private float _triggerMargin;
         private float _tripleTapWindowSeconds;
+        private float _tripleTapSize;
         private string _triggerLabelText = string.Empty;
         private bool _badgeEnabled = true;
         private bool _badgeShowing;
@@ -119,8 +120,13 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             _bottomInset = config.BottomInset;
             _triggerMargin = config.TriggerMargin;
             _tripleTapWindowSeconds = config.TripleTapWindowSeconds;
+            _tripleTapSize = config.TripleTapSize;
             _triggerLabelText = config.TriggerLabel;
             _stats?.SetGraphCeiling(config.GraphCeilingMs);
+            _console?.SetLevels(config.ConsoleLevels);
+
+            foreach (KeyValuePair<DebugTab, Button> button in _tabs)
+                button.Value.style.display = (config.Tabs & TabsOf(button.Key)) != 0 ? DisplayStyle.Flex : DisplayStyle.None;
 
             foreach (DebugCorner corner in Enum.GetValues(typeof(DebugCorner)))
                 _trigger.EnableInClassList(CORNER_CLASS_PREFIX + corner.ToString().ToLowerInvariant(), corner == config.Corner);
@@ -129,6 +135,9 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             ApplySafeArea();
 
             _trigger.EnableInClassList(TRIGGER_TAP_CLASS, config.Trigger == DebugTrigger.TripleTap);
+            bool tapZone = config.Trigger == DebugTrigger.TripleTap;
+            _trigger.style.width = tapZone ? new StyleLength(_tripleTapSize) : new StyleLength(StyleKeyword.Auto);
+            _trigger.style.height = tapZone ? new StyleLength(_tripleTapSize) : new StyleLength(StyleKeyword.Auto);
             _triggerLabel.text = _triggerLabelText;
             _triggerLabel.style.display = config.Trigger == DebugTrigger.Button ? DisplayStyle.Flex : DisplayStyle.None;
             RefreshTriggerVisibility();
@@ -139,6 +148,11 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             if (!_built) return;
 
             bool on = _badgeEnabled && unread > 0;
+
+            // A TripleTap zone sits at the screen's corner and the badge inside the safe area, so
+            // the trigger moves when the badge comes or goes.
+            if (on != _badgeShowing) _appliedSafeArea = new Rect(-1f, -1f, 0f, 0f);
+
             _badgeShowing = on;
             _badge.text = unread > 99 ? "99+" : unread.ToString();
             _badge.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
@@ -255,6 +269,8 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             _built = true;
         }
 
+        private static DebugTabs TabsOf(DebugTab tab) => tab == DebugTab.Last ? DebugTabs.None : (DebugTabs) (1 << ((int) tab - 1));
+
         private void Tab(VisualElement root, DebugTab tab, string buttonName, string pageName)
         {
             Button button = root.Q<Button>(buttonName);
@@ -347,14 +363,19 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             _panel.style.paddingRight = right;
             _panel.style.paddingBottom = bottom;
 
-            // The trigger sits in its corner, a finger's width in from the same insets.
+            // The pill sits in its corner, a finger's width in from the same insets. An invisible
+            // TripleTap zone - unless the badge is drawn on it - starts at the screen's own corner:
+            // the strip under a notch or a rounded corner is where a finger goes looking for it.
             bool atTop = _corner == DebugCorner.TopLeft || _corner == DebugCorner.TopRight;
             bool atLeft = _corner == DebugCorner.TopLeft || _corner == DebugCorner.BottomLeft;
+            bool atScreenCorner = _triggerKind == DebugTrigger.TripleTap && !_badgeShowing;
+            float inX = atScreenCorner ? 0f : (atLeft ? left : right) + _triggerMargin;
+            float inY = atScreenCorner ? 0f : (atTop ? top : bottom) + _triggerMargin;
             var auto = new StyleLength(StyleKeyword.Auto);
-            _trigger.style.top = atTop ? new StyleLength(top + _triggerMargin) : auto;
-            _trigger.style.bottom = atTop ? auto : new StyleLength(bottom + _triggerMargin);
-            _trigger.style.left = atLeft ? new StyleLength(left + _triggerMargin) : auto;
-            _trigger.style.right = atLeft ? auto : new StyleLength(right + _triggerMargin);
+            _trigger.style.top = atTop ? new StyleLength(inY) : auto;
+            _trigger.style.bottom = atTop ? auto : new StyleLength(inY);
+            _trigger.style.left = atLeft ? new StyleLength(inX) : auto;
+            _trigger.style.right = atLeft ? auto : new StyleLength(inX);
 
             _appliedSafeArea = Screen.safeArea;
         }

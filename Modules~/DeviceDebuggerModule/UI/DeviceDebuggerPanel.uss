@@ -27,8 +27,8 @@
 }
 
 .dd-trigger-tap {
-    min-width: 96px;
-    min-height: 96px;
+    min-width: 44px;
+    min-height: 44px;
     background-color: rgba(0, 0, 0, 0);
     border-width: 0;
 }

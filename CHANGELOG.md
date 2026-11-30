@@ -12,12 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Module Library: a Publishing category - Ads, Analytics, Consent, Attribution, Privacy and Publishing Connector - with Install All.
 - Privacy module: Delete my data (finished after a kill), the US do-not-sell choice, and two screens that are the game's after install.
 - Publishing Connector module: the wiring between the Publishing modules, install-once.
+- Device Debugger: `CD_DeviceDebugger` chooses the tabs shown, the Options categories, the kinds the Console opens on, and the TripleTap zone's size (now 120 dp, from the screen's corner).
 
 ### Changed
 
 - A sub module whose card says `Update: never` is the game's once installed: module updates never write, compare or delete it.
 - Loading: the loading screen is the game's after install; Loading updates leave `LoadingScreenModule` alone.
-- Modules: Loading 1.3.0, Consent 1.1.3, Privacy 1.0.0.
+- Modules: Loading 1.3.0, Consent 1.1.3, Privacy 1.0.0, Device Debugger 1.4.0.
 
 ## [1.40.2] - 2026-11-30
 

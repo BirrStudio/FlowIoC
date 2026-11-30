@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Modules.DeviceDebuggerModule.Enums;
 using UnityEngine;
 
@@ -17,6 +18,7 @@ namespace Modules.DeviceDebuggerModule.Data.UnityObjects
     public class CD_DeviceDebugger : ScriptableObject
     {
         private const float LEAST_SECONDS = 0.05f;
+        private const float LEAST_TAP_SIZE = 44f;
 
         [Header("Trigger")]
         [Tooltip(
@@ -33,6 +35,10 @@ namespace Modules.DeviceDebuggerModule.Data.UnityObjects
         [Tooltip("Gap between the trigger and the edges of the safe area, in dp.")] [SerializeField, Min(0f)]
         private float _triggerMargin = 8f;
 
+        [Tooltip("The TripleTap zone's width and height, in dp. It starts at the screen's own corner, not the safe area's, so the strip under a notch or a rounded corner is part of it.")]
+        [SerializeField, Min(LEAST_TAP_SIZE)]
+        private float _tripleTapSize = 120f;
+
         [Tooltip("How long three taps may take on a TripleTap zone, in seconds.")] [SerializeField, Min(LEAST_SECONDS)]
         private float _tripleTapWindowSeconds = 1f;
 
@@ -46,7 +52,20 @@ namespace Modules.DeviceDebuggerModule.Data.UnityObjects
         [Tooltip("How often the frame rate on the trigger is redrawn, in seconds.")] [SerializeField, Min(LEAST_SECONDS)]
         private float _triggerFpsRefreshSeconds = 1f;
 
-        [Header("Panel")] [Tooltip("How many log rows the Console keeps; the oldest go first.")] [SerializeField, Min(1)]
+        [Header("Panel")]
+        [Tooltip("The pages the panel shows. A build for testers can keep Options alone; the Signals page fires any Incoming signal with one tap. None reads as every page. Without the Console, the error badge is off too.")]
+        [SerializeField]
+        private DebugTabs _tabs = DebugTabs.All;
+
+        [Tooltip("The [DebugOption] categories the Options page shows, by name. Empty shows every category.")]
+        [SerializeField]
+        private List<string> _optionCategories = new();
+
+        [Tooltip("The kinds of row the Console shows when it first opens. The kind buttons still change it on the device.")]
+        [SerializeField]
+        private DebugLogLevels _consoleLevels = DebugLogLevels.All;
+
+        [Tooltip("How many log rows the Console keeps; the oldest go first.")] [SerializeField, Min(1)]
         private int _logCapacity = 10000;
 
         [Tooltip(
@@ -75,7 +94,32 @@ namespace Modules.DeviceDebuggerModule.Data.UnityObjects
 
         public float TripleTapWindowSeconds => Mathf.Max(LEAST_SECONDS, _tripleTapWindowSeconds);
 
-        public bool ShowErrorBadge => _showErrorBadge;
+        public float TripleTapSize => Mathf.Max(LEAST_TAP_SIZE, _tripleTapSize);
+
+        /// <summary>The badge opens the Console, so it is off while the Console is not shown.</summary>
+        public bool ShowErrorBadge => _showErrorBadge && (Tabs & DebugTabs.Console) != 0;
+
+        public DebugTabs Tabs => (_tabs & DebugTabs.All) == DebugTabs.None ? DebugTabs.All : _tabs & DebugTabs.All;
+
+        /// <summary>The categories asked for, trimmed, blanks left out; empty means every category.</summary>
+        public IReadOnlyList<string> OptionCategories
+        {
+            get
+            {
+                var categories = new List<string>();
+
+                if (_optionCategories == null) return categories;
+
+                foreach (string category in _optionCategories)
+                {
+                    if (!string.IsNullOrWhiteSpace(category)) categories.Add(category.Trim());
+                }
+
+                return categories;
+            }
+        }
+
+        public DebugLogLevels ConsoleLevels => _consoleLevels & DebugLogLevels.All;
 
         public bool ShowFpsOnTrigger => _showFpsOnTrigger;
 

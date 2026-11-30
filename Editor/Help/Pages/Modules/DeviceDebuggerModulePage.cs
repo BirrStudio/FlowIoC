@@ -134,11 +134,19 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "from Create > FlowIoC > DeviceDebuggerModule > Data and put it in the adapter's "
                 + "own Scriptables slot to change how the panel is reached: a Button pill, a "
                 + "TripleTap zone, or None (the service and the badge only); the pill's label, its "
-                + "corner and margin; how long three taps may take; how many rows the Console "
-                + "keeps; whether the badge shows; whether the pill shows the frame rate and how "
+                + "corner and margin; the TripleTap zone's size (120 dp, from the screen's own "
+                + "corner) and how long three taps may take; which tabs show; which DebugOption "
+                + "categories Options shows (empty for all); the kinds the Console starts on; how "
+                + "many rows the Console keeps; whether the badge shows; whether the pill shows the frame rate and how "
                 + "often it redraws; how many frames the Stats graph keeps, how often the tab "
                 + "repaints and the frame time at the top of its graph. The graph's guide line is "
                 + "the frame rate the game set, not a setting.");
+            painter.Paragraph(
+                "A build handed to testers can show the Options tab alone, with only its own "
+                + "category: the Signals tab fires any Incoming signal with one tap - a deletion, a "
+                + "consent reset - and the badge opens the Console, so both go with their tabs. A "
+                + "tab hidden this way is never opened, Show included; the first tab shown opens "
+                + "instead. A build script can set the fields for one build and put them back.");
             painter.Image(_images.Get("DeviceDebuggerRootAdapter.png"),
                 "The adapter as it ships: CD_DeviceDebugger in the Scriptable Map - the slot your own "
                 + "asset replaces it in.");

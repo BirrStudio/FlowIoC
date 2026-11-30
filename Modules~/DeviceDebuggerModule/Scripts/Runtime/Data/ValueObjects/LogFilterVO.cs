@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FlowIoC.ConsoleModule;
+using Modules.DeviceDebuggerModule.Enums;
 using UnityEngine;
 
 namespace Modules.DeviceDebuggerModule.Data.ValueObjects
@@ -15,6 +16,14 @@ namespace Modules.DeviceDebuggerModule.Data.ValueObjects
 
         /// <summary>Channels switched off in the Filters panel, by name - the Flow Console's switches, on the device.</summary>
         public HashSet<string> HiddenChannels = new();
+
+        /// <summary>The three kinds at once, from the config's starting levels.</summary>
+        public void SetLevels(DebugLogLevels levels)
+        {
+            ShowLogs = (levels & DebugLogLevels.Logs) != 0;
+            ShowWarnings = (levels & DebugLogLevels.Warnings) != 0;
+            ShowErrors = (levels & DebugLogLevels.Errors) != 0;
+        }
 
         public bool Matches(ConsoleLog log)
         {

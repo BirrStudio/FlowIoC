@@ -42,6 +42,8 @@ namespace Modules.DeviceDebuggerModule.Controllers
                 .AddParams(holders, StepsWhoseServiceIsBound(_model.CommandOptionTypes))
                 .ExecuteAndGetResult<List<DebugOptionVO>>();
 
+            KeepChosenCategories(options, _model.Config.OptionCategories);
+
             foreach (DebugOptionVO option in options)
             {
                 if (option.CommandType == null) continue;
@@ -61,6 +63,15 @@ namespace Modules.DeviceDebuggerModule.Controllers
                 .ExecuteAndGetResult<List<DebugSignalVO>>();
 
             _model.SetOptions(options, signals);
+        }
+
+        /// <summary>The config's categories, when it names any: an option in another is not offered.</summary>
+        private static void KeepChosenCategories(List<DebugOptionVO> options, IReadOnlyList<string> categories)
+        {
+            if (categories.Count == 0) return;
+
+            var chosen = new HashSet<string>(categories, StringComparer.Ordinal);
+            options.RemoveAll(option => !chosen.Contains(option.Category ?? ""));
         }
 
         /// <summary>

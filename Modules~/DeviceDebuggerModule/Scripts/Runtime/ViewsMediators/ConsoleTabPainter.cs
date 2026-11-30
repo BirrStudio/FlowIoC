@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FlowIoC.ConsoleModule;
 using Modules.DeviceDebuggerModule.Data.ValueObjects;
 using Modules.DeviceDebuggerModule.Entities;
+using Modules.DeviceDebuggerModule.Enums;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -224,6 +225,16 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         }
 
         // ======================== Filters ========================
+
+        /// <summary>The kinds the Console starts on, from the config; the buttons show which.</summary>
+        public void SetLevels(DebugLogLevels levels)
+        {
+            Filter.SetLevels(levels);
+            _logs?.EnableInClassList(FILTER_ON_CLASS, Filter.ShowLogs);
+            _warnings?.EnableInClassList(FILTER_ON_CLASS, Filter.ShowWarnings);
+            _errors?.EnableInClassList(FILTER_ON_CLASS, Filter.ShowErrors);
+            OnFilterChanged?.Invoke();
+        }
 
         private void ToggleFilter(ref bool flag, Button button)
         {
