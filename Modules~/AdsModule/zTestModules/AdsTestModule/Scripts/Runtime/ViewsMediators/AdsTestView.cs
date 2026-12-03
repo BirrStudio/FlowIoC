@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Modules.AdsModule.AdsTestModule.ViewsMediators
 {
-    /// <summary>Scene references and raw input: ten buttons, three toggles and a label.</summary>
+    /// <summary>Scene references and raw input: twelve buttons, three toggles and a label.</summary>
     [RequireComponent(typeof(ViewInjector))]
     public class AdsTestView : MonoBehaviour, IView
     {
@@ -24,6 +24,8 @@ namespace Modules.AdsModule.AdsTestModule.ViewsMediators
         [SerializeField] private Button _failToDisplayButton;
         [SerializeField] private Button _payRevenueButton;
         [SerializeField] private Button _consentAllButton;
+        [SerializeField] private Button _showBannerButton;
+        [SerializeField] private Button _hideBannerButton;
         [SerializeField] private Toggle _loadsFailToggle;
         [SerializeField] private Toggle _silentShowToggle;
         [SerializeField] private Toggle _adsRemovedToggle;
@@ -38,6 +40,8 @@ namespace Modules.AdsModule.AdsTestModule.ViewsMediators
         public Action OnFailToDisplay;
         public Action OnPayRevenue;
         public Action OnConsentAll;
+        public Action OnShowBanner;
+        public Action OnHideBanner;
         public Action<bool> OnLoadsFail;
         public Action<bool> OnSilentShow;
         public Action<bool> OnAdsRemoved;
@@ -60,6 +64,8 @@ namespace Modules.AdsModule.AdsTestModule.ViewsMediators
             _failToDisplayButton?.onClick.AddListener(FailToDisplay);
             _payRevenueButton?.onClick.AddListener(PayRevenue);
             _consentAllButton?.onClick.AddListener(ConsentAll);
+            _showBannerButton?.onClick.AddListener(ShowBanner);
+            _hideBannerButton?.onClick.AddListener(HideBanner);
             _loadsFailToggle?.onValueChanged.AddListener(LoadsFail);
             _silentShowToggle?.onValueChanged.AddListener(SilentShow);
             _adsRemovedToggle?.onValueChanged.AddListener(AdsRemoved);
@@ -77,6 +83,8 @@ namespace Modules.AdsModule.AdsTestModule.ViewsMediators
             _failToDisplayButton?.onClick.RemoveListener(FailToDisplay);
             _payRevenueButton?.onClick.RemoveListener(PayRevenue);
             _consentAllButton?.onClick.RemoveListener(ConsentAll);
+            _showBannerButton?.onClick.RemoveListener(ShowBanner);
+            _hideBannerButton?.onClick.RemoveListener(HideBanner);
             _loadsFailToggle?.onValueChanged.RemoveListener(LoadsFail);
             _silentShowToggle?.onValueChanged.RemoveListener(SilentShow);
             _adsRemovedToggle?.onValueChanged.RemoveListener(AdsRemoved);
@@ -92,6 +100,8 @@ namespace Modules.AdsModule.AdsTestModule.ViewsMediators
         private void FailToDisplay() => OnFailToDisplay?.Invoke();
         private void PayRevenue() => OnPayRevenue?.Invoke();
         private void ConsentAll() => OnConsentAll?.Invoke();
+        private void ShowBanner() => OnShowBanner?.Invoke();
+        private void HideBanner() => OnHideBanner?.Invoke();
         private void LoadsFail(bool on) => OnLoadsFail?.Invoke(on);
         private void SilentShow(bool on) => OnSilentShow?.Invoke(on);
         private void AdsRemoved(bool on) => OnAdsRemoved?.Invoke(on);

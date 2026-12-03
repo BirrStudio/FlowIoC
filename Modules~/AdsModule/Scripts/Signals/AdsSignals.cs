@@ -35,5 +35,11 @@ namespace Modules.AdsModule.Signals
 
         /// <summary>What an impression paid. A Connector carries it to the game's analytics logging.</summary>
         public Signal<AdRevenueVO> RevenuePaid = new();
+
+        /// <summary>
+        /// The banner was loaded, shown, hidden or moved. A game lifts its HUD by the state's
+        /// HeightPixels or LiftAbove(Screen.safeArea), both zero while the banner is not up.
+        /// </summary>
+        public Signal<BannerStateVO> BannerChanged = new();
     }
 }

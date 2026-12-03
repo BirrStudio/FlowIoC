@@ -8,6 +8,7 @@ using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Enums;
 using Modules.AdsModule.RootsContexts;
 using Modules.AdsModule.Services;
+using Modules.AdsModule.Shared.Data.ValueObjects;
 using Modules.AdsModule.Shared.Enums;
 using UnityEngine;
 
@@ -21,7 +22,7 @@ namespace Modules.AdsModule.Models
     {
         [Inject(nameof(AdsServiceContext))] private GameObject _root { get; set; }
 
-        private readonly AdSlotVO[] _slots = {new(AdFormat.Rewarded), new(AdFormat.Interstitial)};
+        private readonly AdSlotVO[] _slots = {new(AdFormat.Rewarded), new(AdFormat.Interstitial), new(AdFormat.Banner)};
         private int _nextToken;
 
         public bool IsPostConstructed { get; set; }
@@ -93,6 +94,8 @@ namespace Modules.AdsModule.Models
             Provider = null;
             ProviderState = AdsProviderState.None;
             Current = null;
+            BannerShown = false;
+            BannerRect = Rect.zero;
 
             foreach (AdSlotVO slot in _slots)
             {
@@ -130,5 +133,35 @@ namespace Modules.AdsModule.Models
         }
 
         public void MarkRewardedShown(float time) => LastRewardedTime = time;
+
+        private bool? _bannerEnabled;
+
+        public bool BannerWanted { get; private set; }
+
+        public string BannerPlacement { get; private set; } = string.Empty;
+
+        public bool BannerEnabled => _bannerEnabled ?? Settings.BannerEnabled;
+
+        public bool BannerShown { get; private set; }
+
+        public Rect BannerRect { get; private set; }
+
+        public BannerStateVO BannerState { get; private set; }
+
+        public void SetBannerWanted(bool wanted, string placement)
+        {
+            BannerWanted = wanted;
+
+            if (placement != null)
+                BannerPlacement = placement;
+        }
+
+        public void SetBannerEnabled(bool enabled) => _bannerEnabled = enabled;
+
+        public void SetBannerShown(bool shown) => BannerShown = shown;
+
+        public void SetBannerRect(Rect rect) => BannerRect = rect;
+
+        public void SetBannerState(BannerStateVO state) => BannerState = state;
     }
 }

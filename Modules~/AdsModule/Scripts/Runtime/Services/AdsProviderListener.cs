@@ -3,6 +3,7 @@ using FlowIoC.ConsoleModule;
 using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Shared.Data.ValueObjects;
 using Modules.AdsModule.Shared.Enums;
+using UnityEngine;
 using Modules.AdsModule.Signals;
 
 namespace Modules.AdsModule.Services
@@ -32,5 +33,7 @@ namespace Modules.AdsModule.Services
         public void OnClosed(AdFormat format) => _signals.Closed.Dispatch(format);
 
         public void OnRevenuePaid(AdRevenueVO revenue) => _signals.RevenuePaid.Dispatch(revenue);
+
+        public void OnBannerLayoutChanged(Rect screenRect) => _signals.BannerLayoutChanged.Dispatch(screenRect);
     }
 }

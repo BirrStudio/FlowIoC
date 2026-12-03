@@ -5,7 +5,7 @@ The AppLovin MAX plug for the Ads module: one provider behind `IAdsProvider`, li
 `AdsServiceRoot` as a sub-context, compiled only when the MAX SDK is in the project.
 
 ## Concepts
-AppLovin, MAX, mediation, ad unit, rewarded, interstitial, FLOWIOC_APPLOVIN_MAX,
+AppLovin, MAX, mediation, ad unit, rewarded, interstitial, banner, adaptive banner, GetBannerLayout, FLOWIOC_APPLOVIN_MAX,
 AppLovinMaxAdsProvider, CD_AppLovinMaxAds, mediation debugger
 
 ## Using it
@@ -14,8 +14,8 @@ AppLovinMaxAdsProvider, CD_AppLovinMaxAds, mediation debugger
 2. From the UPM package (`com.applovin.mediation.ads` in the manifest, AppLovin's scoped
    registry) the assembly compiles by itself. From the `.unitypackage`, add
    `FLOWIOC_APPLOVIN_MAX` to Scripting Define Symbols.
-3. `Create > FlowIoC > AppLovinMaxAdsModule > Data > CD_AppLovinMaxAds`, fill the four ad unit
-   ids, and file the asset in `AdsServiceRoot`'s **Shared Scriptables**.
+3. `Create > FlowIoC > AppLovinMaxAdsModule > Data > CD_AppLovinMaxAds`, fill the ad unit ids -
+   rewarded, interstitial and banner, Android and iOS; an empty banner id means no banner there - and file the asset in `AdsServiceRoot`'s **Shared Scriptables**.
 4. `AdsServiceRoot` > Sub Context Types > Add > `AppLovinMaxAdsServiceContext`. Leave
    **AutoSetup** on: a Root runs a sub-context's Setup only when the entry says so, and an
    unticked plug never plugs, with nothing logged.
@@ -38,6 +38,14 @@ AppLovinMaxAdsProvider, CD_AppLovinMaxAds, mediation debugger
   listener asks for.
 - **Consent is two calls.** `SetHasUserConsent` and `SetDoNotSell`; the age-restricted flag
   moved to the dashboard in MAX 8 and is noted, not sent.
+- **The banner is created hidden on the first load**, adaptive at the bottom centre with a clear
+  background; MAX loads and refreshes it by itself and each landed load is reported. Shown, the
+  plug reports `MaxSdk.GetBannerLayout` converted to screen pixels from the bottom left. MAX's
+  docs give the layout in Unity coordinates from the top left without naming the unit, so the
+  scale is read off the width of the full-width banner - `Screen.width` over the layout's width,
+  right in points, in pixels and under Resolution Scaling alike; an empty layout - the Editor stub -
+  falls back to `GetAdaptiveBannerHeight()` times the density. The raw layout is logged once. A
+  load after the first - the module's retry - asks MAX for a new ad into the same banner.
 - **No internal signal holder.** The plug has one context and one provider; the holder Create
   Module writes for every module was removed, because nothing here dispatches.
 
@@ -46,6 +54,8 @@ AppLovinMaxAdsProvider, CD_AppLovinMaxAds, mediation debugger
   EDM4U 1.2.182 from openupm); the Editor stub took the whole path - initialize, both loads, a
   rewarded show, Grant Reward, close, `Rewarded`, the reload - with placeholder ad unit ids. Not
   yet run on a phone against live ad units.
+- The banner compiled against MAX 8.7.1 in FlowIoC-dev on 2026-12-03; it has not run on a phone.
+  The first run's `Banner - MAX layout` line says which unit `GetBannerLayout` returns.
 - No `SetUserId` for MAX's reward validation postbacks.
 - The ATT prompt on iOS is not asked here; MAX's own consent flow, enabled in the Integration
   Manager, or a consent module asks it before `Initialize`.

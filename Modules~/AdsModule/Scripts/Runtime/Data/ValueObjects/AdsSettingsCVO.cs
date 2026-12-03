@@ -24,5 +24,8 @@ namespace Modules.AdsModule.Data.ValueObjects
 
         [Tooltip("Seconds a show may go unanswered before it counts as failed. 0: no timeout.")]
         public float ShowTimeoutSeconds = 10f;
+
+        [Tooltip("Off: no banner is loaded or shown. The value at boot; IAdsService.SetBannerEnabled changes it for the session.")]
+        public bool BannerEnabled = true;
     }
 }

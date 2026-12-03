@@ -45,5 +45,18 @@ namespace Modules.AdsModule.Services
 
         /// <summary>The SDK's own debug screen - MAX's mediation debugger. A no-op where there is none.</summary>
         void ShowDebugger();
+
+        /// <summary>
+        /// Puts the loaded banner on screen - Load(AdFormat.Banner) created it - and reports where
+        /// it sits through listener.OnBannerLayoutChanged. The module calls it only once the banner
+        /// is loaded. The body here is for a plug written before banners: it logs that there is none.
+        /// </summary>
+        void ShowBanner(string placement) =>
+            FlowLogger.Log($"Banner - '{Name}' has no banner; this provider does not implement it.");
+
+        /// <summary>Takes the banner off screen and keeps it loaded, so the next show is instant.</summary>
+        void HideBanner()
+        {
+        }
     }
 }

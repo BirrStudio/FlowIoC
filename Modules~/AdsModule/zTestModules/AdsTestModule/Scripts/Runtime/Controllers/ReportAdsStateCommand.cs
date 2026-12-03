@@ -27,6 +27,7 @@ namespace Modules.AdsModule.AdsTestModule.Controllers
             text.Append("Fake holds the answer: ").Append(_provider.IsHoldingTheAnswer ? "yes" : "no").Append('\n');
             text.Append("Ready: rewarded ").Append(_ads.IsReady(AdFormat.Rewarded) ? "yes" : "no")
                 .Append(", interstitial ").Append(_ads.IsReady(AdFormat.Interstitial) ? "yes" : "no").Append('\n');
+            text.Append("Banner: ").Append(_ads.Banner).Append('\n');
             text.Append("Ads removed: ").Append(_ads.AdsRemoved ? "yes" : "no")
                 .Append("   Loads fail: ").Append(_provider.LoadsFail ? "yes" : "no")
                 .Append("   Silent show: ").Append(_provider.SilentShow ? "yes" : "no").Append('\n');

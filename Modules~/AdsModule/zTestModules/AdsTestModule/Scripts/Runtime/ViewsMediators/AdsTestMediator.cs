@@ -23,6 +23,8 @@ namespace Modules.AdsModule.AdsTestModule.ViewsMediators
             _view.OnFailToDisplay += FailToDisplay;
             _view.OnPayRevenue += PayRevenue;
             _view.OnConsentAll += ConsentAll;
+            _view.OnShowBanner += ShowBanner;
+            _view.OnHideBanner += HideBanner;
             _view.OnLoadsFail += LoadsFail;
             _view.OnSilentShow += SilentShow;
             _view.OnAdsRemoved += AdsRemoved;
@@ -44,6 +46,8 @@ namespace Modules.AdsModule.AdsTestModule.ViewsMediators
             _view.OnFailToDisplay -= FailToDisplay;
             _view.OnPayRevenue -= PayRevenue;
             _view.OnConsentAll -= ConsentAll;
+            _view.OnShowBanner -= ShowBanner;
+            _view.OnHideBanner -= HideBanner;
             _view.OnLoadsFail -= LoadsFail;
             _view.OnSilentShow -= SilentShow;
             _view.OnAdsRemoved -= AdsRemoved;
@@ -59,6 +63,8 @@ namespace Modules.AdsModule.AdsTestModule.ViewsMediators
         private void FailToDisplay() => _signals.FailToDisplay.Dispatch();
         private void PayRevenue() => _signals.PayRevenue.Dispatch();
         private void ConsentAll() => _signals.ConsentAll.Dispatch();
+        private void ShowBanner() => _signals.ShowBanner.Dispatch();
+        private void HideBanner() => _signals.HideBanner.Dispatch();
         private void LoadsFail(bool on) => _signals.SetLoadsFail.Dispatch(on);
         private void SilentShow(bool on) => _signals.SetSilentShow.Dispatch(on);
         private void AdsRemoved(bool on) => _signals.SetAdsRemoved.Dispatch(on);

@@ -43,7 +43,9 @@ namespace Modules.AdsModule.RootsContexts
                 .ToSequence<PlugProviderCommand>()
                 .ToSequence<InitializeProviderCommand>();
 
-            CommandBinder.Bind(_signals.Unplug).ToSequence<UnplugProviderCommand>();
+            CommandBinder.Bind(_signals.Unplug)
+                .ToSequence<UnplugProviderCommand>()
+                .ToSequence<ApplyBannerCommand>();
 
             CommandBinder.Bind(_signals.Launched)
                 .ToSequence<RequestInitializeOnLaunchCommand>()
@@ -53,11 +55,15 @@ namespace Modules.AdsModule.RootsContexts
                 .ToSequence<RequestInitializeCommand>()
                 .ToSequence<InitializeProviderCommand>();
 
-            CommandBinder.Bind(_signals.ProviderInitialized).ToSequence<MarkProviderReadyCommand>();
+            CommandBinder.Bind(_signals.ProviderInitialized)
+                .ToSequence<MarkProviderReadyCommand>()
+                .ToSequence<ApplyBannerCommand>();
 
             CommandBinder.Bind(_signals.Load).ToSequence<LoadAdCommand>();
 
-            CommandBinder.Bind(_signals.Loaded).ToSequence<MarkAdReadyCommand>();
+            CommandBinder.Bind(_signals.Loaded)
+                .ToSequence<MarkAdReadyCommand>()
+                .ToSequence<ApplyBannerCommand>();
 
             CommandBinder.Bind(_signals.LoadFailed).ToSequence<RetryLoadCommand>();
 
@@ -77,11 +83,29 @@ namespace Modules.AdsModule.RootsContexts
 
             CommandBinder.Bind(_signals.SetDoNotSell).ToSequence<SetDoNotSellCommand>();
 
-            CommandBinder.Bind(_signals.SetAdsRemoved).ToSequence<SetAdsRemovedCommand>();
+            CommandBinder.Bind(_signals.SetAdsRemoved)
+                .ToSequence<SetAdsRemovedCommand>()
+                .ToSequence<ApplyBannerCommand>();
 
             CommandBinder.Bind(_signals.SetMuted).ToSequence<SetMutedCommand>();
 
             CommandBinder.Bind(_signals.ShowDebugger).ToSequence<ShowDebuggerCommand>();
+
+            CommandBinder.Bind(_signals.ShowBanner)
+                .ToSequence<ShowBannerCommand>()
+                .ToSequence<ApplyBannerCommand>();
+
+            CommandBinder.Bind(_signals.HideBanner)
+                .ToSequence<HideBannerCommand>()
+                .ToSequence<ApplyBannerCommand>();
+
+            CommandBinder.Bind(_signals.SetBannerEnabled)
+                .ToSequence<SetBannerEnabledCommand>()
+                .ToSequence<ApplyBannerCommand>();
+
+            CommandBinder.Bind(_signals.BannerLayoutChanged)
+                .ToSequence<RecordBannerLayoutCommand>()
+                .ToSequence<ApplyBannerCommand>();
         }
 
         public override void Launch()

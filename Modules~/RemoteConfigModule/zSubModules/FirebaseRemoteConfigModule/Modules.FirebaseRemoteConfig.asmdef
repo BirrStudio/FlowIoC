@@ -1,0 +1,24 @@
+{
+  "name": "Modules.FirebaseRemoteConfig",
+  "references": [
+    "FlowIoC",
+    "Modules.RemoteConfig"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "FLOWIOC_FIREBASE_REMOTE_CONFIG"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.google.firebase.remote-config",
+      "expression": "",
+      "define": "FLOWIOC_FIREBASE_REMOTE_CONFIG"
+    }
+  ],
+  "noEngineReferences": false
+}

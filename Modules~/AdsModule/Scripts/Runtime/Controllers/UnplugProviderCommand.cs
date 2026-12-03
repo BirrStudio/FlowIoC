@@ -28,6 +28,20 @@ namespace Modules.AdsModule.Controllers
             }
 
             ShowVO current = _model.Current;
+
+            // A banner on screen goes with its provider; ApplyBannerCommand, bound next, tells the game.
+            if (_model.BannerShown)
+            {
+                try
+                {
+                    _provider.HideBanner();
+                }
+                catch (Exception exception)
+                {
+                    FlowLogger.LogError($"Unplug - '{_provider.Name}' threw on HideBanner: {exception.Message}");
+                }
+            }
+
             _model.Unplug();
             FlowLogger.Log($"Unplug - {_provider.Name}");
 

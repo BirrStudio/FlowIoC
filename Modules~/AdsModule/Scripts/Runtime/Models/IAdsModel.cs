@@ -4,6 +4,9 @@ using Modules.AdsModule.Enums;
 using Modules.AdsModule.Services;
 using Modules.AdsModule.Shared.Enums;
 
+using Modules.AdsModule.Shared.Data.ValueObjects;
+using UnityEngine;
+
 namespace Modules.AdsModule.Models
 {
     /// <summary>
@@ -69,5 +72,33 @@ namespace Modules.AdsModule.Models
         void MarkInterstitialShown(float time);
 
         void MarkRewardedShown(float time);
+
+        /// <summary>The game asked for the banner and has not hidden it since.</summary>
+        bool BannerWanted { get; }
+
+        /// <summary>The placement the last ShowBanner named; kept after a hide for the next show.</summary>
+        string BannerPlacement { get; }
+
+        /// <summary>CD_Ads.BannerEnabled until SetBannerEnabled says otherwise for this session.</summary>
+        bool BannerEnabled { get; }
+
+        /// <summary>The provider was last told to show the banner, and not told to hide it since.</summary>
+        bool BannerShown { get; }
+
+        /// <summary>Where the provider last reported the banner, in screen pixels; Rect.zero until it has.</summary>
+        Rect BannerRect { get; }
+
+        /// <summary>The state last announced on Outgoing.BannerChanged.</summary>
+        BannerStateVO BannerState { get; }
+
+        void SetBannerWanted(bool wanted, string placement);
+
+        void SetBannerEnabled(bool enabled);
+
+        void SetBannerShown(bool shown);
+
+        void SetBannerRect(Rect rect);
+
+        void SetBannerState(BannerStateVO state);
     }
 }

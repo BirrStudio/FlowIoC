@@ -1,0 +1,17 @@
+{
+  "name": "Modules.RemoteConfig.Test",
+  "references": [
+    "FlowIoC",
+    "Modules.RemoteConfig.Signals",
+    "Modules.RemoteConfig"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

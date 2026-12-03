@@ -1,6 +1,7 @@
 using System;
 using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Enums;
+using Modules.AdsModule.Shared.Data.ValueObjects;
 using Modules.AdsModule.Shared.Enums;
 
 namespace Modules.AdsModule.Services
@@ -46,6 +47,21 @@ namespace Modules.AdsModule.Services
         void SetAdsRemoved(bool removed);
 
         void SetMuted(bool muted);
+
+        /// <summary>
+        /// Wants the banner on screen for the placement: loaded on the first call and kept, shown
+        /// once it is loaded, never while ads are removed or the banner is disabled.
+        /// </summary>
+        void ShowBanner(string placement);
+
+        /// <summary>Takes the banner off screen; it stays loaded, so the next ShowBanner is instant.</summary>
+        void HideBanner();
+
+        /// <summary>The master switch for this session - a remote config's banner flag. Off hides a banner that is up.</summary>
+        void SetBannerEnabled(bool enabled);
+
+        /// <summary>The banner as last announced on Outgoing.BannerChanged.</summary>
+        BannerStateVO Banner { get; }
 
         /// <summary>The provider's own debug screen; nothing without a provider.</summary>
         void ShowProviderDebugger();

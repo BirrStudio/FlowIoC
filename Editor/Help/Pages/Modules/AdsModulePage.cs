@@ -70,12 +70,18 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "retried with backoff, the next ad loaded after every close, interstitials paced and "
                 + "skipped once ads are removed, a show nobody answers timed out.");
             painter.Bullet(
-                "Six steps a game binds: Commands.ShowRewarded (releases only when the reward was "
-                + "earned), Commands.ShowInterstitial (always releases), Commands.SetConsent, "
+                "One adaptive banner at the bottom of the screen: ShowBanner and HideBanner, loaded once "
+                + "and kept so a second show is instant, never up while ads are removed or "
+                + "CD_Ads.BannerEnabled is off, its screen rect announced while it is up.");
+            painter.Bullet(
+                "Nine steps a game binds: Commands.ShowRewarded (releases only when the reward was "
+                + "earned), Commands.ShowInterstitial (always releases), Commands.ShowBanner, "
+                + "Commands.HideBanner, Commands.SetBannerEnabled, Commands.SetConsent, "
                 + "Commands.SetDoNotSell, Commands.SetAdsRemoved, Commands.Initialize.");
             painter.Bullet(
                 "Outgoing signals for what the whole game cares about: ReadyChanged, Opened, Closed, "
-                + "RewardGranted (the placement, once per rewarded show, at its close), Failed, RevenuePaid.");
+                + "RewardGranted (the placement, once per rewarded show, at its close), Failed, RevenuePaid, "
+                + "BannerChanged (loaded, visible and where it sits).");
 
             painter.Space();
             painter.Note(
@@ -93,7 +99,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 "AdsServiceRoot into the scene the game boots from, Initialize Order -84, right behind "
                 + "Analytics. CD_Ads ships filed on its adapter: InitializeOnLaunch (on), "
                 + "InterstitialEnabled (on), InterstitialMinIntervalSeconds (0), CooldownAfterRewardedSeconds (0), "
-                + "MaxInterstitialsPerSession (0, no cap), ShowTimeoutSeconds (10).");
+                + "MaxInterstitialsPerSession (0, no cap), ShowTimeoutSeconds (10), BannerEnabled (on).");
             painter.Image(_images.Get("AdsRootHierarchy.png"),
                 "AdsServiceRoot in MainScene, in the Services band.");
             painter.Image(_images.Get("AdsRootAdapter.png"),
@@ -113,7 +119,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "Define Symbols. A missing define is a missing class, and the Root reports 'Context Type "
                 + "couldn't find!' at play.");
             painter.Note(
-                "Create > FlowIoC > AppLovinMaxAdsModule > Data > CD_AppLovinMaxAds, fill the four ad unit "
+                "Create > FlowIoC > AppLovinMaxAdsModule > Data > CD_AppLovinMaxAds, fill the six ad unit "
                 + "ids from the AppLovin dashboard, and file the asset in AdsServiceRoot's Shared Scriptables. "
                 + "Without it the plug reports at Setup and never initializes; the SDK key itself lives in "
                 + "AppLovin's Integration Manager; with the plug ticked on and that key empty, Play warns at Setup.");
@@ -178,6 +184,26 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "        });\n"
                 + "    }\n"
                 + "}");
+
+            painter.Separator();
+            painter.SubHeading("A banner while a screen is up");
+            painter.Code(
+                "CommandBinder.Bind(_signals.Incoming.OpenGameplay)\n"
+                + "    .ToSequence<OpenGameplayScreenCommand>()\n"
+                + "    .ToSequence<IAdsService.Commands.ShowBanner>(BannerPlacements.GAMEPLAY);\n"
+                + "\n"
+                + "CommandBinder.Bind(_signals.Incoming.CloseGameplay)\n"
+                + "    .ToSequence<IAdsService.Commands.HideBanner>()\n"
+                + "    .ToSequence<CloseGameplayScreenCommand>();");
+            painter.Paragraph(
+                "The banner loads on the first ShowBanner and stays loaded; HideBanner only takes it off "
+                + "screen. A Connector carries Outgoing.BannerChanged to the screen, which lifts its HUD by "
+                + "state.LiftAbove(Screen.safeArea) - how far the banner reaches above the safe area's bottom, "
+                + "0 while it is not up. The rect comes from the SDK, so an adaptive height and a banner drawn "
+                + "below the safe area are measured, not assumed.");
+            painter.Bullet("CD_Ads.BannerEnabled is the switch at boot; Commands.SetBannerEnabled(false) turns it off for the session - a remote config flag. Off hides a banner that is up.");
+            painter.Bullet("A store with no banner ad unit (CD_AppLovinMaxAds.Banner left empty) has no banner; the load is not retried.");
+            painter.Bullet("Banner impressions come through the same Outgoing.RevenuePaid, with AdFormat.Banner.");
 
             painter.Separator();
             painter.SubHeading("The button, the audio, the revenue");
@@ -252,7 +278,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.Separator();
             painter.SubHeading("Shipped: AppLovin MAX");
             painter.Bullet("Assembly Modules.AppLovinMaxAds, define FLOWIOC_APPLOVIN_MAX from a version define on com.applovin.mediation.ads; references MaxSdk.Scripts.");
-            painter.Bullet("CD_AppLovinMaxAds with the four ad unit ids, filed in AdsServiceRoot's Shared Scriptables.");
+            painter.Bullet("CD_AppLovinMaxAds with the six ad unit ids (rewarded, interstitial, banner; Android and iOS), filed in AdsServiceRoot's Shared Scriptables.");
             painter.Bullet("Consent as SetHasUserConsent and SetDoNotSell, and Commands.SetDoNotSell as MaxSdk.SetDoNotSell alone, leaving the TCF string as MAX's flow wrote it; the age-restricted flag is the dashboard's in MAX 8.");
             painter.Bullet("In the Editor MAX shows its stub ads, so the whole callback path runs without a phone.");
         }

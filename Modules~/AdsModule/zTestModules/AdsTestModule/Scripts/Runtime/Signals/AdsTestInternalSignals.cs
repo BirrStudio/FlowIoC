@@ -19,6 +19,8 @@ namespace Modules.AdsModule.AdsTestModule.Signals
         public Signal<bool> SetAdsRemoved = new();
         public Signal ConsentAll = new();
         public Signal Initialize = new();
+        public Signal ShowBanner = new();
+        public Signal HideBanner = new();
         public Signal<string> OutgoingHeard = new();
         public Signal ReportState = new();
         public Signal<string> StateChanged = new();

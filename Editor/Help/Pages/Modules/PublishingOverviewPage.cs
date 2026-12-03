@@ -16,8 +16,8 @@ namespace FlowIoC.Editor.Help.Pages.Modules
 
         public override IReadOnlyList<string> ModuleFolderNames => new[]
         {
-            "ConsentModule", "AnalyticsModule", "AttributionModule", "AdsModule", "LocalSaveModule",
-            "PrivacyModule", "PublishingConnectorModule"
+            "ConsentModule", "AnalyticsModule", "AttributionModule", "AdsModule", "RemoteConfigModule",
+            "LocalSaveModule", "PrivacyModule", "PublishingConnectorModule"
         };
 
         public override string Title => "Publishing Overview";
@@ -37,7 +37,8 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.SubHeading("What the group is");
             painter.Bullet("Consent asks for consent and, on iOS, for tracking, and announces the answer.");
             painter.Bullet("Analytics and Attribution log events and installs, and wait for that answer.");
-            painter.Bullet("Ads shows rewarded and interstitial ads and reports what each impression paid.");
+            painter.Bullet("Ads shows rewarded and interstitial ads and a banner, and reports what each impression paid.");
+            painter.Bullet("Remote Config fetches the values the publisher sets in a console, read with the game's own default.");
             painter.Bullet(
                 "Privacy runs Delete my data - finished at the next launch if the app was killed half way - "
                 + "and keeps the US do-not-sell choice, handed to the SDKs before any of them starts. Its "

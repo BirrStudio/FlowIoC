@@ -13,5 +13,8 @@ namespace Modules.AdsModule.AppLovinMaxAdsModule.Data.UnityObjects
     {
         public AdUnitIdCVO Rewarded = new();
         public AdUnitIdCVO Interstitial = new();
+
+        /// <summary>The adaptive bottom banner. An empty id for a store means no banner there.</summary>
+        public AdUnitIdCVO Banner = new();
     }
 }

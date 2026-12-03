@@ -2,6 +2,7 @@ using FlowIoC.BaseModule.Controller;
 using FlowIoC.BaseModule.Injectable.Attributes;
 using FlowIoC.BaseModule.Provider.Coroutine;
 using FlowIoC.ConsoleModule;
+using Modules.AdsModule.Constants;
 using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Enums;
 using Modules.AdsModule.Models;
@@ -13,7 +14,8 @@ namespace Modules.AdsModule.Controllers
 {
     /// <summary>
     /// A load that failed is tried again after 2^min(6, attempt) seconds - 2, 4, 8, 16, 32, 64,
-    /// 64 ... - which is what MAX recommends; offline it knocks every 64 seconds for ever. A
+    /// 64 ... - which is what MAX recommends; offline it knocks every 64 seconds for ever. A plug
+    /// with no ad unit for the platform is not retried: the slot is Unavailable from then on. A
     /// second failure while a retry is waiting is swallowed. The step holds the sequence for the
     /// wait, so this pooled instance is its own for the whole delay.
     /// </summary>
@@ -41,6 +43,13 @@ namespace Modules.AdsModule.Controllers
             if (slot.State != AdLoadState.Loading)
             {
                 FlowLogger.Log($"Load failed - {_format}: {_error}; nothing was loading ({slot.State}), ignored.");
+                return;
+            }
+
+            if (_error == AdsErrors.NoAdUnitId)
+            {
+                slot.State = AdLoadState.Unavailable;
+                FlowLogger.Log($"Load failed - {_format}: {_error}; not retried.");
                 return;
             }
 

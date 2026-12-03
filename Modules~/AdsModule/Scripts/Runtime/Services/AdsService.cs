@@ -3,6 +3,7 @@ using FlowIoC.BaseModule.Injectable.Attributes;
 using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Enums;
 using Modules.AdsModule.Models;
+using Modules.AdsModule.Shared.Data.ValueObjects;
 using Modules.AdsModule.Shared.Enums;
 using Modules.AdsModule.Signals;
 
@@ -42,6 +43,14 @@ namespace Modules.AdsModule.Services
         public void SetAdsRemoved(bool removed) => _signals.SetAdsRemoved.Dispatch(removed);
 
         public void SetMuted(bool muted) => _signals.SetMuted.Dispatch(muted);
+
+        public void ShowBanner(string placement) => _signals.ShowBanner.Dispatch(placement ?? string.Empty);
+
+        public void HideBanner() => _signals.HideBanner.Dispatch();
+
+        public void SetBannerEnabled(bool enabled) => _signals.SetBannerEnabled.Dispatch(enabled);
+
+        public BannerStateVO Banner => _model.BannerState;
 
         public void ShowProviderDebugger() => _signals.ShowDebugger.Dispatch();
 

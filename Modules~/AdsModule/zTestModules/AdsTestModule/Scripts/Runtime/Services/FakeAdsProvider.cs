@@ -8,6 +8,7 @@ using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Services;
 using Modules.AdsModule.Shared.Data.ValueObjects;
 using Modules.AdsModule.Shared.Enums;
+using UnityEngine;
 
 namespace Modules.AdsModule.AdsTestModule.Services
 {
@@ -15,7 +16,8 @@ namespace Modules.AdsModule.AdsTestModule.Services
     /// The test scene's SDK. It draws nothing and answers from the buttons: the initialize answer
     /// is held until Provider ready or Provider failed, a load lands after half a second (or
     /// fails while Loads fail is on), a show is on screen until Reward + close, Close or Fail to
-    /// display - or reports nothing at all while Silent show is on, so the timeout is seen.
+    /// display - or reports nothing at all while Silent show is on, so the timeout is seen. A
+    /// banner, shown, reports a full-width strip 150 px high at the bottom of the screen.
     /// </summary>
     public class FakeAdsProvider : IAdsProvider
     {
@@ -23,7 +25,9 @@ namespace Modules.AdsModule.AdsTestModule.Services
 
         [Inject] private ICoroutineProvider _coroutines { get; set; }
 
-        private readonly bool[] _loaded = new bool[2];
+        private const float BANNER_HEIGHT_PIXELS = 150f;
+
+        private readonly bool[] _loaded = new bool[3];
         private IAdsProviderListener _listener;
         private bool _answered;
 
@@ -141,6 +145,14 @@ namespace Modules.AdsModule.AdsTestModule.Services
         public void SetDoNotSell(bool doNotSell) => Calls.Add("SetDoNotSell " + doNotSell);
 
         public void ShowDebugger() => Calls.Add("ShowDebugger");
+
+        public void ShowBanner(string placement)
+        {
+            Calls.Add("ShowBanner " + placement);
+            _listener.OnBannerLayoutChanged(new Rect(0f, 0f, Screen.width, BANNER_HEIGHT_PIXELS));
+        }
+
+        public void HideBanner() => Calls.Add("HideBanner");
     }
 }
 

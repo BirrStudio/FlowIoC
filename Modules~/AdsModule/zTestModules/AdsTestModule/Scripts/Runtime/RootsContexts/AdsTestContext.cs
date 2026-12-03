@@ -8,6 +8,7 @@ using Modules.AdsModule.AdsTestModule.ViewsMediators;
 using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Services;
 using Modules.AdsModule.Signals;
+using UnityEngine;
 
 namespace Modules.AdsModule.AdsTestModule.RootsContexts
 {
@@ -100,6 +101,14 @@ namespace Modules.AdsModule.AdsTestModule.RootsContexts
                 .ToSequence<NoteOutgoingCommand>()
                 .ToSequence<ReportAdsStateCommand>();
 
+            CommandBinder.Bind(_signals.ShowBanner)
+                .ToSequence<IAdsService.Commands.ShowBanner>("gameplay")
+                .ToSequence<ReportAdsStateCommand>();
+
+            CommandBinder.Bind(_signals.HideBanner)
+                .ToSequence<IAdsService.Commands.HideBanner>()
+                .ToSequence<ReportAdsStateCommand>();
+
             CommandBinder.Bind(_signals.ReportState).ToSequence<ReportAdsStateCommand>();
         }
 
@@ -119,6 +128,8 @@ namespace Modules.AdsModule.AdsTestModule.RootsContexts
             ads.Outgoing.Closed.AddListener((format, placement) => _signals.OutgoingHeard.Dispatch($"Closed {format}/{placement}"));
             ads.Outgoing.Failed.AddListener((format, placement, reason) => _signals.OutgoingHeard.Dispatch($"Failed {format}/{placement}: {reason}"));
             ads.Outgoing.RevenuePaid.AddListener(revenue => _signals.OutgoingHeard.Dispatch("RevenuePaid " + revenue));
+            ads.Outgoing.BannerChanged.AddListener(state => _signals.OutgoingHeard.Dispatch(
+                $"BannerChanged {state}, lift {state.LiftAbove(Screen.safeArea):0} px"));
         }
 
         // The view may register before this Root's Setup or after its Launch, depending on the

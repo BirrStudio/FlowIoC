@@ -6,6 +6,9 @@ namespace Modules.AdsModule.Enums
         Idle = 0,
         Loading = 1,
         Ready = 2,
-        WaitingRetry = 3
+        WaitingRetry = 3,
+
+        /// <summary>The plug has no ad unit for this platform; nothing loads until the provider is plugged again.</summary>
+        Unavailable = 4
     }
 }

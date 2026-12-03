@@ -4,6 +4,7 @@ using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Services;
 using Modules.AdsModule.Shared.Data.ValueObjects;
 using Modules.AdsModule.Shared.Enums;
+using UnityEngine;
 
 namespace Modules.AdsModule.Signals
 {
@@ -34,5 +35,9 @@ namespace Modules.AdsModule.Signals
         public Signal<bool> SetAdsRemoved = new();
         public Signal<bool> SetMuted = new();
         public Signal ShowDebugger = new();
+        public Signal<string> ShowBanner = new();
+        public Signal HideBanner = new();
+        public Signal<bool> SetBannerEnabled = new();
+        public Signal<Rect> BannerLayoutChanged = new();
     }
 }

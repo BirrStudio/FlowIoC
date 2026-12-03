@@ -1,6 +1,7 @@
 using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Shared.Data.ValueObjects;
 using Modules.AdsModule.Shared.Enums;
+using UnityEngine;
 
 namespace Modules.AdsModule.Services
 {
@@ -28,5 +29,8 @@ namespace Modules.AdsModule.Services
         void OnClosed(AdFormat format);
 
         void OnRevenuePaid(AdRevenueVO revenue);
+
+        /// <summary>Where the banner sits now, in screen pixels with the origin at the bottom left; reported after every show and whenever the SDK moves or resizes it.</summary>
+        void OnBannerLayoutChanged(Rect screenRect);
     }
 }

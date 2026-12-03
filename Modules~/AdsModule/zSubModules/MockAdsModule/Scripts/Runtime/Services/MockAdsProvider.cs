@@ -14,7 +14,8 @@ namespace Modules.AdsModule.MockAdsModule.Services
     /// <summary>
     /// A stand-in mediation SDK. It draws nothing: it initializes at once, a load lands after
     /// CD_MockAds's LoadSeconds, and a show reports Displayed, waits ShowSeconds and ends the way
-    /// the asset says. It only reports to the listener, like a real plug; every decision - pacing,
+    /// the asset says. A banner loads the same way and, shown, reports a full-width strip of
+    /// BannerHeightPixels at the bottom of the screen. It only reports to the listener, like a real plug; every decision - pacing,
     /// retry, timeout, whether the reward is granted - stays in the Ads module. Compiled only in
     /// the Editor and in a Development Build, so a release build has no plug at all.
     /// </summary>
@@ -24,7 +25,7 @@ namespace Modules.AdsModule.MockAdsModule.Services
 
         [Inject] private ICoroutineProvider _coroutines { get; set; }
 
-        private readonly bool[] _loaded = new bool[2];
+        private readonly bool[] _loaded = new bool[3];
         private CD_MockAds _settings;
         private IAdsProviderListener _listener;
 
@@ -90,6 +91,14 @@ namespace Modules.AdsModule.MockAdsModule.Services
         public void SetDoNotSell(bool doNotSell) => FlowLogger.Log($"SetDoNotSell - mock {doNotSell}");
 
         public void ShowDebugger() => FlowLogger.Log("ShowDebugger - the mock has no debugger");
+
+        public void ShowBanner(string placement)
+        {
+            FlowLogger.Log($"ShowBanner - mock banner '{placement}', {_settings.BannerHeightPixels} px high");
+            _listener.OnBannerLayoutChanged(new UnityEngine.Rect(0f, 0f, UnityEngine.Screen.width, _settings.BannerHeightPixels));
+        }
+
+        public void HideBanner() => FlowLogger.Log("HideBanner - mock banner hidden, kept loaded");
     }
 }
 

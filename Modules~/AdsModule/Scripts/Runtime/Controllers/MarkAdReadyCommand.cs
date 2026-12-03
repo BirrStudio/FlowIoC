@@ -23,7 +23,10 @@ namespace Modules.AdsModule.Controllers
             slot.State = AdLoadState.Ready;
             slot.Attempt = 0;
             FlowLogger.Log($"Loaded - {_format}");
-            _ads.Outgoing.ReadyChanged.Dispatch(_format, true);
+
+            // A banner is followed through BannerChanged, and MAX reloads it every refresh.
+            if (_format != AdFormat.Banner)
+                _ads.Outgoing.ReadyChanged.Dispatch(_format, true);
         }
     }
 }

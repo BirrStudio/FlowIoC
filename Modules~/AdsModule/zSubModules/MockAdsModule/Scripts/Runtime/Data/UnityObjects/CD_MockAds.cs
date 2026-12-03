@@ -22,5 +22,8 @@ namespace Modules.AdsModule.MockAdsModule.Data.UnityObjects
 
         [Tooltip("Seconds an ad stays 'on screen' before it closes. The mock draws nothing.")]
         [Min(0f)] public float ShowSeconds = 1f;
+
+        [Tooltip("The banner's height in screen pixels, reported when it shows - what a game lifts its HUD by. The mock draws nothing.")]
+        [Min(0f)] public float BannerHeightPixels = 150f;
     }
 }

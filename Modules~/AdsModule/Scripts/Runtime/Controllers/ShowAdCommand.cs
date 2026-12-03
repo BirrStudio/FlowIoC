@@ -38,6 +38,12 @@ namespace Modules.AdsModule.Controllers
             string placement = _placement ?? string.Empty;
             FlowLogger.Log($"Show - {_format}/{placement}");
 
+            if (_format == AdFormat.Banner)
+            {
+                Refuse(AdOutcome.NotReady, "a banner is shown with ShowBanner, not as a full-screen ad");
+                return;
+            }
+
             IAdsProvider provider = _model.Provider;
 
             if (provider == null)
