@@ -52,22 +52,24 @@ namespace Modules.AdsModule.Controllers
 
         private void Call(IAdsProvider provider, bool show)
         {
-            // Shown only once the call went through, so a ShowBanner that threw is tried again at the
-            // next change; a HideBanner that threw still counts as hidden, the HUD is not left lifted.
+            // Marked before the call: a provider that reports the layout from inside ShowBanner, as
+            // MAX does, runs this command again, and it must find the banner already shown. A
+            // ShowBanner that threw is unmarked and tried again at the next change; a HideBanner that
+            // threw still counts as hidden, so the HUD is not left lifted.
+            _model.SetBannerShown(show);
+
             try
             {
                 if (show)
                     provider.ShowBanner(_model.BannerPlacement);
                 else
                     provider.HideBanner();
-
-                _model.SetBannerShown(show);
             }
             catch (Exception exception)
             {
                 FlowLogger.LogError($"Banner - '{provider.Name}' threw on {(show ? "ShowBanner" : "HideBanner")}: {exception.Message}");
 
-                if (!show)
+                if (show)
                     _model.SetBannerShown(false);
             }
         }

@@ -24,7 +24,7 @@
     "Scripts/Runtime/Controllers/AnnounceAdOpenedCommand.cs.meta": "45c2ea3896c8200a7e2000e50de56a4927115b31",
     "Scripts/Runtime/Controllers/AnnounceRevenueCommand.cs": "87113962cdc9e20d9f99f86a83b24a80a01c3d83",
     "Scripts/Runtime/Controllers/AnnounceRevenueCommand.cs.meta": "e35e77a86f4418b3142de0627dfacbf25c185f64",
-    "Scripts/Runtime/Controllers/ApplyBannerCommand.cs": "d1fbdfdfea526ab908aef77221261e372788e4f0",
+    "Scripts/Runtime/Controllers/ApplyBannerCommand.cs": "94da68b030198094f91803306e8feb8e8d55632b",
     "Scripts/Runtime/Controllers/ApplyBannerCommand.cs.meta": "3c7f00420c3da098c0e786f25aaafed2de12769b",
     "Scripts/Runtime/Controllers/FailShowCommand.cs": "3a61e62bd573f12b2161d34fa496cc342058995c",
     "Scripts/Runtime/Controllers/FailShowCommand.cs.meta": "3a33f2cfa0afa4cc1735e03524118a72d52fb991",
