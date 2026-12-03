@@ -5,6 +5,13 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.43.2] - 2026-12-03
+
+### Fixed
+
+- Ads: the MAX plug has MAX raise every event on Unity's main thread; interstitial and rewarded revenue raised on a background thread was lost.
+- Modules: Ads 1.4.2.
+
 ## [1.43.1] - 2026-12-03
 
 ### Fixed

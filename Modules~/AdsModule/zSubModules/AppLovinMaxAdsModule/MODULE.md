@@ -36,6 +36,9 @@ AppLovinMaxAdsProvider, CD_AppLovinMaxAds, mediation debugger
 - **One to one onto the listener.** Every MAX callback is handed on as it comes; the module
   decides. `OnAdReceivedRewardEvent` comes before `OnAdHiddenEvent`, which is the order the
   listener asks for.
+- **Every MAX event on Unity's main thread.** `MaxSdkBase.InvokeEventsOnUnityMainThread` is set
+  before the subscriptions; without it MAX raised revenue events on a background thread, and the
+  signal they dispatch ran Commands there (found on Android 16: interstitial revenue was lost).
 - **Consent is two calls.** `SetHasUserConsent` and `SetDoNotSell`; the age-restricted flag
   moved to the dashboard in MAX 8 and is noted, not sent.
 - **The banner is created hidden on the first load**, adaptive at the bottom centre with a clear

@@ -57,6 +57,11 @@ namespace Modules.AdsModule.AppLovinMaxAdsModule.Services
             if (_interstitialUnitId.Length == 0)
                 FlowLogger.LogError($"Initialize - CD_AppLovinMaxAds has no Interstitial ad unit id for {Application.platform}; interstitials will never load.");
 
+            // MAX raises some events - revenue among them - on a background thread unless told
+            // otherwise, and a signal dispatched there runs Commands off Unity's main thread. Read
+            // per event, so it holds even when something else initialized MAX first.
+            MaxSdkBase.InvokeEventsOnUnityMainThread = true;
+
             Subscribe();
             MaxSdk.SetVerboseLogging(Debug.isDebugBuild);
 
