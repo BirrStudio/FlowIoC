@@ -26,6 +26,9 @@ namespace FlowIoC.Editor.AgentRules
     /// in which the package can clean up after itself. It does not fire when manifest.json is
     /// hand-edited or the folder is deleted; the validity sentence at the top of the block is
     /// what covers those paths.
+    ///
+    /// A failed resolve reports the package removed too, while the manifest still names it; that
+    /// is left alone, see <see cref="AgentRules.PackageManifest"/>.
     /// </summary>
     internal class AgentRulesRemovalWatcher
     {
@@ -58,6 +61,9 @@ namespace FlowIoC.Editor.AgentRules
         internal void HandleRemoval(IEnumerable<string> removedPackageNames)
         {
             if (removedPackageNames == null || !removedPackageNames.Contains(PackageName))
+                return;
+
+            if (new PackageManifest(_projectRoot).Lists(PackageName))
                 return;
 
             new AgentRulesSynchronizer(_projectRoot, _source).RemoveBlocks();

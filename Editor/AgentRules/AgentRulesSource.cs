@@ -98,6 +98,40 @@ namespace FlowIoC.Editor.AgentRules
     }
 
     /// <summary>
+    /// Whether the project's Packages/manifest.json still names a package. Unity reports a package
+    /// as removed both when it is uninstalled and when a resolve fails - a version the registry
+    /// does not serve yet - and only the first takes it out of the manifest. A clean-up on removal
+    /// asks this first, so a failed resolve does not strip what the package installed.
+    /// </summary>
+    internal class PackageManifest
+    {
+        private readonly string _projectRoot;
+
+        internal PackageManifest(string projectRoot)
+        {
+            _projectRoot = projectRoot;
+        }
+
+        internal bool Lists(string packageName)
+        {
+            string path = Path.Combine(_projectRoot, "Packages", "manifest.json");
+
+            if (!File.Exists(path))
+                return false;
+
+            try
+            {
+                return File.ReadAllText(path).Contains("\"" + packageName + "\"");
+            }
+            catch (IOException)
+            {
+                // Unreadable is not proof of removal; keeping the files is the safe side.
+                return true;
+            }
+        }
+    }
+
+    /// <summary>
     /// The folder that holds Assets/, Packages/ and ProjectSettings/. Every file this feature
     /// writes is relative to it, and more than one type needs it, so it lives in one place.
     /// </summary>
