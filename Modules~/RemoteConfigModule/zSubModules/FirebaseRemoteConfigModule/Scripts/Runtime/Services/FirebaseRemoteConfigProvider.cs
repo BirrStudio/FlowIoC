@@ -1,28 +1,31 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Firebase;
 using Firebase.Extensions;
 using Firebase.RemoteConfig;
 using FlowIoC.ConsoleModule;
 using Modules.RemoteConfigModule.Enums;
+using Modules.FirebaseInitModule.Services;
 using Modules.RemoteConfigModule.Services;
 
 namespace Modules.RemoteConfigModule.FirebaseRemoteConfigModule.Services
 {
     /// <summary>
-    /// Firebase Remote Config behind the socket, compiled against SDK 14.2.0. The bring-up is the
-    /// SDK's dependency check, then EnsureInitializedAsync, so the values activated on an earlier
+    /// Firebase Remote Config behind the socket, compiled against SDK 14.2.0. The bring-up is
+    /// FirebaseInitModule's one dependency check, then EnsureInitializedAsync, so the values activated on an earlier
     /// launch are readable before anything is fetched. Only values the backend set are handed on:
     /// Firebase answers a key it never received with a static default ("", false, 0), and the
     /// module reads that as no value, so the caller keeps its own default.
     /// </summary>
     public class FirebaseRemoteConfigProvider : IRemoteConfigProvider
     {
-        private const int DEPENDENCY_CHECK_ATTEMPTS = 20;
-        private const int DEPENDENCY_CHECK_RETRY_MILLISECONDS = 500;
+        private const int INITIALIZE_ATTEMPTS = 20;
+        private const int INITIALIZE_RETRY_MILLISECONDS = 500;
 
+        private readonly IFirebaseInitService _firebase;
         private FirebaseRemoteConfig _config;
+
+        public FirebaseRemoteConfigProvider(IFirebaseInitService firebase) => _firebase = firebase;
 
         public string Name => "Firebase";
 
@@ -43,54 +46,28 @@ namespace Modules.RemoteConfigModule.FirebaseRemoteConfigModule.Services
             }
         }
 
-        public void Initialize(Action<bool> ready) => CheckDependencies(Once(ready), 1);
-
-        // The same bounded retry as the Firebase Analytics plug: another Firebase SDK running its
-        // own dependency check at boot makes a concurrent call fault, or throw, until it is over.
-        private void CheckDependencies(Action<bool> ready, int attempt)
+        // Firebase is checked once for the app, by FirebaseInitModule: a check of the plug's own
+        // would run beside Analytics' and a game's Crashlytics gate, and Firebase refuses a check
+        // while another runs.
+        public void Initialize(Action<bool> ready)
         {
-            Task<DependencyStatus> check;
+            ready = Once(ready);
 
-            try
+            _firebase.WhenReady(available =>
             {
-                check = FirebaseApp.CheckAndFixDependenciesAsync();
-            }
-            catch (Exception exception)
-            {
-                check = Task.FromException<DependencyStatus>(exception);
-            }
-
-            check.ContinueWithOnMainThread(task => Guard(() =>
-            {
-                if (!task.IsCompletedSuccessfully && attempt < DEPENDENCY_CHECK_ATTEMPTS)
+                if (!available)
                 {
-                    FlowLogger.Log($"Initialize - the dependency check faulted, attempt {attempt}; asking again: " +
-                                   (task.Exception?.GetBaseException().Message ?? "no message"));
-                    Task.Delay(DEPENDENCY_CHECK_RETRY_MILLISECONDS)
-                        .ContinueWithOnMainThread(_ => Guard(() => CheckDependencies(ready, attempt + 1), () => ready(false)));
-                    return;
-                }
-
-                if (!task.IsCompletedSuccessfully || task.Result != DependencyStatus.Available)
-                {
-                    string reason = task.IsCompletedSuccessfully
-                        ? task.Result.ToString()
-                        : task.Exception?.GetBaseException().Message ?? "the dependency check did not complete";
-                    FlowLogger.LogError($"Initialize - Firebase is not available after {attempt} attempt(s): {reason}");
                     ready(false);
                     return;
                 }
 
-                EnsureInitialized(ready, attempt);
-            }, () => ready(false)));
+                EnsureInitialized(ready, 1);
+            });
         }
 
-        // A check that came back Available does not keep another SDK from starting its own check
-        // right after, and while that one runs Remote Config's own calls are refused the same way.
-        // So a refused initialize goes back through the check, from the same attempt budget: the
-        // check waits out the other one, answers from Firebase's cached result, and the initialize
-        // is asked again. Found on Android: Analytics, Remote Config and a game's Crashlytics gate
-        // each checking at boot left a launch with no fetch.
+        // A game that still runs a dependency check of its own makes Remote Config's calls refused
+        // while it lasts. The initialize alone is asked again, from a bounded budget; no check is
+        // started here, because a second check is what kept the first one refusing.
         private void EnsureInitialized(Action<bool> ready, int attempt)
         {
             Task<ConfigInfo> initialize;
@@ -112,11 +89,11 @@ namespace Modules.RemoteConfigModule.FirebaseRemoteConfigModule.Services
                     string reason = task.Exception?.GetBaseException().Message ?? "no message";
                     _config = null;
 
-                    if (attempt < DEPENDENCY_CHECK_ATTEMPTS)
+                    if (attempt < INITIALIZE_ATTEMPTS)
                     {
-                        FlowLogger.Log($"Initialize - Remote Config was refused, attempt {attempt}; checking again: {reason}");
-                        Task.Delay(DEPENDENCY_CHECK_RETRY_MILLISECONDS)
-                            .ContinueWithOnMainThread(_ => Guard(() => CheckDependencies(ready, attempt + 1), () => ready(false)));
+                        FlowLogger.Log($"Initialize - Remote Config was refused, attempt {attempt}; asking again: {reason}");
+                        Task.Delay(INITIALIZE_RETRY_MILLISECONDS)
+                            .ContinueWithOnMainThread(_ => Guard(() => EnsureInitialized(ready, attempt + 1), () => ready(false)));
                         return;
                     }
 

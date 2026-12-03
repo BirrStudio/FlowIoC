@@ -265,6 +265,12 @@ namespace FlowIoC.Editor.Help
         /// What the dialog says once the module is in: where it landed, that the copy is the
         /// reader's now, and whatever pointer the page adds to that.
         /// </summary>
+        /// <summary>The required modules the install brought along, or nothing when there were none.</summary>
+        private string RequiredInstalledLine(IReadOnlyList<string> required) =>
+            required.Count == 0
+                ? string.Empty
+                : "\n\nAlso installed, because the module requires it: " + string.Join(", ", required) + ".";
+
         internal string InstalledMessage()
         {
             string message =
@@ -347,13 +353,14 @@ namespace FlowIoC.Editor.Help
                 return;
             }
 
-            if (_installer.TryInstall(_page.ModuleFolderName, out string error))
+            if (_installer.TryInstall(_page.ModuleFolderName, out IReadOnlyList<string> required, out string error))
             {
                 // Its screens are addressable the way the set's install makes a setup module's.
                 new InstalledScreenAddressables().Register(_asmdefs.ProjectRoot,
                     new[] {_installer.TargetOf(_page.ModuleFolderName)});
 
-                EditorUtility.DisplayDialog($"{_page.Title} installed", InstalledMessage(), "OK");
+                EditorUtility.DisplayDialog($"{_page.Title} installed",
+                    InstalledMessage() + RequiredInstalledLine(required), "OK");
 
                 return;
             }
@@ -388,6 +395,11 @@ namespace FlowIoC.Editor.Help
             IReadOnlyList<string> references =
                 new RemovedAssemblyReferences().Find(plan, installedAt, shipped, projectRoot);
             string question = summary.Ask(_page.Title, from, to, plan, references, Beta);
+            IReadOnlyList<string> required = _installer.MissingRequirementsOf(_page.ModuleFolderName);
+
+            if (required.Count > 0)
+                question += "\n\nThis version requires " + string.Join(", ", required)
+                            + ", which this project does not have. It is installed with the update.";
 
             if (plan.HasConflicts)
             {
@@ -404,6 +416,13 @@ namespace FlowIoC.Editor.Help
         private void Apply(ModuleUpdatePlanEVO plan, string installedAt, string shipped, string to,
             ICollection<string> takeTheirs)
         {
+            // Before the update: the updated asmdefs reference the required module's assembly.
+            if (!_installer.TryInstallRequirements(_page.ModuleFolderName, out _, out string requiredError))
+            {
+                EditorUtility.DisplayDialog(_page.Title, requiredError, "OK");
+                return;
+            }
+
             if (new ModuleUpdater().TryApply(plan, installedAt, shipped, takeTheirs, out string error))
             {
                 _registrar.Register(_installer.ProjectRelative(installedAt), "updated");

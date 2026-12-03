@@ -1,0 +1,21 @@
+{
+  "name": "Modules.FirebaseInit",
+  "references": [
+    "FlowIoC"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [
+    {
+      "name": "com.google.firebase.app",
+      "expression": "",
+      "define": "FLOWIOC_FIREBASE_APP"
+    }
+  ],
+  "noEngineReferences": false
+}

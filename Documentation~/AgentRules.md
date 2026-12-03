@@ -613,8 +613,10 @@ console only while its mirror is on. So an empty Unity console says nothing abou
 ran. An agent following one reads `FlowLogger.Logs` through the Editor's eval - the rows since its
 last read, filtered by channel or level; the controllers skill has the snippet. On a device a player
 mirrors only warnings and errors, so an agent testing a Development Build starts it with
-`adb shell am start -n <package>/com.unity3d.player.UnityPlayerActivity -e unity -flowioc-logcat`
-and reads the plain rows with `adb logcat -s Unity`; no rebuild is needed.
+`adb shell "am start -n <package>/<activity> -e unity '-flowioc-logcat'"` - quoted, or `am` reads
+the `-f` itself - and reads the plain rows with `adb logcat -s Unity`; no rebuild is needed. The
+activity is `com.unity3d.player.UnityPlayerGameActivity` or `com.unity3d.player.UnityPlayerActivity`:
+`adb shell cmd package resolve-activity --brief <package>` names it.
 
 **An agent playing an unfocused Editor sets `Application.runInBackground = true` through eval,
 after entering Play.** With the project's *Run In Background* off, Unity stops advancing frames

@@ -1,6 +1,7 @@
 using FlowIoC.BaseModule.Attributes;
 using FlowIoC.BaseModule.Contexts;
 using FlowIoC.ConsoleModule;
+using Modules.FirebaseInitModule.Services;
 using Modules.RemoteConfigModule.FirebaseRemoteConfigModule.Services;
 using Modules.RemoteConfigModule.Services;
 
@@ -30,7 +31,17 @@ namespace Modules.RemoteConfigModule.FirebaseRemoteConfigModule.RootsContexts
                 return;
             }
 
-            _provider = new FirebaseRemoteConfigProvider();
+            // Firebase is checked once for the app, by FirebaseInitModule; the plug waits on it.
+            var firebase = InjectionBinderCrossContext.GetInstance<IFirebaseInitService>();
+
+            if (firebase == null)
+            {
+                FlowLogger.LogError(
+                    "Setup - IFirebaseInitService is not bound: put FirebaseInitServiceRoot in the scene. The plug is not plugged.");
+                return;
+            }
+
+            _provider = new FirebaseRemoteConfigProvider(firebase);
             _remoteConfig.Plug(_provider);
         }
 

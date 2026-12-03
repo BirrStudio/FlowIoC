@@ -305,9 +305,15 @@ logcat: a player mirrors nothing else. Start the development player with `-flowi
 every plain row goes to the player's log as well, from the first line on:
 
 ```bash
-adb shell am start -n <package>/com.unity3d.player.UnityPlayerActivity -e unity -flowioc-logcat
+adb shell cmd package resolve-activity --brief <package>      # names the launch activity
+adb shell "am start -n <package>/<activity> -e unity '-flowioc-logcat'"
 adb logcat -s Unity
 ```
+
+The activity is `com.unity3d.player.UnityPlayerGameActivity` with the GameActivity entry point and
+`com.unity3d.player.UnityPlayerActivity` with the older one. Keep the quotes: without them `am`
+reads `-flowioc-logcat` as its own flags and refuses the command. Other Unity arguments go in the
+same string, such as `'-force-gles -flowioc-logcat'`.
 
 Nothing is built differently, and a normal launch is back to warnings and errors only. A release
 build has no plain rows to mirror. A player has no switches of its own, so a channel the

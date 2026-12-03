@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using FlowIoC.Editor.ModuleCards;
 
@@ -25,6 +26,7 @@ namespace FlowIoC.Editor.ModuleInstall
         private readonly Action<string> _register;
         private readonly ModuleCardVersionLine _version = new ModuleCardVersionLine();
         private readonly ModuleCardFile _card = new ModuleCardFile();
+        private readonly ModuleCardRequiresLine _requires = new ModuleCardRequiresLine();
 
         internal ModuleInstaller(string projectRoot, ModulesSource source)
             : this(projectRoot, source, null)
@@ -105,6 +107,80 @@ namespace FlowIoC.Editor.ModuleInstall
             return asmdefs.Length == 1 ? _asmdefs.NameIn(asmdefs[0]) : null;
         }
 
+        /// <summary>
+        /// The shipped modules this one names on a Requires line - on its own card or on the card of
+        /// any part of it, a plug's included - in the order found, itself left out.
+        /// </summary>
+        internal IReadOnlyList<string> RequirementsOf(string moduleFolderName)
+        {
+            var required = new List<string>();
+            string root = _source.PathOf(moduleFolderName);
+
+            if (!Directory.Exists(root))
+                return required;
+
+            string[] cards = Directory.GetFiles(root, ModuleCardFile.FILE_NAME, SearchOption.AllDirectories);
+            Array.Sort(cards, StringComparer.Ordinal);
+
+            foreach (string card in cards)
+            foreach (string module in _requires.Read(File.ReadAllText(card)))
+            {
+                if (module != moduleFolderName && !required.Contains(module))
+                    required.Add(module);
+            }
+
+            return required;
+        }
+
+        /// <summary>The required modules this project does not have yet, theirs included.</summary>
+        internal IReadOnlyList<string> MissingRequirementsOf(string moduleFolderName)
+        {
+            var missing = new List<string>();
+            CollectMissing(moduleFolderName, missing, new HashSet<string> {moduleFolderName});
+
+            return missing;
+        }
+
+        private void CollectMissing(string moduleFolderName, List<string> missing, HashSet<string> seen)
+        {
+            foreach (string required in RequirementsOf(moduleFolderName))
+            {
+                if (!seen.Add(required))
+                    continue;
+
+                // A requirement's own requirements come first, so they install in an order that compiles.
+                CollectMissing(required, missing, seen);
+
+                if (!IsInstalled(required))
+                    missing.Add(required);
+            }
+        }
+
+        /// <summary>
+        /// Installs every required module the project does not have, and returns those it
+        /// installed. Stops at the first that fails, with its reason.
+        /// </summary>
+        internal bool TryInstallRequirements(string moduleFolderName, out IReadOnlyList<string> installed,
+            out string error)
+        {
+            var done = new List<string>();
+            installed = done;
+            error = null;
+
+            foreach (string required in MissingRequirementsOf(moduleFolderName))
+            {
+                if (!TryCopy(required, out error))
+                {
+                    error = $"'{moduleFolderName}' requires '{required}', which could not be installed: {error}";
+                    return false;
+                }
+
+                done.Add(required);
+            }
+
+            return true;
+        }
+
         /// <summary>A path written from the project root, for a message a reader has to act on.</summary>
         internal string ProjectRelative(string fullPath)
         {
@@ -121,7 +197,29 @@ namespace FlowIoC.Editor.ModuleInstall
         /// left exactly as it is: the copy in the project is the one the game has been editing,
         /// and overwriting it would throw that away.
         /// </summary>
-        internal bool TryInstall(string moduleFolderName, out string error)
+        internal bool TryInstall(string moduleFolderName, out string error) =>
+            TryInstall(moduleFolderName, out _, out error);
+
+        /// <summary>
+        /// The same install, with the required modules it installed first: a module whose asmdef
+        /// references a module the project does not have would stop the whole project compiling.
+        /// </summary>
+        internal bool TryInstall(string moduleFolderName, out IReadOnlyList<string> requirementsInstalled,
+            out string error)
+        {
+            requirementsInstalled = Array.Empty<string>();
+
+            // Checked before any requirement is copied, so a refusal leaves the project as it was.
+            if (!CanCopy(moduleFolderName, out error))
+                return false;
+
+            if (!TryInstallRequirements(moduleFolderName, out requirementsInstalled, out error))
+                return false;
+
+            return TryCopy(moduleFolderName, out error);
+        }
+
+        private bool CanCopy(string moduleFolderName, out string error)
         {
             error = null;
 
@@ -155,6 +253,17 @@ namespace FlowIoC.Editor.ModuleInstall
                         + "before installing.";
                 return false;
             }
+
+            return true;
+        }
+
+        private bool TryCopy(string moduleFolderName, out string error)
+        {
+            if (!CanCopy(moduleFolderName, out error))
+                return false;
+
+            string source = _source.PathOf(moduleFolderName);
+            string target = TargetOf(moduleFolderName);
 
             try
             {

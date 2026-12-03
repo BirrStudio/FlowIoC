@@ -113,6 +113,10 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "FLOWIOC_FACEBOOK_SDK. A missing define is a missing class, and the Root reports "
                 + "'Context Type couldn't find!' at play.");
             painter.Note(
+                "Important: the Firebase plug waits on FirebaseInitServiceRoot, from the Firebase Init module, "
+                + "which checks Firebase once for the whole app. Without that Root in the scene the plug logs "
+                + "'IFirebaseInitService is not bound' in Setup and is not plugged, so nothing reaches Firebase.");
+            painter.Note(
                 "The SDKs' own setup is theirs: google-services.json and GoogleService-Info.plist for "
                 + "Firebase, the App ID in FacebookSettings for Facebook. The module cannot see whether "
                 + "they are there; the SDK reports what it will at initialize.");

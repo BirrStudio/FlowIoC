@@ -2,7 +2,8 @@
   "name": "Modules.FirebaseAnalytics",
   "references": [
     "FlowIoC",
-    "Modules.Analytics"
+    "Modules.Analytics",
+    "Modules.FirebaseInit"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

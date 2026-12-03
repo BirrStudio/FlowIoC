@@ -5,6 +5,19 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.45.0] - 2026-12-03
+
+### Added
+
+- Firebase Init module: Firebase's dependency check runs once for the whole app, and every Firebase user waits on `IFirebaseInitService.WhenReady`. A game's own Firebase code (Crashlytics, Messaging) waits there too and runs no check of its own.
+
+### Changed
+
+- The Firebase plugs of Analytics and Remote Config now need `FirebaseInitServiceRoot` in the boot scene. Without it they log an error in Setup and are not plugged. Remote Config no longer waits about a minute for checks that refused each other at launch.
+- A module card can name a module it cannot compile without on a `Requires:` line. The Module Library installs a required module the project does not have when the module is installed or updated, so updating Analytics or Remote Config brings Firebase Init along.
+- The `-flowioc-logcat` adb command in the docs and agent rules is quoted, and names the activity to find: `adb shell "am start -n <package>/<activity> -e unity '-flowioc-logcat'"`.
+- Modules: Firebase Init 1.0.0, Analytics 1.3.1, Remote Config 1.1.1, Ads 1.4.3.
+
 ## [1.44.1] - 2026-12-03
 
 ### Changed

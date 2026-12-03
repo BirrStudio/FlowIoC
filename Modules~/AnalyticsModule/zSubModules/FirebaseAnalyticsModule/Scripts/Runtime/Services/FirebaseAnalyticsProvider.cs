@@ -1,104 +1,40 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using Firebase;
 using Firebase.Analytics;
-using Firebase.Extensions;
 using FlowIoC.ConsoleModule;
 using Modules.AnalyticsModule.Data.ValueObjects;
 using Modules.AnalyticsModule.Enums;
 using Modules.AnalyticsModule.Services;
+using Modules.FirebaseInitModule.Services;
 
 namespace Modules.AnalyticsModule.FirebaseAnalyticsModule.Services
 {
     /// <summary>
-    /// Firebase Analytics behind the socket. The bring-up is the SDK's dependency check, answered
-    /// on the main thread; every event is cut to Firebase's limits first and the cut is reported,
+    /// Firebase Analytics behind the socket. The bring-up is FirebaseInitModule's one dependency
+    /// check; every event is cut to Firebase's limits first and the cut is reported,
     /// so a name the SDK would silently reject is fixed by the developer instead. Consent is
     /// Google Consent Mode's four flags, one to one. In the Editor the SDK's desktop stub answers.
     /// </summary>
     public class FirebaseAnalyticsProvider : IAnalyticsProvider
     {
-        private const int DEPENDENCY_CHECK_ATTEMPTS = 20;
-        private const int DEPENDENCY_CHECK_RETRY_MILLISECONDS = 500;
-
+        private readonly IFirebaseInitService _firebase;
         private readonly AnalyticsEventTrimmer _trimmer = new();
         private readonly AnalyticsLimitsVO _limits = new(40, 40, 100, 25);
 
+        public FirebaseAnalyticsProvider(IFirebaseInitService firebase) => _firebase = firebase;
+
         public string Name => "Firebase";
 
-        public void Initialize(Action<bool> ready) => CheckDependencies(ready, 1);
-
-        // Another Firebase SDK in the game (Crashlytics, Messaging) may be running the same check at
-        // boot. Firebase does not wait for it: a second, concurrent call comes back faulted with
-        // "Don't call other Firebase functions while CheckDependencies is running". A faulted check
-        // is therefore asked again after a short wait, a bounded number of times; once the other
-        // check is over, the next call answers from Firebase's cached result at once. The queue in
-        // the core holds the events meanwhile, and ready is called exactly once, with the outcome.
-        // The refusal is not always a faulted task: while the other check runs, the call itself can
-        // throw. That throw is turned into a faulted task so the same retry answers it, rather than
-        // escaping to the caller as a failed initialize.
-        private void CheckDependencies(Action<bool> ready, int attempt)
+        // Firebase is checked once for the app, by FirebaseInitModule: a check of the plug's own
+        // would run beside Remote Config's and a game's Crashlytics gate, and Firebase refuses a
+        // check while another runs. The queue in the core holds the events until this answers.
+        public void Initialize(Action<bool> ready) => _firebase.WhenReady(available =>
         {
-            Task<DependencyStatus> check;
+            if (available)
+                FlowLogger.Log("Initialize - Firebase is available.");
 
-            try
-            {
-                check = FirebaseApp.CheckAndFixDependenciesAsync();
-            }
-            catch (Exception exception)
-            {
-                check = Task.FromException<DependencyStatus>(exception);
-            }
-
-            check.ContinueWithOnMainThread(task =>
-            {
-                if (!task.IsCompletedSuccessfully && attempt < DEPENDENCY_CHECK_ATTEMPTS)
-                {
-                    FlowLogger.Log($"Initialize - the dependency check faulted, attempt {attempt}; asking again: " +
-                                   (task.Exception?.GetBaseException().Message ?? "no message"));
-                    Task.Delay(DEPENDENCY_CHECK_RETRY_MILLISECONDS)
-                        .ContinueWithOnMainThread(_ => CheckDependencies(ready, attempt + 1));
-                    return;
-                }
-
-                bool available = task.IsCompletedSuccessfully && task.Result == DependencyStatus.Available;
-
-                if (available)
-                {
-                    // Another SDK may have started its own check since ours ended; the app is then
-                    // refused the same way, and the check is asked again from the same budget.
-                    try
-                    {
-                        _ = FirebaseApp.DefaultInstance;
-                    }
-                    catch (Exception exception) when (attempt < DEPENDENCY_CHECK_ATTEMPTS)
-                    {
-                        FlowLogger.Log($"Initialize - Firebase app was refused, attempt {attempt}; checking again: {exception.Message}");
-                        Task.Delay(DEPENDENCY_CHECK_RETRY_MILLISECONDS)
-                            .ContinueWithOnMainThread(_ => CheckDependencies(ready, attempt + 1));
-                        return;
-                    }
-                    catch (Exception exception)
-                    {
-                        FlowLogger.LogError($"Initialize - Firebase app was refused after {attempt} attempt(s): {exception.Message}");
-                        ready(false);
-                        return;
-                    }
-
-                    FlowLogger.Log("Initialize - Firebase is available.");
-                }
-                else
-                {
-                    string reason = task.IsCompletedSuccessfully
-                        ? task.Result.ToString()
-                        : task.Exception?.GetBaseException().Message ?? "the dependency check did not complete";
-                    FlowLogger.LogError($"Initialize - Firebase is not available after {attempt} attempt(s): {reason}");
-                }
-
-                ready(available);
-            });
-        }
+            ready(available);
+        });
 
         public void Log(AnalyticsEventVO analyticsEvent)
         {

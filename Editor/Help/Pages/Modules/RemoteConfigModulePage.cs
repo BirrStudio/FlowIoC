@@ -39,8 +39,8 @@ namespace FlowIoC.Editor.Help.Pages.Modules
         };
 
         public override string InstalledHint =>
-            "Drop RemoteConfigServiceRoot into your boot scene, add FirebaseRemoteConfigServiceContext to its "
-            + "Sub Context Types, and read with TryGet and your own default; the Setup tab has the steps.";
+            "Drop RemoteConfigServiceRoot and FirebaseInitServiceRoot into your boot scene, add "
+            + "FirebaseRemoteConfigServiceContext to its Sub Context Types, and read with TryGet and your own default; the Setup tab has the steps.";
 
         public override string BodyHeadline =>
             "A value the publisher changes in a console reaches the game without a new build.";
@@ -102,6 +102,10 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "tgz). From the .unitypackage instead, add FLOWIOC_FIREBASE_REMOTE_CONFIG to Scripting Define "
                 + "Symbols. A missing define is a missing class, and the Root reports 'Context Type couldn't "
                 + "find!' at play.");
+            painter.Note(
+                "Important: the plug waits on FirebaseInitServiceRoot, from the Firebase Init module, which "
+                + "checks Firebase once for the whole app. Without that Root in the scene the plug logs "
+                + "'IFirebaseInitService is not bound' in Setup and is not plugged: nothing is fetched.");
             painter.Note(
                 "Firebase's own setup is its own: google-services.json and GoogleService-Info.plist. In the "
                 + "Editor without them Firebase reports its missing options, the plug warns once, and every "

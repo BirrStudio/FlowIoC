@@ -53,12 +53,14 @@ AppLovinMaxAdsProvider, CD_AppLovinMaxAds, mediation debugger
   Module writes for every module was removed, because nothing here dispatches.
 
 ## Known gaps
-- Compiled against MAX 8.6.4 in FlowIoC-local-test on 2026-09-17 (the SDK from AppLovin's registry,
-  EDM4U 1.2.182 from openupm); the Editor stub took the whole path - initialize, both loads, a
-  rewarded show, Grant Reward, close, `Rewarded`, the reload - with placeholder ad unit ids. Not
-  yet run on a phone against live ad units.
-- The banner compiled against MAX 8.7.1 in FlowIoC-dev on 2026-12-03; it has not run on a phone.
-  The first run's `Banner - MAX layout` line says which unit `GetBannerLayout` returns.
+- First live run on 2026-12-03 in RollEm Coaster, on an Android 16 emulator (Play image) with live
+  ad units: banner, interstitial and rewarded show, and Adjust receives each unit's revenue. Not
+  yet run on a physical phone, nor on iOS.
+- On the emulator `GetBannerLayout` answered all zeros, so the banner's height came from the
+  fallback (1080x131 on a 1080x2400 screen, matching what the screen shows). Whether MAX reports a
+  real rect on a phone, and whether the plug's scale is then right, is not yet known.
+- With MAX's events on the main thread, a fullscreen ad's revenue is handed on when the ad closes,
+  since Unity is paused while it is up.
 - No `SetUserId` for MAX's reward validation postbacks.
 - The ATT prompt on iOS is not asked here; MAX's own consent flow, enabled in the Integration
   Manager, or a consent module asks it before `Initialize`.
