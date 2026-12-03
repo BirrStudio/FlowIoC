@@ -25,6 +25,14 @@ namespace FlowIoC.BaseModule.Controller.CommandGroup
         public const double WARN_AFTER_SECONDS = 10;
         public const double CHECK_EVERY_SECONDS = 1;
 
+        /// <summary>
+        /// A gap between two frames longer than this is time the app spent suspended - a
+        /// fullscreen ad, the home button - and is taken off every open step's wait. Nothing a
+        /// step waits on runs while Unity is paused, so counting it reported every timer or tick
+        /// that happened to be open when the ad came up.
+        /// </summary>
+        public const double SUSPENDED_GAP_SECONDS = 2;
+
         private const string InEditor = "UNITY_EDITOR";
         private const string InDevelopmentBuild = "DEVELOPMENT_BUILD";
 
@@ -43,6 +51,7 @@ namespace FlowIoC.BaseModule.Controller.CommandGroup
         private readonly Func<double> _clock;
         private readonly Action _tick;
         private double _nextCheckAt;
+        private double _lastFrameAt = double.NaN;
         private bool _hasReported;
 
         public OpenStepWatch() : this(() => Time.unscaledTimeAsDouble) { }
@@ -115,13 +124,29 @@ namespace FlowIoC.BaseModule.Controller.CommandGroup
             return seconds;
         }
 
-        private void Tick()
+        private void Tick() => Frame();
+
+        /// <summary>One frame of the watch: a suspension is discounted, then a check at most once a second.</summary>
+        internal void Frame()
         {
             double now = _clock();
+            DiscountSuspension(now);
             if (now < _nextCheckAt) return;
 
             _nextCheckAt = now + CHECK_EVERY_SECONDS;
             Check();
+        }
+
+        private void DiscountSuspension(double now)
+        {
+            double gap = now - _lastFrameAt;
+            _lastFrameAt = now;
+
+            if (!(gap > SUSPENDED_GAP_SECONDS))
+                return;
+
+            foreach (OpenStep step in _open.Values)
+                step.OpenedAt += gap;
         }
 
         [Conditional(InEditor), Conditional(InDevelopmentBuild)]

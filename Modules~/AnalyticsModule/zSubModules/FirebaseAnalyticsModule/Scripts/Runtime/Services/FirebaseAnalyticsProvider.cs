@@ -66,7 +66,26 @@ namespace Modules.AnalyticsModule.FirebaseAnalyticsModule.Services
 
                 if (available)
                 {
-                    _ = FirebaseApp.DefaultInstance;
+                    // Another SDK may have started its own check since ours ended; the app is then
+                    // refused the same way, and the check is asked again from the same budget.
+                    try
+                    {
+                        _ = FirebaseApp.DefaultInstance;
+                    }
+                    catch (Exception exception) when (attempt < DEPENDENCY_CHECK_ATTEMPTS)
+                    {
+                        FlowLogger.Log($"Initialize - Firebase app was refused, attempt {attempt}; checking again: {exception.Message}");
+                        Task.Delay(DEPENDENCY_CHECK_RETRY_MILLISECONDS)
+                            .ContinueWithOnMainThread(_ => CheckDependencies(ready, attempt + 1));
+                        return;
+                    }
+                    catch (Exception exception)
+                    {
+                        FlowLogger.LogError($"Initialize - Firebase app was refused after {attempt} attempt(s): {exception.Message}");
+                        ready(false);
+                        return;
+                    }
+
                     FlowLogger.Log("Initialize - Firebase is available.");
                 }
                 else

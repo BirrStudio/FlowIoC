@@ -139,7 +139,7 @@
     "zSubModules/FirebaseAnalyticsModule/Scripts/Runtime/RootsContexts/FirebaseAnalyticsServiceRoot.cs": "1a6288d2ed74e6f3abd3f94f8f0fc51b05306729",
     "zSubModules/FirebaseAnalyticsModule/Scripts/Runtime/RootsContexts/FirebaseAnalyticsServiceRoot.cs.meta": "98becbbf3e1678c636c6edfd0770147f93fb2f23",
     "zSubModules/FirebaseAnalyticsModule/Scripts/Runtime/Services.meta": "e17ff94d934539d62709a64440aa11c3bd9b5f59",
-    "zSubModules/FirebaseAnalyticsModule/Scripts/Runtime/Services/FirebaseAnalyticsProvider.cs": "19e1daebad754bb10a3febc65629c18e8f295771",
+    "zSubModules/FirebaseAnalyticsModule/Scripts/Runtime/Services/FirebaseAnalyticsProvider.cs": "af00eff69c27195bcab79c047f3bb0eda0f51bfb",
     "zSubModules/FirebaseAnalyticsModule/Scripts/Runtime/Services/FirebaseAnalyticsProvider.cs.meta": "9c1f2b1fcfda10ade79dd89c143b3fa1a7839fa3",
     "zSubModules/FirebaseAnalyticsModule/Scripts/Runtime/ViewsMediators.meta": "64042724c6be4391d27faa2df6e5d6a0f27eab73",
     "zTestModules.meta": "303e154dad977510c066543008e9f5ba02963715",

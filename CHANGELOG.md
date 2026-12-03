@@ -5,11 +5,19 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.43.4] - 2026-12-03
+
+### Fixed
+
+- Firebase Remote Config and Firebase Analytics plugs: a call Firebase refuses while another SDK runs its own dependency check is retried through the check, rather than leaving a launch with no fetch or Analytics events held for ever.
+- A retained step no longer warns for the time the app spent suspended, such as a fullscreen ad over a timer.
+- Modules: Remote Config 1.0.1, Analytics 1.2.2.
+
 ## [1.43.3] - 2026-12-03
 
 ### Fixed
 
-- A package resolve that fails (a FlowIoC version the registry does not serve yet) no longer strips the FlowIoC block from `AGENTS.md` and `CLAUDE.md` or the `flowioc-*` skills; only an uninstall that takes FlowIoC out of `Packages/manifest.json` does.
+- A package resolve that fails (a FlowIoC version the registry does not serve yet) no longer strips the FlowIoC block from `AGENTS.md` and `CLAUDE.md` or the FlowIoC agent skills; only an uninstall that takes FlowIoC out of `Packages/manifest.json` does.
 
 ## [1.43.2] - 2026-12-03
 

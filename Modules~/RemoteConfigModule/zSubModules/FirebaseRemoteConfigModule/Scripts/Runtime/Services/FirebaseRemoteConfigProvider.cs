@@ -81,11 +81,17 @@ namespace Modules.RemoteConfigModule.FirebaseRemoteConfigModule.Services
                     return;
                 }
 
-                EnsureInitialized(ready);
+                EnsureInitialized(ready, attempt);
             }, () => ready(false)));
         }
 
-        private void EnsureInitialized(Action<bool> ready)
+        // A check that came back Available does not keep another SDK from starting its own check
+        // right after, and while that one runs Remote Config's own calls are refused the same way.
+        // So a refused initialize goes back through the check, from the same attempt budget: the
+        // check waits out the other one, answers from Firebase's cached result, and the initialize
+        // is asked again. Found on Android: Analytics, Remote Config and a game's Crashlytics gate
+        // each checking at boot left a launch with no fetch.
+        private void EnsureInitialized(Action<bool> ready, int attempt)
         {
             Task<ConfigInfo> initialize;
 
@@ -103,9 +109,18 @@ namespace Modules.RemoteConfigModule.FirebaseRemoteConfigModule.Services
             {
                 if (!task.IsCompletedSuccessfully)
                 {
-                    FlowLogger.LogWarning("Initialize - Remote Config did not initialize: " +
-                                          (task.Exception?.GetBaseException().Message ?? "no message"));
+                    string reason = task.Exception?.GetBaseException().Message ?? "no message";
                     _config = null;
+
+                    if (attempt < DEPENDENCY_CHECK_ATTEMPTS)
+                    {
+                        FlowLogger.Log($"Initialize - Remote Config was refused, attempt {attempt}; checking again: {reason}");
+                        Task.Delay(DEPENDENCY_CHECK_RETRY_MILLISECONDS)
+                            .ContinueWithOnMainThread(_ => Guard(() => CheckDependencies(ready, attempt + 1), () => ready(false)));
+                        return;
+                    }
+
+                    FlowLogger.LogWarning($"Initialize - Remote Config did not initialize after {attempt} attempt(s): {reason}");
                     ready(false);
                     return;
                 }
