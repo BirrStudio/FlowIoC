@@ -38,6 +38,14 @@ What the shipped Roots actually use: `LocalSaveServiceRoot` `-100`, `AbTestFlowS
 `-50`, `CameraServiceRoot` `-40`, `WorldPointerServiceRoot` `-30`, `LoadingServiceRoot` `-10`,
 `GameplaySystemRoot` `0`, `ConnectorRoot` `98`, `ScreenRoot` `99`, `MainRoot` `100`.
 
+The Publishing modules sit in a band of their own right after the A/B seat, because each reads
+its config in `PostConstruct`: `FirebaseInitServiceRoot` `-89`, `PrivacySystemRoot` `-88`,
+`ConsentServiceRoot` `-87`, `AnalyticsServiceRoot` `-86`, `AdsServiceRoot` `-85`,
+`AttributionServiceRoot` `-84`, `RemoteConfigServiceRoot` `-83`. No two shipped Roots share a
+number. A game's own Firebase code - a Crashlytics gate that injects `IFirebaseInitService` - is
+best a sub context on `FirebaseInitServiceRoot`, which binds right after it with no seat to pick;
+as a Root of its own it takes `-82` or `-81`.
+
 A game's own service takes a free ten, or a unit below the ten it leans on - `-69` for one that
 wants the screen service bound first. Inside the `0 - 97` band the exact number rarely matters.
 Two modules that never touch each other can both sit at `0`; a System that another Root wants

@@ -96,7 +96,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
         {
             painter.SubHeading("The Root");
             painter.Bullet(
-                "ConsentServiceRoot into the scene the game boots from, Initialize Order -86, ahead of "
+                "ConsentServiceRoot into the scene the game boots from, Initialize Order -87, ahead of "
                 + "Analytics and Ads. CD_Consent ships filed on its adapter: RequestOnLaunch (on), "
                 + "ReleaseConsentWithoutPlug (Denied), DevelopmentConsent (Granted), DevelopmentTracking "
                 + "(Authorized), DevelopmentCountryCode (US); RD_Consent ships in its Shared Scriptables.");

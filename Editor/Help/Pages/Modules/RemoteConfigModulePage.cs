@@ -84,7 +84,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
         {
             painter.SubHeading("The Root");
             painter.Bullet(
-                "RemoteConfigServiceRoot into the scene the game boots from, Initialize Order -82. CD_RemoteConfig "
+                "RemoteConfigServiceRoot into the scene the game boots from, Initialize Order -83. CD_RemoteConfig "
                 + "ships filed on its adapter: MinimumFetchIntervalSeconds 43200, NoIntervalInDevelopment on, "
                 + "FetchTimeoutSeconds 10, no editor values.");
             painter.Image(_images.Get("RemoteConfigRootAdapter.png"),

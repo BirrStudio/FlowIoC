@@ -81,9 +81,12 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.SubHeading("2. The Root");
             painter.Paragraph(
                 "FirebaseInitServiceRoot into the scene the game boots from, from the module's Prefabs folder, "
-                + "Initialize Order -87 - before Consent, Analytics, Ads, Attribution and Remote Config.");
+                + "Initialize Order -89 - the head of the Publishing band, before Privacy, Consent, Analytics, Ads, "
+                + "Attribution and Remote Config. The game's own Firebase code that injects IFirebaseInitService, "
+                + "such as a Crashlytics gate, is best a sub context on this Root's instance in the scene: it binds right "
+                + "after the module, with no seat to pick. As a Root of its own it sits at -82 or -81.");
             painter.Image(_images.Get("FirebaseInitRootHierarchy.png"),
-                "FirebaseInitServiceRoot at the top of MainScene's services, in its -87 seat.");
+                "FirebaseInitServiceRoot at the top of MainScene's services, in its -89 seat.");
             painter.Note(
                 "Important: the Firebase plugs of Analytics and Remote Config need this Root. Without it each "
                 + "plug logs 'IFirebaseInitService is not bound' in Setup and is not plugged, so Analytics "

@@ -41,7 +41,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
         };
 
         public override string InstalledHint =>
-            "Drop PrivacySystemRoot into your boot scene at -87, ahead of the SDK modules, and install the "
+            "Drop PrivacySystemRoot into your boot scene at -88, ahead of the SDK modules, and install the "
             + "Publishing Connector; the Setup tab has the steps.";
 
         public override string BodyHeadline => "Delete my data, and the choice not to be sold.";
@@ -95,8 +95,8 @@ namespace FlowIoC.Editor.Help.Pages.Modules
         {
             painter.SubHeading("The Root");
             painter.Bullet(
-                "PrivacySystemRoot into the scene the game boots from, Initialize Order -87 - ahead of "
-                + "Consent (-86), Analytics (-85), Ads (-84) and Attribution (-83). CD_Privacy and "
+                "PrivacySystemRoot into the scene the game boots from, Initialize Order -88 - ahead of "
+                + "Consent (-87), Analytics (-86), Ads (-85) and Attribution (-84). CD_Privacy and "
                 + "RD_Privacy ship in its Shared Scriptables, SD_Privacy in its own.");
             painter.Image(_images.Get("PrivacyRootHierarchy.png"),
                 "PrivacySystemRoot in MainScene, ahead of the SDK modules' Roots.");

@@ -100,7 +100,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
         {
             painter.SubHeading("The Root");
             painter.Bullet(
-                "AttributionServiceRoot into the scene the game boots from, Initialize Order -83, after "
+                "AttributionServiceRoot into the scene the game boots from, Initialize Order -84, after "
                 + "Ads, whose revenue it takes. CD_Attribution ships filed on its adapter: "
                 + "InitializeOnLaunch (on), TrackAdRevenue (on).");
             painter.Image(_images.Get("AttributionRootHierarchy.png"),

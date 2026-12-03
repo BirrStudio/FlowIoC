@@ -108,7 +108,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.SubHeading("The Root");
             painter.Paragraph(
                 "AssetDeliveryServiceRoot goes into every scene whose boot ensures packs - MainScene "
-                + "in the setup set - at Initialize Order -40, a free ten among the services; the "
+                + "in the setup set - at Initialize Order -41, beside Camera's -40; the "
                 + "seat does not matter, because the service acts only inside the boot sequence.");
             painter.Image(_images.Get("AssetDeliveryRootHierarchy.png"),
                 "AssetDeliveryServiceRoot in MainScene, in the Services band.");

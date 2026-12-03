@@ -96,7 +96,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
         {
             painter.SubHeading("The Root");
             painter.Bullet(
-                "AdsServiceRoot into the scene the game boots from, Initialize Order -84, right behind "
+                "AdsServiceRoot into the scene the game boots from, Initialize Order -85, right behind "
                 + "Analytics. CD_Ads ships filed on its adapter: InitializeOnLaunch (on), "
                 + "InterstitialEnabled (on), InterstitialMinIntervalSeconds (0), CooldownAfterRewardedSeconds (0), "
                 + "MaxInterstitialsPerSession (0, no cap), ShowTimeoutSeconds (10), BannerEnabled (on).");

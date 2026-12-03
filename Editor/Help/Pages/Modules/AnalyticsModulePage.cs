@@ -89,7 +89,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
         private void DrawSetup(HelpPainter painter)
         {
             painter.SubHeading("The Root");
-            painter.Bullet("AnalyticsServiceRoot into the scene the game boots from, Initialize Order -85. CD_Analytics ships filed on its adapter: HoldUntilConsent (off).");
+            painter.Bullet("AnalyticsServiceRoot into the scene the game boots from, Initialize Order -86. CD_Analytics ships filed on its adapter: HoldUntilConsent (off).");
             painter.Image(_images.Get("AnalyticsRootHierarchy.png"),
                 "The Root in the scene, beside the other Roots; the test scene shown.");
             painter.Image(_images.Get("AnalyticsRootAdapter.png"),
@@ -98,7 +98,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.Separator();
             painter.SubHeading("The plugs");
             painter.Image(_images.Get("AnalyticsRootInspector.png"),
-                "The Root inspector: Initialize Order -85, and under Sub Contexts the two shipped plugs listed, "
+                "The Root inspector: Initialize Order -86, and under Sub Contexts the two shipped plugs listed, "
                 + "AutoSetup ticked on each.");
             painter.Note(
                 "A plug is an entry on AnalyticsServiceRoot's Sub Context Types: Add Sub Context > "
