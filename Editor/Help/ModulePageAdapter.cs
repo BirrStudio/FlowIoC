@@ -54,6 +54,7 @@ namespace FlowIoC.Editor.Help
             internal bool Installed;
             internal string InstalledVersion;
             internal string ShippedVersion;
+            internal bool Unrelated;
             internal bool IsNew;
             internal bool OthersPresent;
         }
@@ -191,7 +192,7 @@ namespace FlowIoC.Editor.Help
             ReadingsEVO readings = Readings();
 
             return new ModuleInstallState(_payload.IsResolved, readings.Installed, AbsentAssemblies(),
-                readings.InstalledVersion, readings.ShippedVersion);
+                readings.InstalledVersion, readings.ShippedVersion, readings.Unrelated);
         }
 
         /// <summary>
@@ -226,6 +227,7 @@ namespace FlowIoC.Editor.Help
                 readings.Installed = _installer.IsInstalled(_page.ModuleFolderName);
                 readings.InstalledVersion = _installer.InstalledVersionOf(_page.ModuleFolderName);
                 readings.ShippedVersion = _installer.ShippedVersionOf(_page.ModuleFolderName);
+                readings.Unrelated = readings.Installed && _installer.IsUnrelatedCopy(_page.ModuleFolderName);
                 readings.IsNew = !readings.Installed && IsNew();
                 readings.OthersPresent = _setup != null && _setup.OthersInstalled(_page.ModuleFolderName);
             }

@@ -32,6 +32,7 @@ namespace FlowIoC.Editor.CodeGenerator.Menus.Module.DeleteModule
             // one.
             RemoveScreenAddressables(moduleName, modulePath, deletedItems);
             RemoveReferencesToModule(moduleName, modulePath, deletedItems);
+            RemovePrefabInstances(modulePath, deletedItems);
 
             RemoveProjectFiles(moduleName, modulePath, deletedItems);
             DeleteModuleFolder(modulePath, deletedItems);
@@ -133,6 +134,17 @@ namespace FlowIoC.Editor.CodeGenerator.Menus.Module.DeleteModule
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// The module's Root and any other of its prefabs dropped into a scene or a prefab outside
+        /// it. Done while the prefabs still exist: an instance is recognised by the prefab it came
+        /// from, and once the folder is gone it is a missing-prefab object nobody can trace.
+        /// </summary>
+        private static void RemovePrefabInstances(string modulePath, List<string> deletedItems)
+        {
+            foreach (string line in new ModulePrefabInstanceRemover().Remove(GetUnityAssetPath(modulePath)))
+                Log(line, deletedItems);
         }
 
         private static void RemoveFromIndex(string folderGuid, List<string> deletedItems)

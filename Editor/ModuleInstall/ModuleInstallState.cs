@@ -24,6 +24,7 @@ namespace FlowIoC.Editor.ModuleInstall
         private readonly IReadOnlyList<string> _missingAssemblies;
         private readonly string _installedVersion;
         private readonly string _shippedVersion;
+        private readonly bool _unrelated;
         private readonly VersionOrder _order = new VersionOrder();
 
         internal ModuleInstallState(
@@ -35,12 +36,24 @@ namespace FlowIoC.Editor.ModuleInstall
         internal ModuleInstallState(
             bool payloadResolved, bool installed, IReadOnlyList<string> missingAssemblies,
             string installedVersion, string shippedVersion)
+            : this(payloadResolved, installed, missingAssemblies, installedVersion, shippedVersion, false)
+        {
+        }
+
+        /// <summary>
+        /// The same state for a module whose folder in the project may be the game's own under
+        /// this module's assembly name - <paramref name="unrelated"/>, as the installer reads it.
+        /// </summary>
+        internal ModuleInstallState(
+            bool payloadResolved, bool installed, IReadOnlyList<string> missingAssemblies,
+            string installedVersion, string shippedVersion, bool unrelated)
         {
             _payloadResolved = payloadResolved;
             _installed = installed;
             _missingAssemblies = missingAssemblies ?? new string[0];
             _installedVersion = installedVersion ?? ModuleCardVersionLine.NONE;
             _shippedVersion = shippedVersion ?? ModuleCardVersionLine.NONE;
+            _unrelated = installed && unrelated;
         }
 
         internal bool Installed => _installed;
@@ -52,12 +65,15 @@ namespace FlowIoC.Editor.ModuleInstall
         /// offers nothing: 0.0.0 is newer than nothing else.
         /// </summary>
         internal bool UpdateAvailable =>
-            _installed && HasShippedVersion && _order.IsNewer(_shippedVersion, _installedVersion);
+            _installed && !_unrelated && HasShippedVersion && _order.IsNewer(_shippedVersion, _installedVersion);
 
         internal string Label
         {
             get
             {
+                if (_unrelated)
+                    return "Name taken";
+
                 if (_installed)
                     return UpdateAvailable ? "Update to " + _shippedVersion : "Installed";
 
@@ -125,6 +141,9 @@ namespace FlowIoC.Editor.ModuleInstall
         {
             get
             {
+                if (_unrelated)
+                    return null;
+
                 if (_installed)
                     return HasInstalledVersion ? _installedVersion : null;
 
@@ -141,6 +160,12 @@ namespace FlowIoC.Editor.ModuleInstall
         {
             get
             {
+                if (_unrelated)
+                    return "A module of the game's own uses this module's assembly name. It carries no "
+                           + "version and no shipped record, so it is not a copy of this one and nothing "
+                           + "is offered over it. To use this module, delete that one with Delete Module "
+                           + "and install this.";
+
                 if (!HasInstalledVersion)
                     return UpdateAvailable ? "Installed before the module carried a version." : null;
 

@@ -78,7 +78,7 @@ namespace FlowIoC.Editor.ModuleInstall
                 var installer = new ModuleInstaller(projectRoot, payload.SourceOf(page));
                 string installed = installer.InstalledVersionOf(page.ModuleFolderName);
 
-                if (installed == null)
+                if (installed == null || installer.IsUnrelatedCopy(page.ModuleFolderName))
                     continue;
 
                 string shipped = installer.ShippedVersionOf(page.ModuleFolderName);

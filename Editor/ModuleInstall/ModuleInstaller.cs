@@ -86,6 +86,24 @@ namespace FlowIoC.Editor.ModuleInstall
             return folder == null ? null : _version.Read(_card.Read(folder));
         }
 
+        /// <summary>
+        /// The module in the project is the game's own and only shares this module's assembly
+        /// name: the package's copy carries a version, and the one here carries neither a
+        /// version nor the shipped record an install leaves beside its card. Offering an update
+        /// over it would overwrite a different module file by file, so nothing is offered. A
+        /// module that installs once has no version on either side and is never one of these.
+        /// </summary>
+        internal bool IsUnrelatedCopy(string moduleFolderName)
+        {
+            string folder = InstalledAt(moduleFolderName);
+
+            if (folder == null || ShippedVersionOf(moduleFolderName) == ModuleCardVersionLine.NONE)
+                return false;
+
+            return _version.Read(_card.Read(folder)) == ModuleCardVersionLine.NONE
+                   && !File.Exists(Path.Combine(folder, ShippedRecord.FILE_NAME));
+        }
+
         /// <summary>The shipped card's version, or 0.0.0 when it has none.</summary>
         internal string ShippedVersionOf(string moduleFolderName) =>
             _version.Read(_card.Read(ShippedPathOf(moduleFolderName)));
