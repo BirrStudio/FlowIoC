@@ -5,6 +5,12 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.44.0] - 2026-12-03
+
+### Added
+
+- A development player launched with `-flowioc-logcat` (`adb shell am start ... -e unity -flowioc-logcat`) mirrors its plain FlowLogger rows into logcat, so a device test reads the whole flow without an Editor attached.
+
 ## [1.43.4] - 2026-12-03
 
 ### Fixed

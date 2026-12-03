@@ -216,6 +216,11 @@ namespace FlowIoC.ConsoleModule
             // Play's decision and nobody else's - wiping the list here threw away the rows the
             // reader had pinned, and did it after they had been carried across the domain reload.
             _preferences = null;
+#if !UNITY_EDITOR && DEVELOPMENT_BUILD
+            // Built here, on the main thread before any scene, because a player reads its launch
+            // arguments through the Android activity, which a first log on another thread cannot.
+            _preferences = new FlowConsolePreferences();
+#endif
             _channels = null;
             IsWritingToUnityConsole = false;
             _flowCounter = 0;

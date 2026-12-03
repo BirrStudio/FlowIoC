@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+
 namespace FlowIoC.ConsoleModule
 {
     /// <summary>
@@ -10,12 +13,18 @@ namespace FlowIoC.ConsoleModule
     ///
     /// A player has nobody at the machine, so it reads the defaults written here: logging is on
     /// wherever it compiled in at all - the Editor and a Development Build - and nothing is
-    /// mirrored. Read once and kept, because the logger asks on every line; the setters write
+    /// mirrored - unless the player was launched with <see cref="LogcatArgument"/>, which mirrors
+    /// the plain logs too, so a device test reads the whole flow in logcat:
+    /// <c>adb shell am start -n &lt;package&gt;/com.unity3d.player.UnityPlayerActivity -e unity -flowioc-logcat</c>.
+    /// Read once and kept, because the logger asks on every line; the setters write
     /// through, so a change is seen at once and survives the next domain reload.
     /// </summary>
     public class FlowConsolePreferences
     {
         private const string Prefix = "FlowIoC.Console.";
+
+        /// <summary>The launch argument that mirrors plain logs into a player's log (logcat on Android).</summary>
+        public const string LogcatArgument = "-flowioc-logcat";
 
         private bool _isLoggingEnabled = true;
         private bool _sendLogsToUnityConsole;
@@ -33,8 +42,67 @@ namespace FlowIoC.ConsoleModule
             _stackTraceCapture = (FlowStackTraceCapture) UnityEditor.EditorPrefs.GetInt(
                 Prefix + nameof(StackTraceCapture), (int) _stackTraceCapture);
             _maxLogCount = UnityEditor.EditorPrefs.GetInt(Prefix + nameof(MaxLogCount), _maxLogCount);
+#elif DEVELOPMENT_BUILD
+            _sendLogsToUnityConsole = HasArgument(LaunchArguments(), LogcatArgument);
 #endif
         }
+
+        /// <summary>Whether any of the launch arguments, each possibly holding several, is exactly this flag.</summary>
+        internal static bool HasArgument(IEnumerable<string> arguments, string flag)
+        {
+            if (arguments == null) return false;
+
+            foreach (string argument in arguments)
+            {
+                if (string.IsNullOrEmpty(argument)) continue;
+
+                foreach (string token in argument.Split(new[] {' ', '\t', '"'}, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    if (string.Equals(token, flag, StringComparison.Ordinal))
+                        return true;
+                }
+            }
+
+            return false;
+        }
+
+#if !UNITY_EDITOR && DEVELOPMENT_BUILD
+        /// <summary>
+        /// The process's command line, and on Android the "unity" extra of the intent that started
+        /// the activity, read directly, because whether a player's command line carries it differs
+        /// by Unity version. Any failure reads as no arguments: the default stays.
+        /// </summary>
+        private static List<string> LaunchArguments()
+        {
+            var arguments = new List<string>();
+
+            try
+            {
+                arguments.AddRange(Environment.GetCommandLineArgs());
+            }
+            catch (Exception)
+            {
+                // A player that does not expose its command line simply has none.
+            }
+
+#if UNITY_ANDROID
+            try
+            {
+                using var player = new UnityEngine.AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = player.GetStatic<UnityEngine.AndroidJavaObject>("currentActivity");
+                using var intent = activity?.Call<UnityEngine.AndroidJavaObject>("getIntent");
+                string extra = intent?.Call<string>("getStringExtra", "unity");
+                if (!string.IsNullOrEmpty(extra)) arguments.Add(extra);
+            }
+            catch (Exception)
+            {
+                // No activity or no intent: no extra.
+            }
+#endif
+
+            return arguments;
+        }
+#endif
 
         /// <summary>The master switch. Off, nothing is recorded and nothing is mirrored; a warning and an error still reach Unity's console.</summary>
         public bool IsLoggingEnabled

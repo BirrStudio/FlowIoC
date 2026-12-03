@@ -298,6 +298,21 @@ Rows go one message each with `TrySend`, so a buffer the editor has not drained 
 rows rather than stalling the game. The connection is single: one player at a time, the
 one the Profiler is on.
 
+### Reading the flow in logcat
+
+A device test run from a terminal, with no Editor attached, sees only warnings and errors in
+logcat: a player mirrors nothing else. Start the development player with `-flowioc-logcat`, and
+every plain row goes to the player's log as well, from the first line on:
+
+```bash
+adb shell am start -n <package>/com.unity3d.player.UnityPlayerActivity -e unity -flowioc-logcat
+adb logcat -s Unity
+```
+
+Nothing is built differently, and a normal launch is back to warnings and errors only. A release
+build has no plain rows to mirror. A player has no switches of its own, so a channel the
+Flow Console hides by default stays out of logcat as well.
+
 ---
 
 ## Logging From Your Code
