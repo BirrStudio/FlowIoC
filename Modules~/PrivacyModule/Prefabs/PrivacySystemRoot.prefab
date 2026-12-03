@@ -60,7 +60,7 @@ MonoBehaviour:
     IsTest: 0
     Settings:
       rid: -2
-  initializeOrder: -87
+  initializeOrder: -88
   AutoBindInjections: 1
   AutoBindMediations: 1
   AutoInitialize: 1

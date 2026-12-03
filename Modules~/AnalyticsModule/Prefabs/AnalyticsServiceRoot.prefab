@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Modules.Analytics::Modules.AnalyticsModule.RootsContexts.AnalyticsServiceRoot
   SubContextTypes: []
-  initializeOrder: -85
+  initializeOrder: -86
   AutoBindInjections: 1
   AutoBindMediations: 1
   AutoInitialize: 1

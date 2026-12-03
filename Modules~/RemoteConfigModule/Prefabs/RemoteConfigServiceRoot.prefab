@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Modules.RemoteConfig::Modules.RemoteConfigModule.RootsContexts.RemoteConfigServiceRoot
   SubContextTypes: []
-  initializeOrder: -82
+  initializeOrder: -83
   AutoBindInjections: 1
   AutoBindMediations: 1
   AutoInitialize: 1

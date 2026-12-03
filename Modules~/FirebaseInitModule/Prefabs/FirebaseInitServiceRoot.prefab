@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Modules.FirebaseInit::Modules.FirebaseInitModule.RootsContexts.FirebaseInitServiceRoot
   SubContextTypes: []
-  initializeOrder: -87
+  initializeOrder: -89
   AutoBindInjections: 1
   AutoBindMediations: 1
   AutoInitialize: 1

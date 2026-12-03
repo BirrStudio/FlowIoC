@@ -1,11 +1,11 @@
 {
   "files": {
-    "MODULE.md": "138f84d6b2499ea85c954b54e43d66066cf35ad3",
+    "MODULE.md": "5657a76f08d420cb501853ddaa30255988eb8f6d",
     "MODULE.md.meta": "baba4bcabe732bda96b593f8b95468381527db40",
     "Modules.FirebaseInit.asmdef": "7038aca9515046c596cadb8732563f0179914656",
     "Modules.FirebaseInit.asmdef.meta": "b876d6e2b2da2bfdb7c18b4cbf9fd624c9e19fbb",
     "Prefabs.meta": "c5305b6c9f80e8087e8a62572676a78d0f80e5f7",
-    "Prefabs/FirebaseInitServiceRoot.prefab": "8c1f2b5eeb33192065266cc923a1b0f5ae7fc422",
+    "Prefabs/FirebaseInitServiceRoot.prefab": "0f5a0d7e2b181da5858296cc0522b827d10e2e31",
     "Prefabs/FirebaseInitServiceRoot.prefab.meta": "dc7f191a79710c0e67c9b524830286acb9094290",
     "Scripts.meta": "5a7c642e64f965df42dbf8cb367929eb52182c70",
     "Scripts/Editor.meta": "36cbb6faf2eb3232a6da78996ad40630500eea8c",

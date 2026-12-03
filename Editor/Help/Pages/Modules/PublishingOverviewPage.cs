@@ -17,6 +17,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
         public override IReadOnlyList<string> ModuleFolderNames => new[]
         {
             "ConsentModule", "FirebaseInitModule", "AnalyticsModule", "AttributionModule", "AdsModule", "RemoteConfigModule",
+            "CrashReportingModule",
             "LocalSaveModule", "PrivacyModule", "PublishingConnectorModule"
         };
 
@@ -42,6 +43,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.Bullet(
                 "Firebase Init checks Firebase once for the app; the Firebase plugs of Analytics and Remote "
                 + "Config, and the game's own Firebase code, wait on it.");
+            painter.Bullet("Crash Reporting sends crashes and every error the game logs to Crashlytics.");
             painter.Bullet(
                 "Privacy runs Delete my data - finished at the next launch if the app was killed half way - "
                 + "and keeps the US do-not-sell choice, handed to the SDKs before any of them starts. Its "

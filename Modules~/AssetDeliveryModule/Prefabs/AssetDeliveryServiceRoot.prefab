@@ -45,7 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Modules.AssetDelivery::Modules.AssetDeliveryModule.RootsContexts.AssetDeliveryServiceRoot
   SubContextTypes: []
-  initializeOrder: -40
+  initializeOrder: -41
   AutoBindInjections: 1
   AutoBindMediations: 1
   AutoInitialize: 1

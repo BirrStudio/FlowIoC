@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Modules.Ads::Modules.AdsModule.RootsContexts.AdsServiceRoot
   SubContextTypes: []
-  initializeOrder: -84
+  initializeOrder: -85
   AutoBindInjections: 1
   AutoBindMediations: 1
   AutoInitialize: 1

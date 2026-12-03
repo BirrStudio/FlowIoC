@@ -1,11 +1,11 @@
 {
   "files": {
-    "MODULE.md": "cc6e5014851dfb19967a0c04645e814b0f05afa7",
+    "MODULE.md": "e53e53f7803fe98c9a8b4e48a355548911fb7142",
     "MODULE.md.meta": "f832bace90687353b07e5404c12ca9943692ba30",
     "Modules.RemoteConfig.asmdef": "24fda40b8e42b4b7c994258f69771ff9c953c6fb",
     "Modules.RemoteConfig.asmdef.meta": "007e6fe162393bf53ff0cfe1df58dfc7d66d7eee",
     "Prefabs.meta": "a6278fd83cb56efde23270dced50d2e70ec3df95",
-    "Prefabs/RemoteConfigServiceRoot.prefab": "2a6eca73d14ee8a8f51792736fc35cfe414eb7b8",
+    "Prefabs/RemoteConfigServiceRoot.prefab": "d8ce42f10aedb33c8e0ff5a56f1caa69114266a3",
     "Prefabs/RemoteConfigServiceRoot.prefab.meta": "1f5f837d99637d13a80e5d004f8ab9d38e471c61",
     "Scriptables.meta": "483467363d38ff906b40ff47fdcd94481ef62b3b",
     "Scriptables/CD_RemoteConfig.asset": "a01f84d7f283d0db3387df939d10237e1944d594",

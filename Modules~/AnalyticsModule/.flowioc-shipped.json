@@ -1,11 +1,11 @@
 {
   "files": {
-    "MODULE.md": "39a857552699ed9843224ebbd5d14e05352dc1ea",
+    "MODULE.md": "79793e4b2409f340e9c60e1b3cb2b04f64d6a44e",
     "MODULE.md.meta": "597da45a7b26ac22781a59efb4c9166baad8b294",
     "Modules.Analytics.asmdef": "508e7622d5e1274d010159e820843c55a03a757e",
     "Modules.Analytics.asmdef.meta": "8d1d7261abfcbd5e5d7e8aef39d522aabf71629c",
     "Prefabs.meta": "c81e80eb9803cac8007cdcadd39063ffa71998d7",
-    "Prefabs/AnalyticsServiceRoot.prefab": "4cb4f42ef855a05b4dd36da1e35202871e9fb1aa",
+    "Prefabs/AnalyticsServiceRoot.prefab": "eff87fae5c4581bfa0187f828fc5e1765599b5e7",
     "Prefabs/AnalyticsServiceRoot.prefab.meta": "33e0ec7fdc39321ab7c2dd3db2f83979b60faee4",
     "Scriptables.meta": "7d79706e812b1585e1b8f6ceaef3e40d34fb8c70",
     "Scriptables/CD_Analytics.asset": "d36987e5afdf9bf5d3a974f82af9b5551bd85d2e",

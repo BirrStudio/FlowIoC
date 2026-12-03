@@ -31,7 +31,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "Without the SDK the module still compiles and answers that Firebase is not available."),
             new HelpTab("Usage", DrawUsage,
                 "Firebase code of the game's own waits on WhenReady and runs no dependency check itself.",
-                "A Crashlytics gate, Messaging, anything that calls Firebase: one WhenReady in front of it.")
+                "Messaging, anything of the game's own that calls Firebase: one WhenReady in front of it.")
         };
 
         public override string InstalledHint =>
@@ -63,7 +63,8 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.SubHeading("Who waits on it");
             painter.Bullet("The Firebase plug of the Analytics module.");
             painter.Bullet("The Firebase plug of the Remote Config module.");
-            painter.Bullet("The game's own Firebase code - Crashlytics, Messaging - through the same call.");
+            painter.Bullet("The Crashlytics plug of the Crash Reporting module.");
+            painter.Bullet("The game's own Firebase code - Messaging, anything else - through the same call.");
             painter.Paragraph(
                 "Analytics and Remote Config stay free of Firebase: only their Firebase plugs reference this "
                 + "module. A game on another provider does not need it.");
@@ -82,13 +83,13 @@ namespace FlowIoC.Editor.Help.Pages.Modules
             painter.Paragraph(
                 "FirebaseInitServiceRoot into the scene the game boots from, from the module's Prefabs folder, "
                 + "Initialize Order -89 - the head of the Publishing band, before Privacy, Consent, Analytics, Ads, "
-                + "Attribution and Remote Config. The game's own Firebase code that injects IFirebaseInitService, "
-                + "such as a Crashlytics gate, is best a sub context on this Root's instance in the scene: it binds right "
-                + "after the module, with no seat to pick. As a Root of its own it sits at -82 or -81.");
+                + "Attribution, Remote Config and Crash Reporting. The game's own Firebase code that injects "
+                + "IFirebaseInitService while it binds is best a sub context on this Root's instance in the scene: it "
+                + "binds right after the module, with no seat to pick. As a Root of its own it sits at -81.");
             painter.Image(_images.Get("FirebaseInitRootHierarchy.png"),
                 "FirebaseInitServiceRoot at the top of MainScene's services, in its -89 seat.");
             painter.Note(
-                "Important: the Firebase plugs of Analytics and Remote Config need this Root. Without it each "
+                "Important: the Firebase plugs of Analytics, Remote Config and Crash Reporting need this Root. Without it each "
                 + "plug logs 'IFirebaseInitService is not bound' in Setup and is not plugged, so Analytics "
                 + "sends nothing to Firebase and Remote Config answers no values.");
         }
@@ -104,7 +105,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "    _firebase.WhenReady(available =>\n"
                 + "    {\n"
                 + "        if (available)\n"
-                + "            Crashlytics.ReportUncaughtExceptionsAsFatal = true;\n"
+                + "            FirebaseMessaging.TokenReceived += OnTokenReceived;\n"
                 + "    });\n"
                 + "}",
                 "In a Command of the game's own; the module that calls Firebase references Modules.FirebaseInit.");

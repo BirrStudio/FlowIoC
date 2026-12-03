@@ -5,6 +5,18 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.46.0] - 2026-12-04
+
+### Added
+
+- Crash Reporting module: uncaught exceptions and native crashes are reported as fatal, every `FlowLogger.LogError` line as a non-fatal once per fault and session, and `ICrashReportingService.LogException` and `Log` take a caught fault and a breadcrumb. Its Crashlytics plug needs Firebase Init.
+
+### Changed
+
+- No two shipped Roots share an Initialize Order. The Publishing band follows AbTestFlow (-90): Firebase Init -89, Privacy -88, Consent -87, Analytics -86, Ads -85, Attribution -84, Remote Config -83, Crash Reporting -82. AssetDelivery moves to -41. A scene instance that overrides the order keeps its own number.
+- Modules: Crash Reporting 1.0.0, Firebase Init 1.0.1, Privacy 1.0.1, Consent 1.1.4, Analytics 1.3.2, Ads 1.4.4, Attribution 1.0.3, Remote Config 1.1.2, Asset Delivery 1.1.2, AbTestFlow 1.2.1.
+- Help updated.
+
 ## [1.45.0] - 2026-12-03
 
 ### Added

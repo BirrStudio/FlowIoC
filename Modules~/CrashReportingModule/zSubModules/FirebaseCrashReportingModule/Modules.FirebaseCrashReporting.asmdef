@@ -1,0 +1,25 @@
+{
+  "name": "Modules.FirebaseCrashReporting",
+  "references": [
+    "FlowIoC",
+    "Modules.CrashReporting",
+    "Modules.FirebaseInit"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "FLOWIOC_FIREBASE_CRASHLYTICS"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.google.firebase.crashlytics",
+      "expression": "",
+      "define": "FLOWIOC_FIREBASE_CRASHLYTICS"
+    }
+  ],
+  "noEngineReferences": false
+}

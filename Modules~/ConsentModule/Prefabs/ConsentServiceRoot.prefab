@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Modules.Consent::Modules.ConsentModule.RootsContexts.ConsentServiceRoot
   SubContextTypes: []
-  initializeOrder: -86
+  initializeOrder: -87
   AutoBindInjections: 1
   AutoBindMediations: 1
   AutoInitialize: 1

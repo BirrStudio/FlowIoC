@@ -1,11 +1,11 @@
 {
   "files": {
-    "MODULE.md": "0a385c890b28e93a4bf8eb22303436ecf307f671",
+    "MODULE.md": "91b9b3bc0ee1cd572bdb84bccf824e8ac2480e1c",
     "MODULE.md.meta": "cb7451f757303286fec79928dfff76652245b690",
     "Modules.Consent.asmdef": "7df4ceaf9315fe0664c6b8a0e9ad0b0e535349d8",
     "Modules.Consent.asmdef.meta": "ba00dba3ba541f836aada68900bc855c0b6a468b",
     "Prefabs.meta": "62227c02bdad9619631a1d5eee7dadb1382c093d",
-    "Prefabs/ConsentServiceRoot.prefab": "fff59882bac39cd016c86f84a091d193fdb1819b",
+    "Prefabs/ConsentServiceRoot.prefab": "7f527a04bdcfdb6200dcfc9f520777ba86c65163",
     "Prefabs/ConsentServiceRoot.prefab.meta": "d23a547c57d79e9dabe566c1f5a014b1625e07c0",
     "Scriptables.meta": "ca53fb14e76401c945f667656601dcbd19079d12",
     "Scriptables/CD_Consent.asset": "6030d788968bbf02ecb6a4f1e698e7b92e2d1edc",

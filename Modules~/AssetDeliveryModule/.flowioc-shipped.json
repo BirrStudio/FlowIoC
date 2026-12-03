@@ -1,6 +1,6 @@
 {
   "files": {
-    "MODULE.md": "468a4b5d7cd7fef55e30cdd0a4397060bec4481a",
+    "MODULE.md": "94f4d6df03d0c2c6867ed55437544e6309d02fa6",
     "MODULE.md.meta": "75b001b51fef9b7a3823cd029c6b927a1f6a9bbd",
     "Modules.AssetDelivery.asmdef": "e72c1367eab917fabda983b76798f76a7792f74e",
     "Modules.AssetDelivery.asmdef.meta": "c414054d83ca322afbc9f058bf33a17c330c3ee5",
@@ -9,7 +9,7 @@
     "Plugins/iOS/FlowAssetPacks.mm": "70b41a2ee1c7ada3b81d677e5633644ba2217155",
     "Plugins/iOS/FlowAssetPacks.mm.meta": "c6477d2c7688b5c069cfcac23f95f63f0cd13df7",
     "Prefabs.meta": "d1a1c7f406d172e495ca92d59fb91eb69eb46e81",
-    "Prefabs/AssetDeliveryServiceRoot.prefab": "bbf4b07e642d053258bd654d9490a117c4030d98",
+    "Prefabs/AssetDeliveryServiceRoot.prefab": "0770a4f9d17f3e6b5b7df47e1e244df92a08e33d",
     "Prefabs/AssetDeliveryServiceRoot.prefab.meta": "8140a3b9a8bde5761a548610b261728450ba07d9",
     "Scriptables.meta": "dc287d7629fe7b55e7856f0eaaefac106696da12",
     "Scriptables/ED_AssetPackInitialization.asset": "f11183ec894a01862f1b50a5ec6c790fc8204d4f",
