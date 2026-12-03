@@ -611,7 +611,10 @@ error reach Unity's console whatever the Flow Console's switches say; every plai
 signal, command and injection - is recorded in `FlowLogger.Logs` in the Editor and reaches Unity's
 console only while its mirror is on. So an empty Unity console says nothing about whether a flow
 ran. An agent following one reads `FlowLogger.Logs` through the Editor's eval - the rows since its
-last read, filtered by channel or level; the controllers skill has the snippet.
+last read, filtered by channel or level; the controllers skill has the snippet. On a device a player
+mirrors only warnings and errors, so an agent testing a Development Build starts it with
+`adb shell am start -n <package>/com.unity3d.player.UnityPlayerActivity -e unity -flowioc-logcat`
+and reads the plain rows with `adb logcat -s Unity`; no rebuild is needed.
 
 **An agent playing an unfocused Editor sets `Application.runInBackground = true` through eval,
 after entering Play.** With the project's *Run In Background* off, Unity stops advancing frames
