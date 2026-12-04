@@ -5,6 +5,12 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Agent skills: the scaffolding skill drives the Editor with the Unity Pipeline's grouped command names, `script eval` and `script recompile_status`. It named them `eval` and `recompile_status`: Unity CLI 1.2.0 and later warn at those flat names, and its next major version stops running them.
+
 ## [1.46.1] - 2026-12-04
 
 ### Fixed

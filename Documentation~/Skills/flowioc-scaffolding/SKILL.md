@@ -158,7 +158,7 @@ Editor UI. Find the Editor and then execute code inside it:
 
 ```bash
 unity status                                  # look for state "ready"
-unity command eval 'return UnityEngine.Application.dataPath;'
+unity command script eval 'return UnityEngine.Application.dataPath;'
 ```
 
 `Create Module` is a window, so the useful entry point is the generator underneath it. Everything
@@ -242,12 +242,12 @@ Three things to know before relying on this:
 **The call returns before the module is finished.** It writes the code and returns, usually in
 seconds; the scene, the Root in it and a screen's prefab on its layer are put in after the domain
 reload that follows. Wait for the compile, then verify by looking at the project - the module
-folder, the asmdef, the `.csproj.DotSettings` at the root, the scene - not by trusting the `ok`. An
-`eval` that times out has not necessarily failed either: the code usually finishes anyway.
+folder, the asmdef, the `.csproj.DotSettings` at the root, the scene - not by trusting the `ok`. A
+`script eval` that times out has not necessarily failed either: the code usually finishes anyway.
 
 **Compilation needs asking for.** After writing files, `AssetDatabase.Refresh()` then
-`CompilationPipeline.RequestScriptCompilation()`, and poll `recompile_status` until it reports
-`completed`. A stale `up_to_date` usually means the refresh has not landed yet.
+`CompilationPipeline.RequestScriptCompilation()`, and poll `script recompile_status` until it
+reports `completed`. A stale `up_to_date` usually means the refresh has not landed yet.
 
 **The log channel is written from the module index.** Create Module writes the part as soon as the
 index knows the module; a module folder that arrived another way - copied in, or written by hand -
@@ -271,8 +271,8 @@ blocks the Editor and the connection with it until somebody clicks.
 "Is anything left?" is answered by the Module Scanner, not from memory. It is the checklist -
 folders, assembly, references, namespace settings, index entry, log channel and card, for every
 module in the project - and the window and the warning the Editor prints on load (`Module Scanner
-found N issues across M modules`) both come from one runner, reachable from `eval` without opening
-anything:
+found N issues across M modules`) both come from one runner, reachable from `script eval` without
+opening anything:
 
 ```csharp
 var f = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
