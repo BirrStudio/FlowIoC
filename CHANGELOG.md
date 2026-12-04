@@ -5,6 +5,15 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.46.1] - 2026-12-04
+
+### Fixed
+
+- Ads: a banner whose first load found no fill (AppLovin MAX) is created again on the retry, instead of staying hidden for the rest of the session.
+- Delete Module removes the module's prefab instances from scenes and prefabs outside it, so its Root no longer stays behind as a missing prefab.
+- A game's own module under a shipped module's name, with no version, reads "Name taken" in the Module Library and is offered no update.
+- Modules: Ads 1.4.5.
+
 ## [1.46.0] - 2026-12-04
 
 ### Added

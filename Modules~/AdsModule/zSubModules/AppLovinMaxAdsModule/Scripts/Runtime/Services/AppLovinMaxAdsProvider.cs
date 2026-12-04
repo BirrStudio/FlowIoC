@@ -141,9 +141,10 @@ namespace Modules.AdsModule.AppLovinMaxAdsModule.Services
         public void ShowDebugger() => MaxSdk.ShowMediationDebugger();
 
         /// <summary>
-        /// The banner is created once, adaptive at the bottom centre and hidden, and MAX loads and
-        /// refreshes it by itself from then on; each landed load is reported as Loaded. With no id
-        /// for this store the module is told once, with the reason it does not retry.
+        /// The banner is created adaptive at the bottom centre and hidden, and MAX loads and
+        /// refreshes it by itself from then on; each landed load is reported as Loaded. A retry
+        /// after a failed load destroys it and creates it again. With no id for this store the
+        /// module is told once, with the reason it does not retry.
         /// </summary>
         private void LoadBanner()
         {
@@ -153,13 +154,13 @@ namespace Modules.AdsModule.AppLovinMaxAdsModule.Services
                 return;
             }
 
-            // Created once and kept; a later load - the module's retry after a failure - asks MAX
-            // for a new ad into the same banner.
+            // A later load is the module's retry after a failure. MaxSdk.LoadBanner cannot serve it:
+            // the banner is hidden, HideBanner pauses MAX's auto-refresh, and MAX ignores a manual
+            // load then ("Auto-refresh will resume when the BANNER ad is shown") with no callback,
+            // so the slot waited in Loading for the rest of the session. A banner made afresh
+            // starts its own first load, which reports back either way.
             if (_bannerCreated)
-            {
-                MaxSdk.LoadBanner(_bannerUnitId);
-                return;
-            }
+                MaxSdk.DestroyBanner(_bannerUnitId);
 
             _bannerCreated = true;
             MaxSdk.CreateBanner(_bannerUnitId, new MaxSdkBase.AdViewConfiguration(MaxSdkBase.AdViewPosition.BottomCenter) {IsAdaptive = true});
