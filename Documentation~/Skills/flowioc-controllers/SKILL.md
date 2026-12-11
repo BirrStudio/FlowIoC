@@ -543,6 +543,10 @@ flow seems to hang at its first step. Enter Play, then set the runtime value thr
 UnityEngine.Application.runInBackground = true;   // this Play only; reset when Play ends
 ```
 
-Do not tick *Run In Background* in `PlayerSettings`, and do not change the Editor's auto-tick
-instead: the auto-tick does not advance a Play that Unity has paused, and both settings outlive the
-test.
+Do not tick *Run In Background* in `PlayerSettings`: it outlives the test and is the developer's
+setting.
+
+The Editor's auto-tick (`editor set_auto_tick`) does not replace this line: it does not advance a
+Play that Unity has paused. What it does is keep compiles, commands and `EditorApplication.delayCall`
+running in an unfocused Editor. `com.unity.pipeline` ships it off by default since 1.1.0, so an agent
+driving an unfocused Editor may turn it on; the choice ends when the Editor closes.

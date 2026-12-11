@@ -622,8 +622,10 @@ activity is `com.unity3d.player.UnityPlayerGameActivity` or `com.unity3d.player.
 after entering Play.** With the project's *Run In Background* off, Unity stops advancing frames
 while it is not the focused window, so a flow an agent starts from the terminal stalls at its first
 frame and reads as broken. The runtime value is reset when Play ends and reaches no build. Never
-tick *Run In Background* in `PlayerSettings` and never change the Editor's auto-tick to get there:
-both outlive the test and are the developer's settings.
+tick *Run In Background* in `PlayerSettings`: it outlives the test and is the developer's setting.
+The Editor's auto-tick is a separate switch, off by default since `com.unity.pipeline` 1.1.0. It
+does not advance Play, but it keeps compiles, commands and `delayCall` running in an unfocused
+Editor, so an agent driving one may turn it on.
 
 **An error is the exception, and it is logged exactly once.** `FlowLogger.LogError` carries no
 `[Conditional]`, so an error reaches the console in a release build too - a project
