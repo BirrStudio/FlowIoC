@@ -5,6 +5,12 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.46.2] - 2026-12-11
+
+### Changed
+
+- Agent rules: an agent driving an unfocused Editor may turn the Editor's auto-tick on, which Unity Pipeline 1.1.0 ships off by default.
+
 ## [1.46.1] - 2026-12-04
 
 ### Fixed
