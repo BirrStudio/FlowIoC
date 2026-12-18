@@ -6,6 +6,7 @@ using FlowIoC.ConsoleModule;
 using Modules.AnalyticsModule.BirrAnalyticsModule.Data.ValueObjects;
 using Modules.AnalyticsModule.BirrAnalyticsModule.Enums;
 using Modules.AnalyticsModule.Data.ValueObjects;
+using Modules.AnalyticsModule.Enums;
 using UnityEngine;
 
 namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
@@ -21,7 +22,9 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
     {
         public const string STATE_FILE = "state.json";
         public const string QUEUE_FILE = "queue.json";
-        private const int SCHEMA = 1;
+        public const string INGEST_PATH = "/api/ingest";
+        public const string DELETE_PATH = "/api/ingest/delete";
+        private const int SCHEMA = 2;
 
         private readonly BirrAnalyticsSettingsCVO _settings;
         private readonly IBirrClock _clock;
@@ -108,13 +111,15 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             ApplyMode(ResolveMode());
             SaveState();
 
-            if (ended)
+            if (ended || _state.PendingDeletions.Count > 0)
                 Flush();
         }
 
         /// <summary>
-        /// One event the game logged. Names outside the contract, and the three the plug writes
-        /// itself, are skipped with one line each; the rest are queued in the current mode.
+        /// One event the game logged. Names outside the contract, the three the plug writes itself,
+        /// and a custom event that breaks the server's rules are skipped with one line each; the rest
+        /// are queued in the current mode. A level_start without session_index gets the plug's count.
+        /// A full-screen ad opening sends the queue at once, like a pause: the app may not come back.
         /// </summary>
         public void Log(AnalyticsEventVO analyticsEvent)
         {
@@ -125,7 +130,7 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
 
             if (!_rules.IsKnown(name))
             {
-                ReportOnce(name, $"Log - '{name}' is not in the Birr Projects event list; not sent there.");
+                ReportOnce(name, $"Log - '{name}' is not in the Birr Projects event list and has no c_ prefix; not sent there.");
                 return;
             }
 
@@ -135,13 +140,48 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
                 return;
             }
 
+            if (_rules.IsCustom(name))
+            {
+                string problem = _rules.CustomProblem(analyticsEvent);
+
+                if (problem.Length > 0)
+                {
+                    FlowLogger.LogWarning($"Log - custom event '{name}' is not sent to Birr Projects: {problem}.");
+                    return;
+                }
+            }
+            else
+            {
+                List<string> missing = _rules.MissingParameters(analyticsEvent);
+
+                if (missing.Count > 0)
+                    ReportOnce(name + "#required",
+                        $"Log - '{name}' lacks {string.Join(", ", missing)}; the server drops it. Fix the Command that logs it.");
+            }
+
             long now = _clock.NowMs;
             _state.LastActiveMs = now;
-            Count(name);
-            Enqueue(name, _writer.WriteParameters(analyticsEvent.Parameters), now);
+            Count(analyticsEvent);
+
+            IReadOnlyList<AnalyticsParameterVO> parameters = analyticsEvent.Parameters;
+
+            if (name == BirrEventRules.LEVEL_START && !Has(analyticsEvent, "session_index"))
+                parameters = new List<AnalyticsParameterVO>(parameters) {new("session_index", (long) _state.LevelStarts)};
+
+            string p = _writer.WriteParameters(parameters);
+
+            if (_rules.IsCustom(name) && Encoding.UTF8.GetByteCount(p) > BirrEventRules.CUSTOM_JSON_BYTES)
+            {
+                FlowLogger.LogWarning($"Log - custom event '{name}' is not sent to Birr Projects: its fields pass {BirrEventRules.CUSTOM_JSON_BYTES} bytes.");
+                return;
+            }
+
+            Enqueue(name, p, now);
             SaveState();
 
-            if (_queue.Events.Count >= BatchSize)
+            if (IsFullScreenAd(analyticsEvent))
+                Flush(true);
+            else if (_queue.Events.Count >= BatchSize)
                 Flush();
         }
 
@@ -151,10 +191,17 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             _state.HasGoogleConsent = true;
             _state.GoogleAnalyticsStorage = analyticsStorage;
 
-            if (_started)
-                ApplyMode(ResolveMode());
+            if (!_started)
+            {
+                SaveState();
+                return;
+            }
 
+            ApplyMode(ResolveMode());
             SaveState();
+
+            if (_state.PendingDeletions.Count > 0)
+                Flush(true);
         }
 
         /// <summary>The app went to the background: the foreground time is banked and the queue is sent.</summary>
@@ -168,7 +215,7 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             _state.BackgroundSinceMs = now;
             _state.LastActiveMs = now;
             SaveState();
-            Flush();
+            Flush(true);
         }
 
         /// <summary>
@@ -196,15 +243,23 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             _state.ForegroundSinceMs = now;
             _state.BackgroundSinceMs = 0;
             SaveState();
+
+            if (_state.PendingDeletions.Count > 0)
+                Flush(true);
         }
 
         /// <summary>
-        /// "Delete my data": the queue is dropped and the identity forgotten; in Normal mode a new
-        /// one is made at once. No delete request reaches the server yet - its endpoint is not designed.
+        /// "Delete my data": the old install_id is kept on disk until /ingest/delete accepts it, the
+        /// queued Normal events (all of the old id) are dropped - the server deletes what it already
+        /// has - and in Normal mode a new identity is made at once. Queued aggregate events carry no
+        /// identity and stay.
         /// </summary>
         public void ResetData()
         {
-            _queue.Events.Clear();
+            if (!string.IsNullOrEmpty(_state.InstallId) && !_state.PendingDeletions.Contains(_state.InstallId))
+                _state.PendingDeletions.Add(_state.InstallId);
+
+            _queue.Events.RemoveAll(queued => !queued.Aggregate);
             _state.InstallId = string.Empty;
             _state.InstallDate = string.Empty;
             _state.LastEventDay = string.Empty;
@@ -214,22 +269,40 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
 
             SaveQueue();
             SaveState();
-            FlowLogger.Log("ResetData - the queue and the install id are gone; no delete request is sent to the server yet.");
+            FlowLogger.Log($"ResetData - the old install id waits for /ingest/delete; {_state.PendingDeletions.Count} deletion(s) pending.");
+            Flush(true);
         }
 
         /// <summary>
         /// Sends what waits, one batch at a time, unless a send is under way or a retry is not due.
-        /// Called on a session end, on pause and when the queue reaches the batch size.
+        /// Called on a session end and when the queue reaches the batch size; a pause, a full-screen ad
+        /// and a deletion force it past a retry wait, since the app may not come back to send later.
         /// </summary>
-        public void Flush()
+        public void Flush(bool force = false)
         {
             if (!_started || _sending)
                 return;
 
             long now = _clock.NowMs;
 
-            if (now < _state.NextRetryAtMs)
+            if (!force && now < _state.NextRetryAtMs)
                 return;
+
+            if (_state.PendingDeletions.Count > 0)
+            {
+                string id = _state.PendingDeletions[0];
+                var body = new StringBuilder("{\"game\":");
+                _writer.AppendString(body, _settings.Game);
+                body.Append(",\"key\":");
+                _writer.AppendString(body, _settings.Key);
+                body.Append(",\"install_id\":");
+                _writer.AppendString(body, id);
+                body.Append('}');
+
+                _sending = true;
+                _transport.Post(Url(DELETE_PATH), body.ToString(), result => OnDeleted(id, result));
+                return;
+            }
 
             DropExpired(now);
 
@@ -241,7 +314,7 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
                     continue;
 
                 _sending = true;
-                _transport.Post(_settings.Endpoint, json, result => OnPosted(batch, result));
+                _transport.Post(Url(INGEST_PATH), json, result => OnPosted(batch, result));
                 return;
             }
         }
@@ -293,9 +366,16 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             _state.LastEventDay = string.Empty;
         }
 
-        /// <summary>No personal data leaves after a withdrawal: the id goes, and each queued Normal event is cut down or dropped.</summary>
+        /// <summary>
+        /// No personal data leaves after a withdrawal: the old id waits on disk for /ingest/delete, which
+        /// is sent before any batch, the id leaves the device, and each queued Normal event is cut down
+        /// or dropped. Aggregate mode starts at once, without waiting for the deletion.
+        /// </summary>
         private void Withdraw()
         {
+            if (!string.IsNullOrEmpty(_state.InstallId) && !_state.PendingDeletions.Contains(_state.InstallId))
+                _state.PendingDeletions.Add(_state.InstallId);
+
             _state.InstallId = string.Empty;
             _state.InstallDate = string.Empty;
             _state.LastEventDay = string.Empty;
@@ -332,6 +412,7 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             _state.BackgroundSinceMs = 0;
             _state.LastActiveMs = now;
             _state.LevelsPlayed = 0;
+            _state.LevelStarts = 0;
             _state.RvOffer = 0;
             _state.RvShow = 0;
             _state.RvReward = 0;
@@ -367,16 +448,62 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             _state.BackgroundSinceMs = 0;
         }
 
-        private void Count(string name)
+        /// <summary>
+        /// The session summary's counts: a level ended, an rv offered, an rv ad shown, an rv ad closed
+        /// with its reward given (<c>ad_close</c> carrying <c>rewarded</c> true), and the levels started
+        /// for session_index.
+        /// </summary>
+        private void Count(AnalyticsEventVO analyticsEvent)
         {
-            switch (name)
+            switch (analyticsEvent.Name)
             {
+                case BirrEventRules.LEVEL_START: _state.LevelStarts++; break;
                 case BirrEventRules.LEVEL_END: _state.LevelsPlayed++; break;
                 case BirrEventRules.RV_OFFER: _state.RvOffer++; break;
-                case BirrEventRules.RV_SHOW: _state.RvShow++; break;
-                case BirrEventRules.RV_REWARD: _state.RvReward++; break;
+                case BirrEventRules.AD_SHOW when Text(analyticsEvent, "format") == "rv": _state.RvShow++; break;
+                case BirrEventRules.AD_CLOSE when Text(analyticsEvent, "format") == "rv" && IsTrue(analyticsEvent, "rewarded"): _state.RvReward++; break;
             }
         }
+
+        private bool IsFullScreenAd(AnalyticsEventVO analyticsEvent)
+        {
+            if (analyticsEvent.Name != BirrEventRules.AD_SHOW)
+                return false;
+
+            string format = Text(analyticsEvent, "format");
+            return format == "inter" || format == "rv";
+        }
+
+        private bool Has(AnalyticsEventVO analyticsEvent, string name)
+        {
+            foreach (AnalyticsParameterVO parameter in analyticsEvent.Parameters)
+                if (parameter.Name == name)
+                    return true;
+
+            return false;
+        }
+
+        private string Text(AnalyticsEventVO analyticsEvent, string name)
+        {
+            foreach (AnalyticsParameterVO parameter in analyticsEvent.Parameters)
+                if (parameter.Name == name)
+                    return parameter.ValueText;
+
+            return string.Empty;
+        }
+
+        private bool IsTrue(AnalyticsEventVO analyticsEvent, string name)
+        {
+            foreach (AnalyticsParameterVO parameter in analyticsEvent.Parameters)
+                if (parameter.Name == name)
+                    return parameter.Kind == AnalyticsParameterKind.Bool ? parameter.BoolValue
+                        : parameter.Kind == AnalyticsParameterKind.Long ? parameter.LongValue != 0
+                        : parameter.ValueText == "1" || parameter.ValueText == "true";
+
+            return false;
+        }
+
+        private string Url(string path) => (_settings.BaseUrl ?? string.Empty).TrimEnd('/') + path;
 
         private void Enqueue(string name, string p, long t)
         {
@@ -498,9 +625,9 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             }
 
             json.Append(",\"app_version\":");
-            _writer.AppendString(json, _device.AppVersion);
+            _writer.AppendString(json, Cut(_device.AppVersion, 32));
             json.Append(",\"platform\":");
-            _writer.AppendString(json, _device.Platform);
+            _writer.AppendString(json, PlatformName());
             return json.Append(",\"events\":[").ToString();
         }
 
@@ -519,9 +646,10 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
         }
 
         /// <summary>
-        /// Accepted: the batch leaves the queue and the server's detail settings are kept. A refusal a
-        /// resend cannot change (400, 401, 403, 422) drops the batch and says so. Anything else -
-        /// no network, 413, 429, a server error - waits, doubling, and resends the same ids; a 413
+        /// Accepted: the batch leaves the queue - events the server rejected one by one included - and
+        /// the server's detail settings are kept. A refusal a resend cannot change (400, 401, 403,
+        /// 422) drops the batch and says so. Anything else - no network, 404, 408, 413, 429, a 5xx
+        /// such as the free plan's 503 daily_cap - waits, doubling, and resends the same ids; a 413
         /// halves the batch too.
         /// </summary>
         private void OnPosted(List<BirrQueuedEventSVO> batch, BirrPostResultVO result)
@@ -551,11 +679,38 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             if (result.Status == 413)
                 _requestLimit = Math.Max(1, batch.Count / 2);
 
+            ScheduleRetry(result.Status, $"a batch of {batch.Count} event(s)");
+        }
+
+        /// <summary>The same rule as a batch: done on success, given up on a refusal a resend cannot change, retried after the backoff otherwise.</summary>
+        private void OnDeleted(string id, BirrPostResultVO result)
+        {
+            _sending = false;
+
+            if (result.Succeeded || IsFinalRefusal(result.Status))
+            {
+                _state.PendingDeletions.Remove(id);
+                _state.RetryAttempt = 0;
+                _state.NextRetryAtMs = 0;
+                SaveState();
+
+                if (!result.Succeeded)
+                    FlowLogger.LogError($"OnDeleted - /ingest/delete refused the old install id with {result.Status}; it is not retried. {result.Body}");
+
+                Flush();
+                return;
+            }
+
+            ScheduleRetry(result.Status, "the deletion of the old install id");
+        }
+
+        private void ScheduleRetry(int status, string what)
+        {
             _state.RetryAttempt++;
             long wait = Math.Min((long) _settings.RetryFirstSeconds << Math.Min(_state.RetryAttempt - 1, 20), _settings.RetryMaxSeconds);
             _state.NextRetryAtMs = _clock.NowMs + wait * 1000L;
             SaveState();
-            FlowLogger.LogWarning($"OnPosted - /ingest answered {result.Status}; {batch.Count} event(s) are resent in {wait} s.");
+            FlowLogger.LogWarning($"Retry - the server answered {status}; {what} is sent again in {wait} s.");
         }
 
         private bool IsFinalRefusal(int status) => status == 400 || status == 401 || status == 403 || status == 422;
@@ -598,6 +753,24 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
                 _state.Sample = response.sample;
         }
 
+        private string Cut(string text, int length)
+        {
+            text ??= string.Empty;
+            return text.Length > length ? text.Substring(0, length) : text;
+        }
+
+        /// <summary>What /ingest takes as a platform: lower-case a-z, 0-9 and '_', at most 16.</summary>
+        private string PlatformName()
+        {
+            var name = new StringBuilder();
+
+            foreach (char c in (_device.Platform ?? string.Empty).ToLowerInvariant())
+                if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')
+                    name.Append(c);
+
+            return Cut(name.ToString(), 16);
+        }
+
         private void ReportOnce(string name, string message)
         {
             if (_reportedNames.Add(name ?? string.Empty))
@@ -611,6 +784,7 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             _state = Read<BirrStateSVO>(STATE_FILE) ?? new BirrStateSVO();
             _queue = Read<BirrQueueSVO>(QUEUE_FILE) ?? new BirrQueueSVO();
             _queue.Events ??= new List<BirrQueuedEventSVO>();
+            _state.PendingDeletions ??= new List<string>();
             _mode = string.IsNullOrEmpty(_state.InstallId) ? BirrAnalyticsMode.Aggregate : BirrAnalyticsMode.Normal;
         }
 

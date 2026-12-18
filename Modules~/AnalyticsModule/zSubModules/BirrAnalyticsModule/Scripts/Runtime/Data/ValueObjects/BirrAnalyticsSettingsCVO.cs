@@ -16,8 +16,8 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Data.ValueObjects
         [Tooltip("The game's ingest key from Birr Projects.")]
         public string Key = string.Empty;
 
-        [Tooltip("Where the batches are POSTed.")]
-        public string Endpoint = "https://projects.birrstudio.com/api/ingest";
+        [Tooltip("The ingest server; the batches go to <BaseUrl>/api/ingest and \"Delete my data\" to <BaseUrl>/api/ingest/delete.")]
+        public string BaseUrl = "https://ingest.birrstudio.com";
 
         [Tooltip("Post from the Editor too. Off: the Editor logs each batch it would send and treats it as accepted, so a test session never reaches the game's numbers.")]
         public bool SendFromEditor;

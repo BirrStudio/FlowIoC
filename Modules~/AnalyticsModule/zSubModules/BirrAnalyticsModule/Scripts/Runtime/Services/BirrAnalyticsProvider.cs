@@ -10,7 +10,7 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
 {
     /// <summary>
     /// Birr Projects behind the socket. The work is the tracker's; this class builds it from the
-    /// game's CD_BirrAnalytics, tells it when the app loses and regains focus, and maps the socket's
+    /// game's CD_BirrAnalytics, tells it when the app pauses, comes back and quits, and maps the socket's
     /// calls: consent is Google consent mode's analytics_storage. No user id and no user property
     /// is sent - the install's pseudonymous id is the only identity the contract allows.
     /// </summary>
@@ -42,7 +42,6 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
                 new FileBirrStorage(Path.Combine(Application.persistentDataPath, "BirrAnalytics")), transport, new UnityBirrDevice());
 
             _tracker.Start();
-            Application.focusChanged += OnFocusChanged;
             Application.quitting += OnQuitting;
             FlowLogger.Log($"Initialize - Birr is up in {_tracker.Mode} mode, session {_tracker.Session}.");
             ready(true);
@@ -72,22 +71,24 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
 
         public void ResetData() => _tracker?.ResetData();
 
+        /// <summary>
+        /// Unity's OnApplicationPause(true), through the Root and the plug's context: the session is
+        /// banked and the queue sent at once. Not focus: a full-screen ad takes the focus without
+        /// pausing, and its 30 seconds would otherwise end the session.
+        /// </summary>
+        public void Pause() => _tracker?.Pause();
+
+        /// <summary>OnApplicationPause(false): the consent is read again and a long background starts a new session.</summary>
+        public void Resume() => _tracker?.Resume();
+
         /// <summary>Called when the plug is unplugged: the session is banked as if the app had gone to the background.</summary>
         public void Shutdown()
         {
-            Application.focusChanged -= OnFocusChanged;
             Application.quitting -= OnQuitting;
             _tracker?.Pause();
         }
 
-        private void OnFocusChanged(bool focused)
-        {
-            if (focused)
-                _tracker.Resume();
-            else
-                _tracker.Pause();
-        }
-
-        private void OnQuitting() => _tracker.Pause();
+        // A swipe from the recent apps usually follows a pause; when it does not, this is the last chance.
+        private void OnQuitting() => _tracker?.Pause();
     }
 }

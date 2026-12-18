@@ -8,25 +8,29 @@ own ingest endpoint, so the studio keeps its numbers after a game is handed to a
 ## Concepts
 birr analytics, BirrAnalytics, Birr Projects, ingest, batch, offline queue, install_id,
 pseudonymous, aggregate mode, consent, TCF, IABTCF_gdprApplies, analytics_storage, detail level,
-sampling, session, session_end, level_end, boosters, ad_revenue, iap, BirrAnalyticsProvider,
-BirrAnalyticsTracker, CD_BirrAnalytics
+sampling, schema 2, session, session_end, ftue_step, ad_show, ad_close, rv_offer, screen, level_start,
+level_end, level profile, custom event, c_, Track, boosters, ad_revenue, iap, BirrEvents,
+BirrAnalyticsProvider, BirrAnalyticsTracker, CD_BirrAnalytics
 
 ## Using it
 1. A `CD_BirrAnalytics` of the game's own (Create > FlowIoC > BirrAnalyticsModule > Data), with the
-   **Game** slug and **Key** from Birr Projects, filed in `AnalyticsServiceRoot`'s Shared
-   Scriptables. Without Game and Key the plug logs an error and collects nothing.
+   **Game** slug and **Key** from Birr Projects (project > Durum > Analitik anahtarları), filed in
+   `AnalyticsServiceRoot`'s Shared Scriptables. Without Game and Key the plug logs an error and
+   collects nothing. **BaseUrl** is the ingest server, `https://ingest.birrstudio.com`.
 2. `AnalyticsServiceRoot` > Sub Context Types > Add > `BirrAnalyticsServiceContext`, **AutoSetup** on.
-3. The game logs the contract's events through `IAnalyticsService`, from the Commands that decided
-   them - the same events every other plug receives:
-   - `level_start` { `level`, `attempt` }
-   - `level_end` { `level`, `attempt`, `retries`, `result` (`complete` / `fail` / `quit`),
-     `duration_s`, `boosters` {id: count}, `rv` {`offer`, `show`, `reward`} } - the two maps through
-     `.With("boosters", counts)` and `.With("rv", new[] { new AnalyticsParameterVO("offer", 1L), ... })`.
-     A quit is logged on app close too. Booster use is a field here, never an event of its own.
-   - `rv_offer` / `rv_show` / `rv_reward` { `placement` }
-   - `ad_revenue` { `format`, `network`, `placement`, `revenue_usd` } from Ads' `Outgoing.RevenuePaid`
-     (MAX's `OnAdRevenuePaidEvent`).
-   - `iap` { `product`, `price`, `currency` } for a store-confirmed purchase.
+3. The game logs schema 2's events through `IAnalyticsService`, from the Commands that decided
+   them, built by `BirrEvents` so no name or required field is typed by hand -
+   `_analytics.Log(_events.LevelEnd(new BirrLevelEndVO { Level = 3, Result = BirrLevelResult.Fail, ... }))`.
+   Every other plug receives the same events.
+   - Core, every game: `FtueStep`, `AdShow` / `AdClose` (`inter`, `rv`, `banner`; `rewarded` on an rv's
+     close feeds the session's reward count), `AdRevenue` (from Ads' `Outgoing.RevenuePaid`, MAX's
+     `OnAdRevenuePaidEvent`, in USD), `RvOffer` (with `accepted`), `Iap` (store-confirmed),
+     `Screen`.
+   - The `level` profile: `LevelStart` (the plug fills `session_index` when it is left out) and
+     `LevelEnd` - booster use is a field here, never an event of its own; a quit is logged on app
+     close too. The `match` profile is still to be defined.
+   - Custom: `_events.Track("c_shop_open", ("tab", "gems"), ("items", 3))` - `c_` + a-z, 0-9 and '_',
+     40 characters, up to 16 flat fields, 1 KB. One that breaks a rule is not sent, with a warning.
    `first_open`, `session_start` and `session_end` are the plug's own; a game's copy is skipped.
    Any other name reaches the other plugs but not Birr Projects, with one line saying so.
 4. Consent needs nothing more: the plug reads the TCF keys a CMP left on the device and the
@@ -48,14 +52,33 @@ BirrAnalyticsTracker, CD_BirrAnalytics
   id and cuts every queued Normal event to its aggregate form or drops it; a later consent makes a
   new id (with `first_open`, and a `session_start` for the open session) and never back-fills the
   queued aggregate events.
-- **Detail level filters at send time.** Events at level 2 that only sampled installs send leave
-  the queue when a batch is built, so a batch's `detail` and `sample` are the settings it was really
-  filtered by. `day_first` goes only on kinds sent at every level, so sampling never loses it.
-- **Sent on a session end, a pause, or a full batch** (50 at level 1, 200 at level 2), never on a
-  plain launch. One request at a time; after an accepted one the rest follows at once.
+- **Schema 2.** Every packet says `"schema": 2`; the server answers 422 to anything older.
+- **Detail level filters at send time.** At level 2 only `rv_offer` and `screen` are sampled; they
+  leave the queue when a batch is built, so a batch's `detail` and `sample` are the settings it was
+  really filtered by. `day_first` goes on any event but those two, so sampling never loses it.
+- **Sent on a session end, a full batch** (50 at level 1, 200 at level 2), **and at once on a
+  pause, a full-screen ad opening (`ad_show` inter or rv), and the app quitting** - past a retry
+  wait too, at every detail level - because drop-off analysis needs the last events and the app may
+  not come back. Never on a plain launch. One request at a time; after an accepted one the rest
+  follows at once. Offline, the queue is already on disk.
+- **The pause is Unity's OnApplicationPause, not focus.** It reaches the plug's context through the
+  Root it is listed on (`PauseContext` / `ResumeContext`). A full-screen ad takes the focus without
+  pausing, and its 30 seconds would otherwise end the session.
+- **Session rv counts come from the ad events:** offers from `rv_offer`, shows from `ad_show` rv,
+  rewards from `ad_close` rv with `rewarded` true - schema 2 has no `rv_show` / `rv_reward`.
 - **Retry:** no network, 413, 429, 404 and server errors wait - 10 s doubling to 15 min - and resend
   the same ids; a 413 also halves the request. 400, 401, 403 and 422 drop the batch with an error,
   since a resend cannot change them. Retries ride on the next trigger; the plug runs no timer.
+- **A consent withdrawal deletes on the server too** (owner's decision, 2026-12-18): the old id goes
+  to `/ingest/delete` like a reset's, and Aggregate mode starts at once without waiting for it.
+- **"Delete my data" goes to `/ingest/delete`.** `ResetData` keeps the old `install_id` on disk,
+  drops the queued Normal events (all of the old id - the server deletes what it already has),
+  makes the new id, and sends `{game, key, install_id}` before any batch. The same retry rule as a
+  batch applies; a 400, 401 or 403 gives it up with an error.
+- **What `/ingest` takes is enforced here too:** `app_version` cut to 32, `platform` reduced to
+  lower-case a-z, 0-9 and '_' and cut to 16, at most 200 events and 64 KB a request. A 503
+  (`daily_cap`, `ingest_closed`) is retried like any server error. Events the server rejects one by
+  one are counted in `rejected` and leave the queue with the accepted ones.
 - **The Editor logs instead of posting** unless `SendFromEditor` is ticked, so a test session never
   reaches a game's numbers.
 - **Sessions:** a background within 30 s keeps the session; `duration_s` is foreground time. A
@@ -64,12 +87,13 @@ BirrAnalyticsTracker, CD_BirrAnalytics
   flattens a map to `rv_offer` for Firebase and Facebook, so their plugs were not changed.
 
 ## Known gaps
-- The ingest endpoint does not exist yet (Birr Projects TODO 074); the plug has only met the
-  tests' fake. First real use is RollEm Coaster beside GA4.
+- `/ingest` and `/ingest/delete` are live at `ingest.birrstudio.com`, but the plug has only met
+  the tests' fake; a game key and a device test are still to come. First real use is RollEm Coaster beside GA4.
 - Not run on a device yet: the Android SharedPreferences read and the iOS PlayerPrefs read of the
   TCF keys, and the region read, are untested on hardware.
-- "Delete my data" drops the queue and makes a new id but sends no delete request - its endpoint is
-  not designed - and nothing shows the player their `install_id` yet.
+- Nothing shows the player their `install_id` yet.
+- A named event missing a required field is still sent, with one line saying so; the server drops
+  it. Values are not checked: `progress` 0-100, `currency` three letters.
 - No consent screen of its own (planned for games Birr publishes itself).
 - The queue file is rewritten on every event; fine for a game's rate, not for a firehose.
 

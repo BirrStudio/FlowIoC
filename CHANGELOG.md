@@ -5,6 +5,14 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.47.1] - 2026-12-18
+
+### Changed
+
+- Analytics: the Birr Projects plug sends analytics schema 2 to ingest.birrstudio.com: new core events (ftue_step, ad_show, ad_close, screen), level profile helpers in BirrEvents, and custom c_ events through Track. rv_show and rv_reward are gone.
+- Analytics: the Birr Projects plug sends its queue at once on pause, when a full-screen ad opens and on quit, and asks the server to delete the old install id on "Delete my data" and on consent withdrawal.
+- Modules: Analytics 1.4.1.
+
 ## [1.47.0] - 2026-12-18
 
 ### Added

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Modules.AnalyticsModule.BirrAnalyticsModule.Data.ValueObjects
 {
@@ -28,9 +29,13 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Data.ValueObjects
         public long BackgroundSinceMs;
         public long LastActiveMs;
         public int LevelsPlayed;
+        public int LevelStarts;
         public int RvOffer;
         public int RvShow;
         public int RvReward;
+
+        /// <summary>Install ids "Delete my data" left behind, waiting for /ingest/delete to accept them.</summary>
+        public List<string> PendingDeletions = new();
 
         public int RetryAttempt;
         public long NextRetryAtMs;

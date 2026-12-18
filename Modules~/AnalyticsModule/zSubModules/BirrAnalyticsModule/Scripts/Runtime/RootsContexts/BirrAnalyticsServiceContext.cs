@@ -41,6 +41,19 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.RootsContexts
             _analytics.Plug(_provider);
         }
 
+        // Unity's OnApplicationPause reaches a hosted context through the Root it is listed on.
+        public override void PauseContext()
+        {
+            base.PauseContext();
+            _provider?.Pause();
+        }
+
+        public override void ResumeContext()
+        {
+            base.ResumeContext();
+            _provider?.Resume();
+        }
+
         public override void DestroyContext()
         {
             // The service reference is kept from Setup: at teardown the host's own context is
