@@ -5,6 +5,14 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.47.0] - 2026-12-18
+
+### Added
+
+- Analytics: a Birr Projects plug, BirrAnalyticsServiceContext, that batches pseudonymous gameplay and revenue events to Birr Studio's own server, with an offline queue and consent read from the device.
+- Analytics: an event parameter may be a map of named values, such as boosters or rv; Firebase and Facebook receive it as one parameter per child.
+- Modules: Analytics 1.4.0.
+
 ## [1.46.2] - 2026-12-11
 
 ### Changed

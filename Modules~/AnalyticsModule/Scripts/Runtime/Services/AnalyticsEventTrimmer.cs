@@ -6,7 +6,8 @@ using Modules.AnalyticsModule.Enums;
 namespace Modules.AnalyticsModule.Services
 {
     /// <summary>
-    /// An event cut to what an SDK accepts: whitespace out of the name, the name and each
+    /// An event cut to what an SDK accepts: a Map flattened into one parameter per child
+    /// (<c>rv { offer }</c> becomes <c>rv_offer</c>), whitespace out of the name, the name and each
     /// parameter name to their lengths, each string value to its length, parameters past the
     /// count dropped. The report names every cut so the provider can warn and the developer
     /// can fix the name; it is empty when nothing changed, and then the same event comes back.
@@ -29,9 +30,15 @@ namespace Modules.AnalyticsModule.Services
                 changes.Add($"name cut to {limits.NameLength}");
             }
 
-            var parameters = new List<AnalyticsParameterVO>(analyticsEvent.Parameters.Count);
+            var flat = new List<AnalyticsParameterVO>(analyticsEvent.Parameters.Count);
+            bool flattened = false;
 
             foreach (AnalyticsParameterVO parameter in analyticsEvent.Parameters)
+                flattened |= Flatten(parameter, string.Empty, flat);
+
+            var parameters = new List<AnalyticsParameterVO>(flat.Count);
+
+            foreach (AnalyticsParameterVO parameter in flat)
             {
                 if (parameters.Count >= limits.ParameterCount)
                 {
@@ -60,7 +67,24 @@ namespace Modules.AnalyticsModule.Services
             }
 
             report = changes.Count == 0 ? string.Empty : string.Join("; ", changes);
-            return changes.Count == 0 ? analyticsEvent : new AnalyticsEventVO(name, parameters);
+            return changes.Count == 0 && !flattened ? analyticsEvent : new AnalyticsEventVO(name, parameters);
+        }
+
+        /// <summary>Adds the parameter, or a Map's children under <c>prefix_name_</c>; answers whether a Map was met.</summary>
+        private bool Flatten(AnalyticsParameterVO parameter, string prefix, List<AnalyticsParameterVO> into)
+        {
+            if (parameter.Kind != AnalyticsParameterKind.Map)
+            {
+                into.Add(prefix.Length == 0 ? parameter : parameter.Renamed(prefix + parameter.Name));
+                return false;
+            }
+
+            string childPrefix = prefix + parameter.Name + "_";
+
+            foreach (AnalyticsParameterVO child in parameter.Children)
+                Flatten(child, childPrefix, into);
+
+            return true;
         }
     }
 }

@@ -52,6 +52,29 @@ namespace Modules.AnalyticsModule.Data.ValueObjects
             return this;
         }
 
+        /// <summary>
+        /// A Map of named values - <c>.With("rv", new[] { new AnalyticsParameterVO("offer", 1L), ... })</c>.
+        /// An SDK whose events are flat receives one parameter per child, <c>rv_offer</c>.
+        /// </summary>
+        public AnalyticsEventVO With(string name, IEnumerable<AnalyticsParameterVO> children)
+        {
+            _parameters.Add(new AnalyticsParameterVO(name, children));
+            return this;
+        }
+
+        /// <summary>A Map of counts by id - boosters used, <c>{ magnet=1, shield=2 }</c>.</summary>
+        public AnalyticsEventVO With(string name, IReadOnlyDictionary<string, long> counts)
+        {
+            var children = new List<AnalyticsParameterVO>();
+
+            if (counts != null)
+                foreach (KeyValuePair<string, long> count in counts)
+                    children.Add(new AnalyticsParameterVO(count.Key, count.Value));
+
+            _parameters.Add(new AnalyticsParameterVO(name, children));
+            return this;
+        }
+
         /// <summary><c>level_start { level=3, mode=hard }</c> - the line the console shows.</summary>
         public override string ToString()
         {
