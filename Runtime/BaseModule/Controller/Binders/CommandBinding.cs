@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using FlowIoC.BaseModule.Bind.Bindings;
 using FlowIoC.BaseModule.Contexts;
 using FlowIoC.BaseModule.Signals;
+using FlowIoC.ConsoleModule;
 
 namespace FlowIoC.BaseModule.Controller.Binders
 {
@@ -46,6 +47,7 @@ namespace FlowIoC.BaseModule.Controller.Binders
 
         public ICommandBinding ToSequence<T>(params object[] parameters) where T : CommandBody, new()
         {
+            ReportArgumentsToPlainCommand(typeof(T), parameters);
             _steps.Add(new CommandStepVO
             {
                 CommandType = typeof(T),
@@ -63,6 +65,7 @@ namespace FlowIoC.BaseModule.Controller.Binders
                     "ToSequence needs a concrete Command type; '" + (commandType == null ? "null" : commandType.FullName) + "' is not one.",
                     nameof(commandType));
 
+            ReportArgumentsToPlainCommand(commandType, parameters);
             _steps.Add(new CommandStepVO
             {
                 CommandType = commandType,
@@ -84,6 +87,7 @@ namespace FlowIoC.BaseModule.Controller.Binders
 
         public ICommandBinding ToParallel<T>(params object[] parameters) where T : CommandBody, new()
         {
+            ReportArgumentsToPlainCommand(typeof(T), parameters);
             _steps.Add(new CommandStepVO
             {
                 CommandType = typeof(T),
@@ -118,6 +122,30 @@ namespace FlowIoC.BaseModule.Controller.Binders
             _steps.Add(step);
             return this;
         }
+        /// <summary>
+        /// A plain Command's Execute takes nothing, so arguments bound to it are dropped and every
+        /// [SignalParam] it reads keeps its default - the step looks right and runs wrong. Reported
+        /// here, at the bind, from the stack: the frame it opens is the ToSequence or ToParallel
+        /// line in the Context. A signal's own payload reaching a plain Command stays legal; only
+        /// arguments written into the binding are refused.
+        /// </summary>
+        private void ReportArgumentsToPlainCommand(Type commandType, object[] parameters)
+        {
+            if (parameters == null || parameters.Length == 0 || !typeof(Command).IsAssignableFrom(commandType))
+                return;
+
+            string signal = Key is ISignalBody body ? body.Name : "its signal";
+
+            FlowLogger.LogError(SystemLogType.CommandOperation,
+                "<b><color=#FF6666>► Arguments bound to a Command that takes none!</color></b>\n" +
+                "<b><color=#FF6666>► Command:</color><color=#FFEFD5> " + commandType.Name + "</color></b>\n" +
+                "<b><color=#FF6666>► Binding:</color><color=#FFEFD5> " + signal + ", " + parameters.Length + " argument(s)</color></b>\n" +
+                "<b><color=#FF6666>► Fix:</color><color=#FFEFD5> derive it from Command<T> and take the value in Execute, or drop the arguments</color></b>",
+                commandType.Name + " is bound to " + signal + " with " + parameters.Length +
+                " argument(s), but it derives from Command, whose Execute takes none: the arguments never arrive " +
+                "and a [SignalParam] reading them keeps its default. Derive it from Command<T> and take the value in Execute, or drop the arguments.");
+        }
+
         public List<CommandStepVO> GetCommandSteps()
         {
             return _steps;

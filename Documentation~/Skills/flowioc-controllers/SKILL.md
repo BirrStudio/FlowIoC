@@ -67,7 +67,10 @@ same name is skipped without a word - no error, no warning, just null at runtime
 The signal's payload arrives through `[SignalParam]` and **not** through `Execute`. A
 `Command<int>` bound to a `Signal<int>` does not receive the dispatched number: it reports
 `Execute signature mismatch` and does not run. `Command<T1..T4>`'s parameters are what the *binding*
-hands the step - fixed at bind time, or passed forward by the previous step's `Release`.
+hands the step - fixed at bind time, or passed forward by the previous step's `Release`. A value
+fixed at bind time therefore needs a `Command<T>`: `.ToSequence<GrantCommand>(true)` with
+`GrantCommand : Command` never hands the `true` to anything, and a `[SignalParam] bool` reading it
+stays false. The binder reports that line as an error the moment it is bound.
 
 **A payload of several values is matched by type, not by position.** A plain `[SignalParam]` takes
 the next value of the property's own type that no other property has claimed, so a
@@ -486,6 +489,11 @@ Bind these rather than writing your own.
   without a word; null at runtime.
 - **Expecting the signal's payload in `Execute`.** It arrives through `[SignalParam]`; a
   `Command<int>` bound to `Signal<int>` reports `Execute signature mismatch` and does not run.
+- **Bind-time arguments on a plain `Command`.** `.ToSequence<GrantCommand>(true)` where
+  `GrantCommand : Command` drops the `true`; a `[SignalParam]` meant to read it keeps its default.
+  Reported at the bind as `Arguments bound to a Command that takes none`. Derive from `Command<bool>`
+  and take it in `Execute`. A plain Command reading its signal's payload through `[SignalParam]` is
+  fine and stays silent.
 - **`[SignalParam(1)]` on a type the payload carries once.** The index counts values of the
   property's own type, not positions: `[SignalParam(1)] string` on a `Signal<AdFormat, string>`
   reports `needs at least 2 String values` and leaves the property null. Plain `[SignalParam]` on
