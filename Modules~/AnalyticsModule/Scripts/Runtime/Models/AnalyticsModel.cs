@@ -77,7 +77,14 @@ namespace Modules.AnalyticsModule.Models
 
         public ProviderSlotVO Plug(IAnalyticsProvider provider)
         {
-            var slot = new ProviderSlotVO(provider);
+            var filters = new List<AnalyticsFilterCVO>();
+
+            if (Settings.Filters != null)
+                foreach (AnalyticsFilterCVO filter in Settings.Filters)
+                    if (filter != null && filter.IsComplete && filter.Provider == provider.Name)
+                        filters.Add(filter);
+
+            var slot = new ProviderSlotVO(provider, filters);
             _slots.Add(slot);
             return slot;
         }

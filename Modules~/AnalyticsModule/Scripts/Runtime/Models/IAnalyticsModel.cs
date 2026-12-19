@@ -30,6 +30,7 @@ namespace Modules.AnalyticsModule.Models
 
         bool TryGetSlot(IAnalyticsProvider provider, out ProviderSlotVO slot);
 
+        /// <summary>A slot for the provider, carrying the CD_Analytics filter rules that name it.</summary>
         ProviderSlotVO Plug(IAnalyticsProvider provider);
 
         bool Unplug(IAnalyticsProvider provider);

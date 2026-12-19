@@ -14,6 +14,8 @@ namespace Modules.AnalyticsModule.Controllers
     /// logged here once, whatever the slots, so a flow reads in the console with no SDK at all;
     /// a scene with no provider says so, as a plain log, because a test scene without an SDK is
     /// a legitimate scene. One event that a provider rejects does not close the provider.
+    /// A slot's CD_Analytics filter rules are asked first, so an event filtered from a provider
+    /// never takes a place in its queue; each one filtered out is one line naming the rule.
     /// </summary>
     internal class LogEventCommand : Command
     {
@@ -39,6 +41,15 @@ namespace Modules.AnalyticsModule.Controllers
 
             foreach (ProviderSlotVO slot in _model.Slots)
             {
+                if (slot.State == AnalyticsProviderState.Failed)
+                    continue;
+
+                if (!PassesFilters(slot, out string reason))
+                {
+                    FlowLogger.Log($"Log - '{_event.Name}' not sent to '{slot.Provider.Name}': {reason}.");
+                    continue;
+                }
+
                 // Held until consent: a ready provider queues like one still coming up.
                 AnalyticsProviderState state = _model.IsHolding && slot.State == AnalyticsProviderState.Ready
                     ? AnalyticsProviderState.Initializing
@@ -69,6 +80,36 @@ namespace Modules.AnalyticsModule.Controllers
                         break;
                 }
             }
+        }
+
+        /// <summary>No rule: it goes. A matching Exclude: it does not. IncludeOnly rules: it goes only when one matches.</summary>
+        private bool PassesFilters(ProviderSlotVO slot, out string reason)
+        {
+            reason = null;
+            bool hasIncludeOnly = false;
+            bool included = false;
+
+            foreach (AnalyticsFilterCVO filter in slot.Filters)
+            {
+                bool matches = filter.Matches(_event);
+
+                if (filter.Action == AnalyticsFilterAction.Exclude)
+                {
+                    if (!matches) continue;
+
+                    reason = $"CD_Analytics rule '{filter}'";
+                    return false;
+                }
+
+                hasIncludeOnly = true;
+                included |= matches;
+            }
+
+            if (!hasIncludeOnly || included)
+                return true;
+
+            reason = "it matches none of the provider's IncludeOnly rules in CD_Analytics";
+            return false;
         }
     }
 }

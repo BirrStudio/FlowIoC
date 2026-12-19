@@ -24,6 +24,12 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
         public const string SCREEN = "screen";
         public const string LEVEL_START = "level_start";
         public const string LEVEL_END = "level_end";
+
+        // Temporary on the server: a game that already sends these to GA4 sends them here too, and
+        // the server stores each as level_end result=quit with a reason (menu, restart, abandoned).
+        public const string LEVEL_QUIT = "level_quit";
+        public const string LEVEL_RESTART = "level_restart";
+        public const string LEVEL_ABANDONED = "level_abandoned";
         public const string CUSTOM_PREFIX = "c_";
 
         public const int CUSTOM_NAME_LENGTH = 40;
@@ -33,12 +39,12 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
         private readonly HashSet<string> _known = new()
         {
             FIRST_OPEN, SESSION_START, SESSION_END, FTUE_STEP, AD_SHOW, AD_CLOSE, AD_REVENUE, RV_OFFER, IAP, SCREEN,
-            LEVEL_START, LEVEL_END
+            LEVEL_START, LEVEL_END, LEVEL_QUIT, LEVEL_RESTART, LEVEL_ABANDONED
         };
 
         private readonly HashSet<string> _written = new() {FIRST_OPEN, SESSION_START, SESSION_END};
 
-        private readonly HashSet<string> _aggregate = new() {SESSION_END, LEVEL_END, AD_REVENUE, IAP};
+        private readonly HashSet<string> _aggregate = new() {SESSION_END, LEVEL_END, LEVEL_QUIT, LEVEL_RESTART, LEVEL_ABANDONED, AD_REVENUE, IAP};
 
         private readonly HashSet<string> _sampled = new() {RV_OFFER, SCREEN};
 
@@ -52,7 +58,10 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             {IAP, new[] {"product", "price", "currency"}},
             {SCREEN, new[] {"name"}},
             {LEVEL_START, new[] {"level"}},
-            {LEVEL_END, new[] {"level", "result"}}
+            {LEVEL_END, new[] {"level", "result"}},
+            {LEVEL_QUIT, new[] {"level"}},
+            {LEVEL_RESTART, new[] {"level"}},
+            {LEVEL_ABANDONED, new[] {"level"}}
         };
 
         private readonly Regex _customName = new("^c_[a-z0-9_]+$");

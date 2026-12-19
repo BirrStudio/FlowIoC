@@ -29,6 +29,9 @@ BirrAnalyticsProvider, BirrAnalyticsTracker, CD_BirrAnalytics
    - The `level` profile: `LevelStart` (the plug fills `session_index` when it is left out) and
      `LevelEnd` - booster use is a field here, never an event of its own; a quit is logged on app
      close too. The `match` profile is still to be defined.
+   - Temporary, for a game that already logs them to GA4: `level_quit`, `level_restart` and
+     `level_abandoned` (needs `level`) are sent as they are, in Aggregate mode too; the server
+     stores each as `level_end` `result=quit` with a reason.
    - Custom: `_events.Track("c_shop_open", ("tab", "gems"), ("items", 3))` - `c_` + a-z, 0-9 and '_',
      40 characters, up to 16 flat fields, 1 KB. One that breaks a rule is not sent, with a warning.
    `first_open`, `session_start` and `session_end` are the plug's own; a game's copy is skipped.

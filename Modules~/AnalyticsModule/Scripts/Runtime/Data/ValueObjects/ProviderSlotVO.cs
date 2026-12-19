@@ -5,8 +5,8 @@ using Modules.AnalyticsModule.Services;
 namespace Modules.AnalyticsModule.Data.ValueObjects
 {
     /// <summary>
-    /// One plugged provider: where it is, and the events that arrived before it was ready. The
-    /// queue is capped so an SDK that never answers cannot grow it for ever; past the cap the
+    /// One plugged provider: where it is, the filter rules CD_Analytics names it in, and the events
+    /// that arrived before it was ready. The queue is capped so an SDK that never answers cannot grow it for ever; past the cap the
     /// oldest event goes, and the count of what went is reported once at the flush.
     /// </summary>
     public class ProviderSlotVO
@@ -27,10 +27,14 @@ namespace Modules.AnalyticsModule.Data.ValueObjects
         /// <summary>ResetData came while the provider was still coming up: its flush resets it first.</summary>
         public bool ResetPending { get; set; }
 
-        public ProviderSlotVO(IAnalyticsProvider provider)
+        /// <summary>The CD_Analytics rules whose Provider is this provider's Name; empty when every event goes to it.</summary>
+        public IReadOnlyList<AnalyticsFilterCVO> Filters { get; }
+
+        public ProviderSlotVO(IAnalyticsProvider provider, IReadOnlyList<AnalyticsFilterCVO> filters = null)
         {
             Provider = provider;
             State = AnalyticsProviderState.Plugged;
+            Filters = filters ?? System.Array.Empty<AnalyticsFilterCVO>();
         }
 
         /// <summary>Queues the event; true when the cap pushed the oldest one out to make room.</summary>

@@ -5,6 +5,18 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.48.0] - 2026-12-19
+
+### Added
+
+- Analytics: per-provider event filters in CD_Analytics. Exclude or IncludeOnly rules by provider, event and an optional parameter value; with no rule every event goes everywhere.
+- Modules: Analytics 1.5.0.
+- Help updated.
+
+### Fixed
+
+- Analytics: the Birr Projects plug no longer drops level_quit, level_restart and level_abandoned.
+
 ## [1.47.1] - 2026-12-18
 
 ### Changed

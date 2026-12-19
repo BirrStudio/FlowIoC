@@ -44,6 +44,7 @@ namespace Modules.AnalyticsModule.RootsContexts
 
             CommandBinder.Bind(_signals.Initialize)
                 .ToSequence<MarkLaunchedCommand>()
+                .ToSequence<ReportUnmatchedFiltersCommand>()
                 .ToSequence<InitializeProvidersCommand>();
 
             CommandBinder.Bind(_signals.ProviderReady).ToSequence<FlushProviderCommand>();
