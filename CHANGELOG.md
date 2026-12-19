@@ -5,6 +5,14 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.48.3] - 2026-12-19
+
+### Fixed
+
+- Analytics: the Birr Projects plug no longer loses its install_id when the app is killed or the device shuts down while it saves, which counted the player as a new install.
+- Analytics: a level left open past its session is reported as open_level on every session_end until it ends.
+- Modules: Analytics 1.5.2.
+
 ## [1.48.2] - 2026-12-19
 
 ### Fixed

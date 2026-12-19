@@ -442,15 +442,33 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
                 _state.ForegroundMs += Math.Max(0, endMs - _state.ForegroundSinceMs);
 
             Enqueue(BirrEventRules.SESSION_END, SessionSummary(false), endMs);
+            CarryOpenLevel();
             _state.SessionOpen = false;
-            _state.LevelOpen = false;
             _state.SessionStartSent = false;
             _state.BackgroundSinceMs = 0;
         }
 
         /// <summary>
+        /// A level open when its session ends stays open: the player may finish it in the next
+        /// session, and every session_end until then reports it. Its time so far is banked, since
+        /// the next session's foreground time starts again from zero.
+        /// </summary>
+        private void CarryOpenLevel()
+        {
+            if (!_state.LevelOpen)
+                return;
+
+            _state.OpenLevelEarlierMs = OpenLevelMs();
+            _state.OpenLevelForegroundMs = 0;
+        }
+
+        /// <summary>The open level's foreground time, the sessions before this one included.</summary>
+        private long OpenLevelMs() => _state.OpenLevelEarlierMs + Math.Max(0, _state.ForegroundMs - _state.OpenLevelForegroundMs);
+
+        /// <summary>
         /// session_end's fields from the banked foreground time: the session, its duration and counts,
-        /// <c>provisional: 1</c> on the one a pause sends, and the level left open in it, if any.
+        /// <c>provisional: 1</c> on the one a pause sends, and the level still open, if any - started in
+        /// this session or an earlier one.
         /// </summary>
         private string SessionSummary(bool provisional)
         {
@@ -472,7 +490,7 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
                 if (_state.OpenLevelAttempt >= 0)
                     p.Append(",\"attempt\":").Append(_state.OpenLevelAttempt);
 
-                p.Append(",\"duration_s\":").Append(Math.Max(0, _state.ForegroundMs - _state.OpenLevelForegroundMs) / 1000).Append('}');
+                p.Append(",\"duration_s\":").Append(OpenLevelMs() / 1000).Append('}');
             }
 
             return p.Append('}').ToString();
@@ -493,6 +511,7 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
                     _state.OpenLevel = level;
                     _state.OpenLevelAttempt = Long(analyticsEvent, "attempt", out long attempt) ? attempt : -1;
                     _state.OpenLevelForegroundMs = _state.ForegroundMs + Math.Max(0, _clock.NowMs - _state.ForegroundSinceMs);
+                    _state.OpenLevelEarlierMs = 0;
                     break;
                 case BirrEventRules.LEVEL_END:
                     _state.LevelsPlayed++;

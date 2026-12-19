@@ -67,7 +67,9 @@ BirrAnalyticsProvider, BirrAnalyticsTracker, CD_BirrAnalytics
 - **A pause sends a provisional `session_end` first.** Before the pause's send the plug queues the
   session so far with `provisional: 1`, and the level left open in it as `open_level` {`level`,
   `attempt`, `duration_s`} - from the last `level_start` with no `level_end` or quit event after
-  it. A player who never comes back has then reported the end; one who returns inside the grace
+  it. A level outlives its session: every session_end, provisional or final, reports it until its
+  end event comes, even launches later, and its `duration_s` adds up the foreground time of every
+  session it spanned. A player who never comes back has then reported the end; one who returns inside the grace
   carries on, and the final `session_end` of the same session replaces it, because the server keeps
   the last one. The provisional one takes no `day_first`, which a replaced event would lose. The
   plug sees no moves or progress before `level_end`, so `open_level` has none.
@@ -89,6 +91,11 @@ BirrAnalyticsProvider, BirrAnalyticsTracker, CD_BirrAnalytics
   lower-case a-z, 0-9 and '_' and cut to 16, at most 200 events and 64 KB a request. A 503
   (`daily_cap`, `ingest_closed`) is retried like any server error. Events the server rejects one by
   one are counted in `rejected` and leave the queue with the accepted ones.
+- **The state file is written to survive a kill or a power cut.** It holds the `install_id`, and
+  losing it counts the player as a new install. A write reaches the disk in a temporary file and
+  replaces the old one in one rename; a read falls back to the temporary file when the real one is
+  missing or empty. Up to Analytics 1.5.1 the plug deleted the old file before moving the new one
+  in, and a kill between the two left no state at all - the mistake LocalSave had already fixed.
 - **The Editor logs instead of posting** unless `SendFromEditor` is ticked, so a test session never
   reaches a game's numbers.
 - **Sessions:** a background within 30 s keeps the session; `duration_s` is foreground time. A

@@ -34,13 +34,19 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Data.ValueObjects
         public int RvShow;
         public int RvReward;
 
-        /// <summary>A level_start with no level end after it in this session: what a session end reports as open_level.</summary>
+        /// <summary>
+        /// A level_start with no level end after it: what a session end reports as open_level. It
+        /// outlives the session it started in, until the level's end event comes.
+        /// </summary>
         public bool LevelOpen;
         public long OpenLevel;
         public long OpenLevelAttempt = -1;
 
         /// <summary>The session's foreground time when the open level started; its duration is the foreground time since.</summary>
         public long OpenLevelForegroundMs;
+
+        /// <summary>The open level's foreground time in the sessions before this one.</summary>
+        public long OpenLevelEarlierMs;
 
         /// <summary>Install ids "Delete my data" left behind, waiting for /ingest/delete to accept them.</summary>
         public List<string> PendingDeletions = new();
