@@ -5,6 +5,13 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.48.2] - 2026-12-19
+
+### Fixed
+
+- Analytics: the Birr Projects plug sends a provisional session_end, with the level left open, when the app goes to the background, so a player who never returns still reports the session's end.
+- Modules: Analytics 1.5.1.
+
 ## [1.48.1] - 2026-12-19
 
 ### Fixed

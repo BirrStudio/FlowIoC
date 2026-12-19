@@ -64,6 +64,13 @@ BirrAnalyticsProvider, BirrAnalyticsTracker, CD_BirrAnalytics
   wait too, at every detail level - because drop-off analysis needs the last events and the app may
   not come back. Never on a plain launch. One request at a time; after an accepted one the rest
   follows at once. Offline, the queue is already on disk.
+- **A pause sends a provisional `session_end` first.** Before the pause's send the plug queues the
+  session so far with `provisional: 1`, and the level left open in it as `open_level` {`level`,
+  `attempt`, `duration_s`} - from the last `level_start` with no `level_end` or quit event after
+  it. A player who never comes back has then reported the end; one who returns inside the grace
+  carries on, and the final `session_end` of the same session replaces it, because the server keeps
+  the last one. The provisional one takes no `day_first`, which a replaced event would lose. The
+  plug sees no moves or progress before `level_end`, so `open_level` has none.
 - **The pause is Unity's OnApplicationPause, not focus.** It reaches the plug's context through the
   Root it is listed on (`PauseContext` / `ResumeContext`). A full-screen ad takes the focus without
   pausing, and its 30 seconds would otherwise end the session.

@@ -204,7 +204,13 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
                 Flush(true);
         }
 
-        /// <summary>The app went to the background: the foreground time is banked and the queue is sent.</summary>
+        /// <summary>
+        /// The app went to the background: the foreground time is banked, a provisional session_end
+        /// is queued - the session so far, with the level still open in it - and the queue is sent.
+        /// A player who never comes back has then already reported the session's end; one who comes
+        /// back within the grace carries on, and the session's later session_end replaces it, since
+        /// the server counts the last one per session.
+        /// </summary>
         public void Pause()
         {
             if (!_started || !_state.SessionOpen || _state.BackgroundSinceMs > 0)
@@ -214,6 +220,7 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             _state.ForegroundMs += Math.Max(0, now - _state.ForegroundSinceMs);
             _state.BackgroundSinceMs = now;
             _state.LastActiveMs = now;
+            Enqueue(BirrEventRules.SESSION_END, SessionSummary(true), now, false);
             SaveState();
             Flush(true);
         }
@@ -434,18 +441,41 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
             if (_state.BackgroundSinceMs == 0)
                 _state.ForegroundMs += Math.Max(0, endMs - _state.ForegroundSinceMs);
 
+            Enqueue(BirrEventRules.SESSION_END, SessionSummary(false), endMs);
+            _state.SessionOpen = false;
+            _state.LevelOpen = false;
+            _state.SessionStartSent = false;
+            _state.BackgroundSinceMs = 0;
+        }
+
+        /// <summary>
+        /// session_end's fields from the banked foreground time: the session, its duration and counts,
+        /// <c>provisional: 1</c> on the one a pause sends, and the level left open in it, if any.
+        /// </summary>
+        private string SessionSummary(bool provisional)
+        {
             var p = new StringBuilder("{\"session\":").Append(_state.SessionNumber)
                 .Append(",\"duration_s\":").Append(Math.Max(0, _state.ForegroundMs) / 1000)
                 .Append(",\"levels_played\":").Append(_state.LevelsPlayed)
                 .Append(",\"rv\":{\"offer\":").Append(_state.RvOffer)
                 .Append(",\"show\":").Append(_state.RvShow)
                 .Append(",\"reward\":").Append(_state.RvReward)
-                .Append("}}");
+                .Append('}');
 
-            Enqueue(BirrEventRules.SESSION_END, p.ToString(), endMs);
-            _state.SessionOpen = false;
-            _state.SessionStartSent = false;
-            _state.BackgroundSinceMs = 0;
+            if (provisional)
+                p.Append(",\"provisional\":1");
+
+            if (_state.LevelOpen)
+            {
+                p.Append(",\"open_level\":{\"level\":").Append(_state.OpenLevel);
+
+                if (_state.OpenLevelAttempt >= 0)
+                    p.Append(",\"attempt\":").Append(_state.OpenLevelAttempt);
+
+                p.Append(",\"duration_s\":").Append(Math.Max(0, _state.ForegroundMs - _state.OpenLevelForegroundMs) / 1000).Append('}');
+            }
+
+            return p.Append('}').ToString();
         }
 
         /// <summary>
@@ -457,8 +487,22 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
         {
             switch (analyticsEvent.Name)
             {
-                case BirrEventRules.LEVEL_START: _state.LevelStarts++; break;
-                case BirrEventRules.LEVEL_END: _state.LevelsPlayed++; break;
+                case BirrEventRules.LEVEL_START:
+                    _state.LevelStarts++;
+                    _state.LevelOpen = Long(analyticsEvent, "level", out long level);
+                    _state.OpenLevel = level;
+                    _state.OpenLevelAttempt = Long(analyticsEvent, "attempt", out long attempt) ? attempt : -1;
+                    _state.OpenLevelForegroundMs = _state.ForegroundMs + Math.Max(0, _clock.NowMs - _state.ForegroundSinceMs);
+                    break;
+                case BirrEventRules.LEVEL_END:
+                    _state.LevelsPlayed++;
+                    _state.LevelOpen = false;
+                    break;
+                case BirrEventRules.LEVEL_QUIT:
+                case BirrEventRules.LEVEL_RESTART:
+                case BirrEventRules.LEVEL_ABANDONED:
+                    _state.LevelOpen = false;
+                    break;
                 case BirrEventRules.RV_OFFER: _state.RvOffer++; break;
                 case BirrEventRules.AD_SHOW when Text(analyticsEvent, "format") == "rv": _state.RvShow++; break;
                 case BirrEventRules.AD_CLOSE when Text(analyticsEvent, "format") == "rv" && IsTrue(analyticsEvent, "rewarded"): _state.RvReward++; break;
@@ -472,6 +516,25 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
 
             string format = Text(analyticsEvent, "format");
             return format == "inter" || format == "rv";
+        }
+
+        private bool Long(AnalyticsEventVO analyticsEvent, string name, out long value)
+        {
+            foreach (AnalyticsParameterVO parameter in analyticsEvent.Parameters)
+            {
+                if (parameter.Name != name) continue;
+
+                if (parameter.Kind == AnalyticsParameterKind.Long)
+                {
+                    value = parameter.LongValue;
+                    return true;
+                }
+
+                return long.TryParse(parameter.ValueText, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
+            }
+
+            value = 0;
+            return false;
         }
 
         private bool Has(AnalyticsEventVO analyticsEvent, string name)
@@ -505,7 +568,11 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
 
         private string Url(string path) => (_settings.BaseUrl ?? string.Empty).TrimEnd('/') + path;
 
-        private void Enqueue(string name, string p, long t)
+        /// <summary>
+        /// One event onto the queue. A provisional session_end takes no day_first: the server keeps
+        /// only the session's last session_end, and a day_first on one it replaces would be lost.
+        /// </summary>
+        private void Enqueue(string name, string p, long t, bool canCarryDayFirst = true)
         {
             bool aggregate = _mode == BirrAnalyticsMode.Aggregate;
 
@@ -514,7 +581,7 @@ namespace Modules.AnalyticsModule.BirrAnalyticsModule.Services
 
             int dayFirst = 0;
 
-            if (!aggregate && _rules.CanCarryDayFirst(name))
+            if (!aggregate && canCarryDayFirst && _rules.CanCarryDayFirst(name))
             {
                 string day = Day(t);
 
