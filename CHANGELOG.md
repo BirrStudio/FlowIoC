@@ -5,6 +5,12 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.48.1] - 2026-12-19
+
+### Fixed
+
+- Binding arguments to a plain Command, such as .ToSequence<GrantCommand>(true) with GrantCommand : Command, now logs an error at the bind. The arguments never arrived; take them in Command<T> instead.
+
 ## [1.48.0] - 2026-12-19
 
 ### Added
