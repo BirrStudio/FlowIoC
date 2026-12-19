@@ -89,7 +89,7 @@ namespace FlowIoC.Editor.Help.Pages.Modules
         private void DrawSetup(HelpPainter painter)
         {
             painter.SubHeading("The Root");
-            painter.Bullet("AnalyticsServiceRoot into the scene the game boots from, Initialize Order -86. CD_Analytics ships filed on its adapter: HoldUntilConsent (off).");
+            painter.Bullet("AnalyticsServiceRoot into the scene the game boots from, Initialize Order -86. CD_Analytics ships filed on its adapter: HoldUntilConsent (off), no Filters.");
             painter.Image(_images.Get("AnalyticsRootHierarchy.png"),
                 "The Root in the scene, beside the other Roots; the test scene shown.");
             painter.Image(_images.Get("AnalyticsRootAdapter.png"),
@@ -134,6 +134,28 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "in the AndroidManifest and FIREBASE_ANALYTICS_COLLECTION_ENABLED=NO in Info.plist; the "
                 + "plug switches collection on right after it applies the consent. Without those two "
                 + "entries Firebase collects from the first launch, and nothing reports it.");
+
+            painter.Separator();
+            painter.SubHeading("Which events each plug receives");
+            painter.Paragraph(
+                "Every event goes to every plug until CD_Analytics' Filters say otherwise. A rule names a "
+                + "plug by its Name (Firebase, Facebook, Birr, or your own plug's), an event, and optionally "
+                + "a parameter and its value; an empty Parameter matches every event of that name. A value "
+                + "is compared as text in its invariant form: quit, 3, 1.5, true.");
+            painter.Bullet("Exclude: a matching event does not go to that plug.");
+            painter.Bullet("IncludeOnly: once a plug has one, only events matching one of its IncludeOnly rules go to it.");
+            painter.Bullet("Exclude wins over IncludeOnly. Plugs a rule does not name are untouched.");
+            painter.Code(
+                "Provider: Firebase   Event: level_end   Parameter: result   Value: quit   Action: Exclude",
+                "level_end with result=quit reaches Birr but not GA4.");
+            painter.Paragraph(
+                "A filtered event never enters a plug's queue, and each one is a line in the Flow Console "
+                + "naming the plug and the rule. Only Log is filtered: the user id, user properties, "
+                + "consent and ResetData reach every plug.");
+            painter.Note(
+                "Important: a rule whose Provider matches no plugged plug filters nothing - a typo such as "
+                + "FireBase lets every event through. The module warns once at launch, listing the plugs it "
+                + "has; check the console after adding a rule.");
 
             painter.Separator();
             painter.SubHeading("Order");
