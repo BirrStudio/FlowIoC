@@ -5,6 +5,15 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.48.4] - 2026-12-20
+
+### Fixed
+
+- Unity 6.7: the package and its modules compile without the deprecated Find API warnings, and keep compiling on 6.3.
+- Flow Console: a Unity log written while an asset is being serialized no longer throws from the console's log callback.
+- World Pointer: RD_WorldPointer ships empty; a stale sample entry logged a missing SerializeReference error on Unity 6.7.
+- Modules: Local Save 1.3.2, Mobile Notification 1.1.2, Localization 1.1.2, World Pointer 1.3.3.
+
 ## [1.48.3] - 2026-12-19
 
 ### Fixed

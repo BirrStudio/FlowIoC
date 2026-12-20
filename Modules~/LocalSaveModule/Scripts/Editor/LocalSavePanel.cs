@@ -266,7 +266,7 @@ namespace Modules.LocalSaveModule.Editor
         }
 
         private static LocalSaveRootAdapter AdapterInScene() =>
-            Object.FindFirstObjectByType<LocalSaveRootAdapter>(FindObjectsInactive.Include);
+            Object.FindAnyObjectByType<LocalSaveRootAdapter>(FindObjectsInactive.Include);
 
         private static string Size(long bytes) =>
             bytes < 1024 ? bytes + " B" : (bytes / 1024f).ToString("0.#") + " KB";

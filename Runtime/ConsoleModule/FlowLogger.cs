@@ -727,6 +727,26 @@ namespace FlowIoC.ConsoleModule
         }
 
         /// <summary>
+        /// Stamps the frame, the clock and the play state on a log. Unity refuses all three while
+        /// it is serializing an asset, and a log can arrive then - an import reporting a broken
+        /// <c>[SerializeReference]</c>, or an <c>OnAfterDeserialize</c> that logs. The log keeps
+        /// frame -1 rather than the logger throwing from inside Unity's own log callback.
+        /// </summary>
+        private static void StampTime(ConsoleLog log)
+        {
+            try
+            {
+                log.Frame = Time.frameCount;
+                log.Realtime = Time.realtimeSinceStartup;
+                log.InPlayMode = Application.isPlaying;
+            }
+            catch (UnityException)
+            {
+                log.Frame = -1;
+            }
+        }
+
+        /// <summary>
         /// The door Unity's own logs come in through. It carries no [Conditional] attribute and
         /// consults no setting, because a developer who turned logging off still has to be able
         /// to read Unity's console in this window. That is the
@@ -767,10 +787,8 @@ namespace FlowIoC.ConsoleModule
                 SourceTrace = stackTrace,
                 SourceFilePath = filePath,
                 SourceLineNumber = lineNumber,
-                Frame = Time.frameCount,
-                Realtime = Time.realtimeSinceStartup,
-                InPlayMode = Application.isPlaying
             };
+            StampTime(log);
 
             if (Channels.TryGet(channel, out FlowLogChannel channelInfo))
                 log.LogColor = channelInfo.Color;
@@ -988,9 +1006,7 @@ namespace FlowIoC.ConsoleModule
             else
                 log.SourceTrace = log.StackTrace = NotCaptured;
 
-            log.Frame = Time.frameCount;
-            log.Realtime = Time.realtimeSinceStartup;
-            log.InPlayMode = Application.isPlaying;
+            StampTime(log);
             log.BlameTypeName = blame?.FullName;
             log.FlowId = _currentFlowId;
             log.ParentFlowId = _currentParentFlowId;

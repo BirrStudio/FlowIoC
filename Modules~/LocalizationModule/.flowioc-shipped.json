@@ -45,7 +45,7 @@
     "Scripts/Runtime/Controllers/DownloadRemoteTextsFunction.cs.meta": "27db6dd35fd99d211e246fd169e76873565a0c76",
     "Scripts/Runtime/Controllers/InitializeLocalizationCommand.cs": "527c85a0974a9aee9131b1114f8e1b3f25355ac0",
     "Scripts/Runtime/Controllers/InitializeLocalizationCommand.cs.meta": "e1008ca99b2e3d29ae1d1d72bb533c69bd0f9169",
-    "Scripts/Runtime/Controllers/ReloadRemoteTextsCommand.cs": "d186015aa380b54fd8f97a6881e68bf1f96d9e05",
+    "Scripts/Runtime/Controllers/ReloadRemoteTextsCommand.cs": "a4855faa78de58215001eca6a5ddb5fb610ef25d",
     "Scripts/Runtime/Controllers/ReloadRemoteTextsCommand.cs.meta": "80f9878a236cca9daf8ce34b006eddd39aff9d95",
     "Scripts/Runtime/Controllers/StoreRemoteTextsCommand.cs": "baa30800d7f342ef977b9ca4e313fc303a5e71fd",
     "Scripts/Runtime/Controllers/StoreRemoteTextsCommand.cs.meta": "23387882111f1743619b6109320a7a77a9d430b9",

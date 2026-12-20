@@ -15,7 +15,7 @@ namespace Modules.MobileNotificationModule.MobileNotificationTestModule.Controll
     {
         public override void Execute()
         {
-            var root = Object.FindFirstObjectByType<MobileNotificationServiceRoot>();
+            var root = Object.FindAnyObjectByType<MobileNotificationServiceRoot>();
 
             if (root == null || root.Context == null)
             {

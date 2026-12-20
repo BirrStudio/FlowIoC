@@ -582,7 +582,7 @@ namespace Modules.MobileNotificationModule.Editor
         /// </summary>
         private CD_MobileNotifications Asset()
         {
-            var root = Object.FindFirstObjectByType<MobileNotificationServiceRoot>();
+            var root = Object.FindAnyObjectByType<MobileNotificationServiceRoot>();
             RootAdapter adapter = root != null ? root.GetComponent<RootAdapter>() : null;
             CD_MobileNotifications filed = adapter != null ? adapter.GetScriptable<CD_MobileNotifications>() : null;
 

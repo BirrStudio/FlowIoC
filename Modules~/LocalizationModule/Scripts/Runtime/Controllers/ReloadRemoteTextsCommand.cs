@@ -80,7 +80,12 @@ namespace Modules.LocalizationModule.Controllers
 
                 if (_reload.Status == AsyncOperationStatus.Succeeded)
                 {
+                    // Unity 6.4 deprecated the sort-mode overload; 6.3 has nothing else.
+#if UNITY_6000_4_OR_NEWER
+                    foreach (LocalizedText text in UnityEngine.Object.FindObjectsByType<LocalizedText>())
+#else
                     foreach (LocalizedText text in UnityEngine.Object.FindObjectsByType<LocalizedText>(FindObjectsSortMode.None))
+#endif
                         text.Text.RefreshString();
 
                     FlowLogger.Log("ReloadRemoteTextsCommand - the sheet's texts are on screen");
