@@ -42,6 +42,7 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         public void OnRegister()
         {
             _view.OnTriggerTapped += TriggerTapped;
+            _view.OnToggleKeyPressed += TriggerTapped;
             _view.OnCloseTapped += CloseTapped;
             _view.OnTabSelected += TabSelected;
             _view.OnOptionActivated += OptionActivated;
@@ -63,6 +64,7 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         public void OnRemove()
         {
             _view.OnTriggerTapped -= TriggerTapped;
+            _view.OnToggleKeyPressed -= TriggerTapped;
             _view.OnCloseTapped -= CloseTapped;
             _view.OnTabSelected -= TabSelected;
             _view.OnOptionActivated -= OptionActivated;

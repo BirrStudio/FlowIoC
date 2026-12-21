@@ -32,6 +32,7 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         public bool IsRegistered { get; set; }
 
         public event Action OnTriggerTapped;
+        public event Action OnToggleKeyPressed;
         public event Action OnCloseTapped;
         public event Action<DebugTab> OnTabSelected;
         public event Action<DebugOptionVO, string> OnOptionActivated;
@@ -72,6 +73,8 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         private Rect _appliedSafeArea = new(-1f, -1f, 0f, 0f);
         private readonly TripleTapCounter _tapCounter = new();
         private readonly ScreenPresses _presses = new();
+        private readonly KeyPresses _keys = new();
+        private KeyCode _toggleKey = KeyCode.None;
         private bool _built;
 
         /// <summary>What the Console shows; the painter owns it, the mediator reads it.</summary>
@@ -108,6 +111,8 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
 
             if (_built) CountZoneTaps();
 
+            if (_built) ReadToggleKey();
+
             OnTick?.Invoke(Time.unscaledDeltaTime);
         }
 
@@ -125,7 +130,11 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             _tripleTapWindowSeconds = config.TripleTapWindowSeconds;
             _tripleTapSize = config.TripleTapSize;
             _triggerLabelText = config.TriggerLabel;
+            _toggleKey = config.ToggleKey;
             _stats?.SetGraphCeiling(config.GraphCeilingMs);
+
+            if (_toggleKey != KeyCode.None && !_keys.CanRead(_toggleKey))
+                FlowLogger.LogWarning("CD_DeviceDebugger's Toggle Key is " + _toggleKey + ", which is no key of a keyboard the project's input can read, so no key opens the panel.");
             _console?.SetLevels(config.ConsoleLevels);
 
             foreach (KeyValuePair<DebugTab, Button> button in _tabs)
@@ -324,6 +333,23 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
                 if (_tapCounter.Press(point, _trigger.worldBound, Time.unscaledTime, _tripleTapWindowSeconds))
                     OnTriggerTapped?.Invoke();
             }
+        }
+
+        /// <summary>
+        /// The config's key toggles the panel the way the trigger does, open or closed, the badge on
+        /// or not. A key that can be typed - BackQuote - is passed over while one of the panel's text
+        /// fields has the focus, or the search could never hold it.
+        /// </summary>
+        private void ReadToggleKey()
+        {
+            if (!_keys.WasPressedThisFrame(_toggleKey)) return;
+
+            for (var element = _root.panel?.focusController.focusedElement as VisualElement; element != null; element = element.parent)
+            {
+                if (element.ClassListContains(TextInputBaseField<string>.ussClassName)) return;
+            }
+
+            OnToggleKeyPressed?.Invoke();
         }
 
         /// <summary>
