@@ -24,5 +24,10 @@ namespace FlowIoC.ScreenModule.Model.Runtime
         List<IScreenBody> GetAllActiveScreens();
         bool GetActiveManagerScreens(int managerId, out List<IScreenBody> list);
         bool GetActiveTagScreens(ScreenTag tag, int managerId, out List<IScreenBody> list);
+
+        /// <summary>Whether the screens are off the stage: open, running, and drawn by no manager.</summary>
+        bool IsStageHidden { get; }
+
+        void SetStageHidden(bool hidden);
     }
 }

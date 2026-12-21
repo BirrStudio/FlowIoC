@@ -280,7 +280,7 @@ object rather than a list of loose primitives — `SetParameters(rewardVO)` beat
 
 ## Finding, Hiding, Unloading
 
-The service exposes four sub-services. They read like sentences.
+The service exposes five sub-services. They read like sentences.
 
 ### Check — is it open?
 
@@ -312,6 +312,19 @@ _screenService.Hide.AllScreens();
 Every overload takes `isForce` — pass `true` to skip the hide animation.
 
 Hidden screens go back to the pool. They are still loaded, so reopening is cheap.
+
+### Stage — take everything off screen and put it back
+
+```csharp
+_screenService.Stage.Hide();
+_screenService.Stage.Show();
+```
+
+`Hide` makes every manager's canvas see-through and deaf to clicks, through a `CanvasGroup` on
+the manager's object: the screens stay open and run on, a screen opened meanwhile is hidden with
+them, and a manager that registers meanwhile is hidden too. `Show` gives each group back the
+values it had. Nothing is closed, so nothing has to be opened again: this is the screenshot
+without the HUD, not leaving a phase.
 
 ### Unload — release the memory
 
@@ -365,10 +378,11 @@ A screen an `Open` is loading when a preload reaches its entry — or the other 
 loaded once. The two callers await the one load; the instance goes to whoever is showing it,
 and the pool takes it only if nobody is.
 
-The service ships six such steps, each a file of its own under `IScreenService.Commands`, so
+The service ships eight such steps, each a file of its own under `IScreenService.Commands`, so
 typing the interface and pressing `.` lists them: `LoadAll` and `LoadByTag(tag)` hold the
-sequence until the screens are in; `HideAll`, `HideByTag(tag)`, `UnloadAll` and
-`UnloadByTag(tag)` act and return. A flow that leaves a phase reads as its steps:
+sequence until the screens are in; `HideAll`, `HideByTag(tag)`, `HideStage`, `ShowStage`,
+`UnloadAll` and `UnloadByTag(tag)` act and return. `HideAll`, `HideStage` and `ShowStage` are
+rows of the Device Debugger's Screen category too. A flow that leaves a phase reads as its steps:
 
 ```csharp
 CommandBinder.Bind(_signals.Incoming.LeaveMatch)

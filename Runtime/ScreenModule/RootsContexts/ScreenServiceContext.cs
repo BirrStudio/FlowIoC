@@ -46,6 +46,7 @@ namespace FlowIoC.ScreenModule.RootsContexts
             InjectionBinder.Bind<CheckSubService>();
             InjectionBinder.Bind<TryGetSubService>();
             InjectionBinder.Bind<HideSubService>();
+            InjectionBinder.Bind<StageSubService>();
             InjectionBinder.Bind<UnloadSubService>();
         }
 

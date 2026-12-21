@@ -18,10 +18,16 @@ namespace FlowIoC.ScreenModule.Model.Runtime
         [ShowInModelViewer] private readonly Dictionary<int, Dictionary<int, IScreenBody>> _activeLayerScreens = new();
         [ShowInModelViewer] private readonly Dictionary<int, Dictionary<ScreenTag, List<IScreenBody>>> _activeTagScreens = new();
 
+        [ShowInModelViewer] private bool _isStageHidden;
+
         private Transform _poolParent;
 
         public bool IsPostConstructed { get; set; }
         public bool IsDeconstructed { get; set; }
+
+        public bool IsStageHidden => _isStageHidden;
+
+        public void SetStageHidden(bool hidden) => _isStageHidden = hidden;
 
         public void PostConstruct()
         {
