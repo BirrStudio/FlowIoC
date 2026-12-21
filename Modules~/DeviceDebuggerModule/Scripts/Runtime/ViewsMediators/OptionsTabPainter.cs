@@ -12,7 +12,8 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
     /// The Options page: a foldout per category, a row per option drawn by its kind. A control
     /// raises the row and its value as text - the panel edits text, a Command parses it - and
     /// a Value row shows what its signal last carried. Rows are found again by key so a value
-    /// that arrives later repaints only its own row.
+    /// that arrives later repaints only its own row, and a control drawn again starts from the
+    /// value its key last carried rather than from its default.
     /// </summary>
     public class OptionsTabPainter
     {
@@ -91,8 +92,28 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             if (_values.TryGetValue(key, out Label value))
                 value.text = text;
 
-            if (!_controls.TryGetValue(key, out VisualElement control)) return;
+            if (_controls.TryGetValue(key, out VisualElement control))
+                ShowOn(control, text);
+        }
 
+        /// <summary>
+        /// The signal under this key is gone, or a holder bound anew carries it now - its scene loaded
+        /// again - so what the old one carried is dropped: a row drawn for the new one starts empty
+        /// rather than showing its predecessor's value.
+        /// </summary>
+        public void Forget(string key)
+        {
+            if (key == null) return;
+
+            _lastValues.Remove(key);
+            _dispatches.Remove(key);
+
+            if (_values.TryGetValue(key, out Label value))
+                value.text = DeviceDebuggerConstants.NO_VALUE;
+        }
+
+        private static void ShowOn(VisualElement control, string text)
+        {
             switch (control)
             {
                 case Toggle toggle when bool.TryParse(text, out bool on):
@@ -116,12 +137,21 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         private string LastValueOf(string key) =>
             _lastValues.TryGetValue(key, out string text) ? text : DeviceDebuggerConstants.NO_VALUE;
 
+        /// <summary>
+        /// A payload as the panel's text, numbers in the invariant culture: the one the slider and the
+        /// parser read, so a float feeds its slider on a device whose language writes a decimal comma.
+        /// </summary>
         private static string Join(object[] args)
         {
             var parts = new string[args.Length];
 
             for (int i = 0; i < args.Length; i++)
-                parts[i] = args[i] == null ? DeviceDebuggerConstants.NO_VALUE : args[i].ToString();
+                parts[i] = args[i] switch
+                {
+                    null => DeviceDebuggerConstants.NO_VALUE,
+                    IFormattable number => number.ToString(null, CultureInfo.InvariantCulture),
+                    _ => args[i].ToString()
+                };
 
             return string.Join(", ", parts);
         }
@@ -224,7 +254,18 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             return holder;
         }
 
-        private void Remember(DebugOptionVO option, VisualElement control) => _controls[option.Key] = control;
+        /// <summary>
+        /// Keeps the control under its key, and puts on it what the key last carried: the rows are
+        /// drawn anew on every open and every tab, and a toggle drawn at its default would contradict
+        /// the module it steers.
+        /// </summary>
+        private void Remember(DebugOptionVO option, VisualElement control)
+        {
+            _controls[option.Key] = control;
+
+            if (_lastValues.TryGetValue(option.Key, out string text))
+                ShowOn(control, text);
+        }
 
         private static Label Note(string text)
         {
