@@ -42,6 +42,11 @@ namespace Modules.DeviceDebuggerModule.Data.UnityObjects
         [Tooltip("How long three taps may take on a TripleTap zone, in seconds.")] [SerializeField, Min(LEAST_SECONDS)]
         private float _tripleTapWindowSeconds = 1f;
 
+        [Tooltip(
+            "A key that opens and closes the panel on a keyboard, beside the trigger: F1, or BackQuote. None: no key. Read from the Input System when it is installed and active, from the Input Manager otherwise, and passed over while one of the panel's text fields is typed in. A device without a keyboard never presses it, so one asset serves a phone and a desktop.")]
+        [SerializeField]
+        private KeyCode _toggleKey = KeyCode.None;
+
         [Tooltip("While the panel is closed, an error or an exception turns the corner red with the unread count; tapping it opens the Console.")]
         [SerializeField]
         private bool _showErrorBadge = true;
@@ -99,6 +104,8 @@ namespace Modules.DeviceDebuggerModule.Data.UnityObjects
         public float TripleTapWindowSeconds => Mathf.Max(LEAST_SECONDS, _tripleTapWindowSeconds);
 
         public float TripleTapSize => Mathf.Max(LEAST_TAP_SIZE, _tripleTapSize);
+
+        public KeyCode ToggleKey => _toggleKey;
 
         /// <summary>The badge opens the Console, so it is off while the Console is not shown.</summary>
         public bool ShowErrorBadge => _showErrorBadge && (Tabs & DebugTabs.Console) != 0;
