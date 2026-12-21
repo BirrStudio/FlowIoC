@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FlowIoC.BaseModule.Injectable.Attributes;
+using FlowIoC.BaseModule.Signals;
 using FlowIoC.BaseModule.ViewsMediators.Mediator;
 using FlowIoC.ConsoleModule;
 using Modules.DeviceDebuggerModule.Data.ValueObjects;
@@ -19,7 +20,9 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
     /// last PanelStateVO the module announced: the log list when the ring's version moved, the
     /// badge, the stats as often as the config says, a Value row when its signal fires. A Mediator
     /// injects its View and signals and nothing else, which is why the model's state arrives on
-    /// a signal, asked for once when the view registers.
+    /// a signal, asked for once when the view registers. The Value rows' signals are listened to
+    /// from one discovery to the next, the panel closed in between, so a value announced while it
+    /// is closed is the one its control shows when it opens.
     /// </summary>
     public class DeviceDebuggerMediator : IMediator
     {
@@ -30,6 +33,10 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         private StatsSampler _sampler;
         private readonly List<ConsoleLog> _visible = new();
         private readonly Dictionary<DebugOptionVO, Action<object[]>> _valueListeners = new();
+
+        // The signal each Value row's key was last heard on, so a key whose holder went or was bound
+        // anew loses the value the old holder carried.
+        private readonly Dictionary<string, ISignalBody> _valueSources = new();
 
         private PanelStateVO _state;
         private bool _configured;
@@ -78,6 +85,7 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             _signals.PanelStateChanged.RemoveListener(PanelStateChanged);
 
             StopValueListeners();
+            _valueSources.Clear();
             _state = null;
             _configured = false;
         }
@@ -134,7 +142,6 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             _view.ShowPanel(state.IsOpen);
 
             if (state.IsOpen) ShowActiveTab();
-            else StopValueListeners();
         }
 
         // ======================== The tick ========================
@@ -218,6 +225,7 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         private void PaintDiscovered()
         {
             _paintedOptionsVersion = _state.OptionsVersion;
+            ForgetValuesOfGoneSignals();
             _view.PaintOptions(_state.Options);
             _view.PaintSignals(_state.Signals);
             _view.PaintInfo(_state.Info);
@@ -303,5 +311,34 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         }
 
         private void ValueArrived(DebugOptionVO row, object[] args) => _view.ShowOptionValue(row.Key, args);
+
+        /// <summary>
+        /// What a Value row last showed belongs to the signal that carried it. A key this discovery
+        /// did not find again, or found on another signal - its holder bound anew when its scene
+        /// loaded again - starts from no value rather than from what the old holder carried.
+        /// </summary>
+        private void ForgetValuesOfGoneSignals()
+        {
+            var found = new Dictionary<string, ISignalBody>();
+
+            if (_state?.Options != null)
+            {
+                foreach (DebugOptionVO option in _state.Options)
+                {
+                    if (option.Kind == DebugOptionKind.Value && option.Signal != null) found[option.Key] = option.Signal;
+                }
+            }
+
+            foreach (KeyValuePair<string, ISignalBody> heard in _valueSources)
+            {
+                if (!found.TryGetValue(heard.Key, out ISignalBody signal) || !ReferenceEquals(signal, heard.Value))
+                    _view.ForgetOptionValue(heard.Key);
+            }
+
+            _valueSources.Clear();
+
+            foreach (KeyValuePair<string, ISignalBody> pair in found)
+                _valueSources[pair.Key] = pair.Value;
+        }
     }
 }

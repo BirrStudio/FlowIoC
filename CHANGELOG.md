@@ -5,6 +5,14 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Device Debugger: a control drawn again, each time the panel opens or changes tab, shows what its module last announced instead of its default, and a value announced while the panel was closed is shown when it opens.
+- Device Debugger: a float or double value reaches its slider on a device whose language writes a decimal comma.
+- Modules: Device Debugger 1.5.1.
+
 ## [1.48.4] - 2026-12-20
 
 ### Fixed

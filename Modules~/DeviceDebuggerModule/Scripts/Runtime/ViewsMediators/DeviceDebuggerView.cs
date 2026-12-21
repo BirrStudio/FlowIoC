@@ -207,6 +207,9 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         /// <summary>A watched signal was dispatched: the rows under its key show what it carried.</summary>
         public void ShowOptionValue(string key, object[] args) => _options?.ShowValue(key, args);
 
+        /// <summary>The signal under the key is gone or was bound anew: its rows start from no value.</summary>
+        public void ForgetOptionValue(string key) => _options?.Forget(key);
+
         public void PaintSignals(IReadOnlyList<DebugSignalVO> rows) => _signals?.Paint(rows);
 
         public void PaintStats(StatsSampleVO sample) => _stats?.Paint(sample);
