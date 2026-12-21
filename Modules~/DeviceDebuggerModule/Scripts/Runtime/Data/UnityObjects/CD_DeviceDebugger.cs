@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Modules.DeviceDebuggerModule.Data.ValueObjects;
 using Modules.DeviceDebuggerModule.Enums;
 using UnityEngine;
 
@@ -77,6 +78,15 @@ namespace Modules.DeviceDebuggerModule.Data.UnityObjects
         [SerializeField, Min(0)]
         private int _bottomInset = 24;
 
+        [Header("Layout")]
+        [Tooltip("How the panel stands on a phone or a tablet - and in the Editor while it builds for Android or iOS, or the Device Simulator shows a phone. The default covers the screen, sized by physical size.")]
+        [SerializeField]
+        private DebugLayoutCVO _handheldLayout = new();
+
+        [Tooltip("How the panel stands on a desktop, a console or a handheld PC - and in the Editor otherwise. The default covers the screen as on a phone; Left with DeviceDebuggerPanelSettings_ScreenHeight docks it beside a game that plays on, at a size a monitor can read.")]
+        [SerializeField]
+        private DebugLayoutCVO _desktopLayout = new();
+
         [Header("Stats")]
         [Tooltip("How many frame times the Stats graph keeps; 120 is two seconds at sixty frames a second.")]
         [SerializeField, Min(1)]
@@ -99,6 +109,10 @@ namespace Modules.DeviceDebuggerModule.Data.UnityObjects
         public float TripleTapWindowSeconds => Mathf.Max(LEAST_SECONDS, _tripleTapWindowSeconds);
 
         public float TripleTapSize => Mathf.Max(LEAST_TAP_SIZE, _tripleTapSize);
+
+        public DebugLayoutCVO HandheldLayout => _handheldLayout ?? new DebugLayoutCVO();
+
+        public DebugLayoutCVO DesktopLayout => _desktopLayout ?? new DebugLayoutCVO();
 
         /// <summary>The badge opens the Console, so it is off while the Console is not shown.</summary>
         public bool ShowErrorBadge => _showErrorBadge && (Tabs & DebugTabs.Console) != 0;

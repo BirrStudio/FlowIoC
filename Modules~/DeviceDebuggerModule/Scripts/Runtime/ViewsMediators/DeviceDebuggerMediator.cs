@@ -193,6 +193,7 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             if (_state == null || !_view.IsBuilt) return;
 
             _view.ApplyConfig(_state.Config);
+            _view.ApplyLayout(_state.Layout);
             _sampler = new StatsSampler(_state.Config.StatsWindow);
             _view.SetTriggerFps(0f, false);
             _view.ShowPanel(_state.IsOpen);

@@ -54,6 +54,8 @@ namespace Modules.DeviceDebuggerModule.Models
 
         public int OptionsVersion { get; private set; }
 
+        public DebugLayoutCVO Layout { get; private set; } = new();
+
         public DeviceDebuggerModel()
         {
             // Usable before PostConstruct, so a test or an early caller never meets a null ring.
@@ -101,6 +103,8 @@ namespace Modules.DeviceDebuggerModule.Models
 
             if (rows != null) _info.AddRange(rows);
         }
+
+        public void SetLayout(DebugLayoutCVO layout) => Layout = layout ?? new DebugLayoutCVO();
 
         public Signal TriggerFor(string optionKey, string label, out bool created)
         {
