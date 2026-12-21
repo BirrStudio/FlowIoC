@@ -177,8 +177,10 @@ namespace Modules.AudioModule.Editor
         {
             painter.Heading("Player settings on this machine");
 
+            painter.Field("Master", Describe(AudioConstants.PREFS_MASTER_ENABLED, AudioConstants.PREFS_MASTER_VOLUME));
             painter.Field("Music", Describe(AudioConstants.PREFS_MUSIC_ENABLED, AudioConstants.PREFS_MUSIC_VOLUME));
             painter.Field("Sound", Describe(AudioConstants.PREFS_SFX_ENABLED, AudioConstants.PREFS_SFX_VOLUME));
+            painter.Field("Ambience", Describe(AudioConstants.PREFS_AMBIENT_ENABLED, AudioConstants.PREFS_AMBIENT_VOLUME));
 
             painter.Actions(new ModulePanelAction("Reset to on and full", ResetPlayerSettings, !EditorApplication.isPlaying, destructive: true));
         }
@@ -257,6 +259,10 @@ namespace Modules.AudioModule.Editor
             PlayerPrefs.DeleteKey(AudioConstants.PREFS_MUSIC_VOLUME);
             PlayerPrefs.DeleteKey(AudioConstants.PREFS_SFX_ENABLED);
             PlayerPrefs.DeleteKey(AudioConstants.PREFS_SFX_VOLUME);
+            PlayerPrefs.DeleteKey(AudioConstants.PREFS_MASTER_ENABLED);
+            PlayerPrefs.DeleteKey(AudioConstants.PREFS_MASTER_VOLUME);
+            PlayerPrefs.DeleteKey(AudioConstants.PREFS_AMBIENT_ENABLED);
+            PlayerPrefs.DeleteKey(AudioConstants.PREFS_AMBIENT_VOLUME);
             PlayerPrefs.Save();
         }
     }

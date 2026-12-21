@@ -18,8 +18,9 @@ namespace Modules.AudioModule.Models
     {
         [Inject(nameof(AudioServiceContext))] private GameObject _root { get; set; }
 
-        private readonly bool[] _enabled = {true, true};
-        private readonly float[] _volume = {1f, 1f};
+        // Indexed by AudioBus: Music, Sfx, Master, Ambient.
+        private readonly bool[] _enabled = {true, true, true, true};
+        private readonly float[] _volume = {1f, 1f, 1f, 1f};
 
         public bool IsPostConstructed { get; set; }
 

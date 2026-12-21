@@ -172,6 +172,10 @@ namespace Modules.AudioModule.Models
             return pick;
         }
 
+        public float NextPitchOffset(float spread) => (float) (_random.NextDouble() * 2.0 - 1.0) * spread;
+
+        public float NextStartTime(AudioClip clip) => clip != null ? (float) _random.NextDouble() * clip.length : 0f;
+
         private bool TryGetRecord(string module, out AudioBankVO record)
         {
             record = null;

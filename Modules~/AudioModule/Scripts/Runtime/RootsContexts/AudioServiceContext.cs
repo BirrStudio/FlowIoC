@@ -53,6 +53,9 @@ namespace Modules.AudioModule.RootsContexts
 
             CommandBinder.Bind(_internalSignals.Play).ToSequence<PlaySoundCommand>();
             CommandBinder.Bind(_internalSignals.PlayAt).ToSequence<PlaySoundAtCommand>();
+            CommandBinder.Bind(_internalSignals.PlayAttached).ToSequence<PlaySoundAttachedCommand>();
+            CommandBinder.Bind(_internalSignals.Stop).ToSequence<StopSoundCommand>();
+            CommandBinder.Bind(_internalSignals.StopCopy).ToSequence<StopSoundCopyCommand>();
             CommandBinder.Bind(_internalSignals.PlayMusic).ToSequence<PlayMusicCommand>();
             CommandBinder.Bind(_internalSignals.StopMusic).ToSequence<StopMusicCommand>();
             CommandBinder.Bind(_internalSignals.LoadBank).ToSequence<LoadBankCommand>();
@@ -63,6 +66,10 @@ namespace Modules.AudioModule.RootsContexts
             CommandBinder.Bind(_signals.Incoming.SetSfxEnabled).ToSequence<StoreBusEnabledCommand>(AudioBus.Sfx);
             CommandBinder.Bind(_signals.Incoming.SetMusicVolume).ToSequence<StoreBusVolumeCommand>(AudioBus.Music);
             CommandBinder.Bind(_signals.Incoming.SetSfxVolume).ToSequence<StoreBusVolumeCommand>(AudioBus.Sfx);
+            CommandBinder.Bind(_signals.Incoming.SetMasterEnabled).ToSequence<StoreBusEnabledCommand>(AudioBus.Master);
+            CommandBinder.Bind(_signals.Incoming.SetMasterVolume).ToSequence<StoreBusVolumeCommand>(AudioBus.Master);
+            CommandBinder.Bind(_signals.Incoming.SetAmbientEnabled).ToSequence<StoreBusEnabledCommand>(AudioBus.Ambient);
+            CommandBinder.Bind(_signals.Incoming.SetAmbientVolume).ToSequence<StoreBusVolumeCommand>(AudioBus.Ambient);
             CommandBinder.Bind(_signals.Incoming.Mute).ToSequence<MuteCommand>();
             CommandBinder.Bind(_signals.Incoming.Unmute).ToSequence<UnmuteCommand>();
         }

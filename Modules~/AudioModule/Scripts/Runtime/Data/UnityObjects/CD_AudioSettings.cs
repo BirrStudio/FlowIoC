@@ -28,6 +28,12 @@ namespace Modules.AudioModule.Data.UnityObjects
         [Tooltip("The mixer's exposed parameter for the sound effects level, in decibels.")]
         public string SfxVolumeParameter = "SfxVolume";
 
+        [Tooltip("The mixer's exposed parameter for the master level, in decibels. Empty: the mixer has no master level, and the master switch only keeps new effects from starting; music and what already plays go on.")]
+        public string MasterVolumeParameter = "";
+
+        [Tooltip("The mixer's exposed parameter for the ambience level, in decibels. Empty: the Ambient channel follows the sound effects level.")]
+        public string AmbientVolumeParameter = "";
+
         public List<AudioVoicesCVO> Voices = new()
         {
             new AudioVoicesCVO {Channel = AudioChannel.Sfx, Initial = 6, Max = 16},
@@ -40,6 +46,34 @@ namespace Modules.AudioModule.Data.UnityObjects
 
         [Min(0f), Tooltip("Seconds the mixer takes to move to a snapshot.")]
         public float SnapshotTransition = 0.5f;
+
+        [Range(0f, 5f), Tooltip("How much a moving sound or listener bends the pitch (Unity's Doppler Level), given to every voice. 0 turns it off.")]
+        public float DopplerLevel = 1f;
+
+        [Min(0f), Tooltip("Seconds a sound takes to fade out when it is stopped by its key.")]
+        public float StopFade = 0.25f;
+
+        /// <summary>The exposed parameter a level writes to; empty when the mixer has none for it.</summary>
+        public string ParameterOf(AudioBus bus) =>
+            bus switch
+            {
+                AudioBus.Music => MusicVolumeParameter,
+                AudioBus.Master => MasterVolumeParameter,
+                AudioBus.Ambient => AmbientVolumeParameter,
+                _ => SfxVolumeParameter
+            };
+
+        /// <summary>
+        /// The level a channel follows besides Master. The Ambient channel follows a level of its own only where the mixer
+        /// has one, and the sound effects level otherwise, as it always did.
+        /// </summary>
+        public AudioBus BusOf(AudioChannel channel) =>
+            channel switch
+            {
+                AudioChannel.Music => AudioBus.Music,
+                AudioChannel.Ambient when !string.IsNullOrEmpty(AmbientVolumeParameter) => AudioBus.Ambient,
+                _ => AudioBus.Sfx
+            };
 
         /// <summary>The voices a channel has; a channel the list leaves out gets the defaults.</summary>
         public AudioVoicesCVO VoicesFor(AudioChannel channel)

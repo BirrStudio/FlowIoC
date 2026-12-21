@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Modules.AudioModule.Entities;
+using Modules.AudioModule.Shared;
 using Modules.AudioModule.Shared.Enums;
 
 namespace Modules.AudioModule.Models
@@ -9,6 +10,7 @@ namespace Modules.AudioModule.Models
     internal class AudioVoiceModel : IAudioVoiceModel
     {
         private readonly Dictionary<AudioChannel, List<AudioVoice>> _voices = new();
+        private readonly List<AudioVoice> _indexed = new();
         private readonly AudioVoice[] _music = new AudioVoice[2];
         private int _currentMusic = -1;
 
@@ -34,6 +36,17 @@ namespace Modules.AudioModule.Models
                 _voices[voice.Channel] = voices = new List<AudioVoice>();
 
             voices.Add(voice);
+            voice.Index = _indexed.Count;
+            _indexed.Add(voice);
+        }
+
+        public AudioVoice Find(AudioHandle handle)
+        {
+            if (handle.IsEmpty || handle.Voice < 0 || handle.Voice >= _indexed.Count)
+                return null;
+
+            AudioVoice voice = _indexed[handle.Voice];
+            return voice.Generation == handle.Generation ? voice : null;
         }
 
         public IReadOnlyList<AudioVoice> VoicesOf(AudioChannel channel) =>
@@ -62,6 +75,54 @@ namespace Modules.AudioModule.Models
 
             return oldest;
         }
+
+        public int CountPlaying(AudioChannel channel, AudioKey key)
+        {
+            int count = 0;
+
+            foreach (AudioVoice voice in VoicesOf(channel))
+            {
+                if (IsPlaying(voice, key))
+                    count++;
+            }
+
+            return count;
+        }
+
+        public AudioVoice FindOldestPlaying(AudioChannel channel, AudioKey key)
+        {
+            AudioVoice oldest = null;
+
+            foreach (AudioVoice voice in VoicesOf(channel))
+            {
+                if (IsPlaying(voice, key) && (oldest == null || voice.StartedAt < oldest.StartedAt))
+                    oldest = voice;
+            }
+
+            return oldest;
+        }
+
+        public AudioVoice FindLeastImportant(AudioChannel channel)
+        {
+            AudioVoice least = null;
+
+            foreach (AudioVoice voice in VoicesOf(channel))
+            {
+                if (!voice.IsBusy)
+                    continue;
+
+                // Among equals, one already fading out to stop goes first, then the oldest.
+                if (least == null
+                    || voice.Priority > least.Priority
+                    || (voice.Priority == least.Priority
+                        && (voice.IsStopping != least.IsStopping ? voice.IsStopping : voice.StartedAt < least.StartedAt)))
+                    least = voice;
+            }
+
+            return least;
+        }
+
+        private static bool IsPlaying(AudioVoice voice, AudioKey key) => voice.IsBusy && !voice.IsStopping && voice.Key == key;
 
         public void SetMusicVoices(AudioVoice first, AudioVoice second)
         {

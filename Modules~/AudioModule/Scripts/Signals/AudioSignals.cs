@@ -27,6 +27,18 @@ namespace Modules.AudioModule.Signals
         /// <summary>The player moved the sound effects level, 0 to 1. Stored, and applied at once.</summary>
         public Signal<float> SetSfxVolume = new();
 
+        /// <summary>The player turned all sound on or off. Stored, and applied at once.</summary>
+        public Signal<bool> SetMasterEnabled = new();
+
+        /// <summary>The player moved the master level, 0 to 1. Stored, and applied at once.</summary>
+        public Signal<float> SetMasterVolume = new();
+
+        /// <summary>The player turned ambience on or off. Stored, and applied at once.</summary>
+        public Signal<bool> SetAmbientEnabled = new();
+
+        /// <summary>The player moved the ambience level, 0 to 1. Stored, and applied at once.</summary>
+        public Signal<float> SetAmbientVolume = new();
+
         /// <summary>Hold every sound where it is - an ad opened. Counted: two Mutes need two Unmutes.</summary>
         public Signal Mute = new();
 

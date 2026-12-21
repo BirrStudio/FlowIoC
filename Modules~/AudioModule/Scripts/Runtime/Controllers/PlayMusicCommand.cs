@@ -54,7 +54,7 @@ namespace Modules.AudioModule.Controllers
             float crossfade = _settings.Settings.MusicCrossfade;
             AudioVoice next = _voices.NextMusic;
 
-            next.Play(_key, clips[_banks.PickVariant(_key, clips.Count)], sound, _settings.Root.position, 0f);
+            next.Play(_key, clips[_banks.PickVariant(_key, clips.Count)], sound, _settings.Root.position, 0f, 1f);
             next.FadeTo(sound.Volume, crossfade, false);
             current?.FadeTo(0f, crossfade, true);
 

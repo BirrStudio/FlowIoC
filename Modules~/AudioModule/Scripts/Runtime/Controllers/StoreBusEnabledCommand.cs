@@ -22,7 +22,7 @@ namespace Modules.AudioModule.Controllers
         public override void Execute(AudioBus bus)
         {
             _settings.SetEnabled(bus, _on);
-            PlayerPrefs.SetInt(bus == AudioBus.Music ? AudioConstants.PREFS_MUSIC_ENABLED : AudioConstants.PREFS_SFX_ENABLED, _on ? 1 : 0);
+            PlayerPrefs.SetInt(AudioConstants.EnabledKeyOf(bus), _on ? 1 : 0);
             _functions.Call<ApplyBusLevelsFunction>().Execute();
         }
     }

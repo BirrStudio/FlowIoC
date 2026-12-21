@@ -26,6 +26,7 @@ namespace Modules.AudioModule.Controllers
             var source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.outputAudioMixerGroup = _settings.Settings.GroupOf(channel);
+            source.dopplerLevel = _settings.Settings.DopplerLevel;
 
             var voice = new AudioVoice(source, channel, _coroutines);
 

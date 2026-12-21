@@ -20,6 +20,24 @@ namespace Modules.AudioModule.Services
         /// <summary>Plays a sound effect from a point in the world; its row's spatial blend decides how 3D it sounds.</summary>
         void PlayAt(AudioKey key, Vector3 position);
 
+        /// <summary>
+        /// Plays a sound effect on a Transform and keeps it there until it ends or is stopped - a loop on a moving object.
+        /// Answers the handle of that one copy, the empty handle when the sound did not start.
+        /// </summary>
+        AudioHandle PlayAttached(AudioKey key, Transform target);
+
+        /// <summary>Fades out every copy of a sound still playing - a loop above all. Music stops through StopMusic.</summary>
+        void Stop(AudioKey key);
+
+        /// <summary>Fades out the one copy a handle names, if its voice still plays it; every other copy plays on.</summary>
+        void Stop(AudioHandle handle);
+
+        /// <summary>
+        /// Whether the copy a handle names still plays: a full channel can take its voice for a one-shot that matters at least
+        /// as much, or for a loop that matters more.
+        /// </summary>
+        bool IsPlaying(AudioHandle handle);
+
         /// <summary>Crossfades the music to this track. The track already playing is left alone.</summary>
         void PlayMusic(AudioKey key);
 
@@ -37,7 +55,7 @@ namespace Modules.AudioModule.Services
         /// <summary>Moves the mixer to a snapshot - <see cref="AudioSnapshot.Ducked"/>, or one of the game's own mixer.</summary>
         void ApplySnapshot(AudioSnapshot snapshot);
 
-        /// <summary>The player's choice. True until a game turns it off.</summary>
+        /// <summary>The player's choice for a level. True until a game turns it off.</summary>
         bool IsEnabled(AudioBus bus);
 
         /// <summary>The player's level, 0 to 1. Full until a game moves it.</summary>
