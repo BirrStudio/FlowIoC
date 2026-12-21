@@ -1,6 +1,7 @@
 using FlowIoC.BaseModule.Controller;
 using FlowIoC.BaseModule.Function.Provider;
 using FlowIoC.BaseModule.Injectable.Attributes;
+using Modules.AudioModule.Entities;
 using Modules.AudioModule.Shared;
 using UnityEngine;
 
@@ -14,6 +15,6 @@ namespace Modules.AudioModule.Controllers
         [Inject] private IFunctionProvider _functions { get; set; }
 
         public override void Execute() =>
-            _functions.Call<StartSoundFunction>().AddParams(_key, true, _position).ExecuteAndGetResult<bool>();
+            _functions.Call<StartSoundFunction>().AddParams(_key, true, _position).ExecuteAndGetResult<AudioVoice>();
     }
 }

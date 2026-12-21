@@ -50,5 +50,11 @@ namespace Modules.AudioModule.Models
 
         /// <summary>A variant index out of <paramref name="count"/>, never the one the key played last.</summary>
         int PickVariant(AudioKey key, int count);
+
+        /// <summary>A number of semitones drawn evenly between -<paramref name="spread"/> and +<paramref name="spread"/>.</summary>
+        float NextPitchOffset(float spread);
+
+        /// <summary>A point in a clip, 0 to its length: where a loop starts, so copies of it started together do not play in step.</summary>
+        float NextStartTime(AudioClip clip);
     }
 }

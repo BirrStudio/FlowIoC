@@ -1,5 +1,6 @@
 using System;
 using FlowIoC.BaseModule.Signals;
+using Modules.AudioModule.Data.ValueObjects;
 using Modules.AudioModule.Shared;
 using UnityEngine;
 
@@ -15,8 +16,14 @@ namespace Modules.AudioModule.Signals
     internal class AudioInternalSignals : ISignalHolder
     {
         public Signal Initialize = new();
-        public Signal<AudioKey> Play = new();
-        public Signal<AudioKey, Vector3> PlayAt = new();
+        // Play and PlayAt hide their runs from the Flow Console, as a tick does: a busy scene plays dozens of sounds a second,
+        // and a logged run cost about 1 ms and 20 KB of garbage in the Editor, against about 3 us and 130 bytes (the
+        // signal's payload) unlogged. A warning inside one still names its step.
+        public Signal<AudioKey> Play = new(hideCommandLog: true);
+        public Signal<AudioKey, Vector3> PlayAt = new(hideCommandLog: true);
+        public Signal<AttachedSoundVO> PlayAttached = new(hideCommandLog: true);
+        public Signal<AudioKey> Stop = new();
+        public Signal<AudioHandle> StopCopy = new(hideCommandLog: true);
         public Signal<AudioKey> PlayMusic = new();
         public Signal StopMusic = new();
         public Signal<string, Action<bool>> LoadBank = new();

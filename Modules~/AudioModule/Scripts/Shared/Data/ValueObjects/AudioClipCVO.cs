@@ -37,5 +37,20 @@ namespace Modules.AudioModule.Shared.Data.ValueObjects
 
         [Min(0f), Tooltip("Seconds that must pass before this sound plays again. A play inside the gap is dropped.")]
         public float MinInterval;
+
+        [Range(0, 256), Tooltip("How much this sound matters when voices run short: 0 the most, 256 the least. A channel that steals by priority stops its least important sound for a more important one, and Unity's own voice limit drops the least important first.")]
+        public int Priority = 128;
+
+        [Min(0), Tooltip("The most copies of this sound that play at once; 0 sets no limit. A one-shot past it takes the voice of its oldest copy. A loop past it is not started, and the copy playing goes on.")]
+        public int MaxInstances;
+
+        [Range(0f, 12f), Tooltip("Semitones each play's pitch may move up or down at random, so a sound played often does not repeat itself. 0 keeps the clip's own pitch.")]
+        public float PitchSpread;
+
+        [Tooltip("How a 3D sound fades between Min Distance and Max Distance. Linear reaches silence at Max Distance; Logarithmic is Unity's default and never quite does.")]
+        public AudioRolloffMode Rolloff = AudioRolloffMode.Logarithmic;
+
+        [Tooltip("A loop starts at a random point of its clip, so copies started together - three torches lit at once - do not play in step and sound as one. Off: every copy starts at the clip's beginning. Music always starts at its beginning.")]
+        public bool RandomStart;
     }
 }

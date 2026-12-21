@@ -7,6 +7,12 @@ namespace Modules.AudioModule.Enums
         Oldest = 0,
 
         /// <summary>The new sound is dropped.</summary>
-        Reject = 1
+        Reject = 1,
+
+        /// <summary>
+        /// The least important voice - the highest Priority number, the oldest of equals - stops and plays the new
+        /// sound, unless every voice playing matters more than the new sound, which is then dropped.
+        /// </summary>
+        LowestPriority = 2
     }
 }

@@ -19,7 +19,7 @@ namespace Modules.AudioModule.Controllers
         public override void Execute(AudioBus bus)
         {
             _settings.SetVolume(bus, _volume);
-            PlayerPrefs.SetFloat(bus == AudioBus.Music ? AudioConstants.PREFS_MUSIC_VOLUME : AudioConstants.PREFS_SFX_VOLUME, _settings.VolumeOf(bus));
+            PlayerPrefs.SetFloat(AudioConstants.VolumeKeyOf(bus), _settings.VolumeOf(bus));
             _functions.Call<ApplyBusLevelsFunction>().Execute();
         }
     }

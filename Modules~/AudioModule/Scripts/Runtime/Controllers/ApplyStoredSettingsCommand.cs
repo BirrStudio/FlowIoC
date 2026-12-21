@@ -17,15 +17,21 @@ namespace Modules.AudioModule.Controllers
 
         public override void Execute()
         {
-            _settings.SetEnabled(AudioBus.Music, PlayerPrefs.GetInt(AudioConstants.PREFS_MUSIC_ENABLED, 1) == 1);
-            _settings.SetVolume(AudioBus.Music, PlayerPrefs.GetFloat(AudioConstants.PREFS_MUSIC_VOLUME, 1f));
-            _settings.SetEnabled(AudioBus.Sfx, PlayerPrefs.GetInt(AudioConstants.PREFS_SFX_ENABLED, 1) == 1);
-            _settings.SetVolume(AudioBus.Sfx, PlayerPrefs.GetFloat(AudioConstants.PREFS_SFX_VOLUME, 1f));
+            Read(AudioBus.Music);
+            Read(AudioBus.Sfx);
+            Read(AudioBus.Master);
+            Read(AudioBus.Ambient);
 
             if (_settings.Settings.Mixer == null)
                 FlowLogger.LogWarning("ApplyStoredSettings - CD_AudioSettings has no mixer, so the music and sound levels and the snapshots do nothing. File the module's CD_AudioSettings on AudioServiceRoot, or give yours a mixer.");
 
             _functions.Call<ApplyBusLevelsFunction>().Execute();
+        }
+
+        private void Read(AudioBus bus)
+        {
+            _settings.SetEnabled(bus, PlayerPrefs.GetInt(AudioConstants.EnabledKeyOf(bus), 1) == 1);
+            _settings.SetVolume(bus, PlayerPrefs.GetFloat(AudioConstants.VolumeKeyOf(bus), 1f));
         }
     }
 }

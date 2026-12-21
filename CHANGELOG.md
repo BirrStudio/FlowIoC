@@ -5,6 +5,21 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Audio: Master and Ambient levels beside Music and Sfx, written to the mixer parameters CD_AudioSettings names. Both are empty by default, so a mixer without them behaves as before.
+- Audio: a sound's Priority, MaxInstances, PitchSpread and Rolloff on its bank row, and AudioSteal.LowestPriority, which stops a full channel's least important voice for a sound that matters at least as much.
+- Audio: IAudioService.Stop and IAudioService.Commands.Stop fade every copy of a sound out over CD_AudioSettings.StopFade, and CD_AudioSettings.DopplerLevel goes on every voice.
+- Audio: IAudioService.PlayAttached keeps an effect on a moving Transform and answers an AudioHandle, which Stop(AudioHandle) and IsPlaying take.
+- Audio: a sound's RandomStart starts a loop at a random point of its clip, so copies started together do not play in step. Off by default.
+- Modules: Audio 1.2.0.
+
+### Changed
+
+- Audio: Play, PlayAt and PlayAttached hide their runs from the Flow Console, as a tick does; a logged run cost about 1 ms and 20 KB of garbage in the Editor.
+
 ## [1.48.4] - 2026-12-20
 
 ### Fixed
