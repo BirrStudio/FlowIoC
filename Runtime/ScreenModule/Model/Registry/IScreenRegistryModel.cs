@@ -8,8 +8,10 @@ namespace FlowIoC.ScreenModule.Model.Registry
 {
     internal interface IScreenRegistryModel
     {
-        void RegisterScreenManager(ScreenManagerVO manager);
+        /// <summary>False when the manager is null or its id is taken; the reason is logged.</summary>
+        bool RegisterScreenManager(ScreenManagerVO manager);
         ScreenManagerVO GetScreenManager(int managerId);
+        IReadOnlyCollection<ScreenManagerVO> GetAllScreenManagers();
 
         bool RegisterScreen(ScreenEntry entry);
         bool TryGetEntry(int managerId, Type viewType, out ScreenEntry entry);

@@ -750,7 +750,7 @@ namespace FlowIoC.Editor.Help.Pages
                 + "    .ToSequence<IWorldPointerService.Commands.UnregisterAll>()\n"
                 + "    .ToSequence<IHapticService.Commands.Play>(HapticPreset.Success);");
             painter.Paragraph(
-                "Screen: LoadAll, LoadByTag, HideAll, HideByTag, UnloadAll, UnloadByTag. Pool: InitializeAll, "
+                "Screen: LoadAll, LoadByTag, HideAll, HideByTag, HideStage, ShowStage, UnloadAll, UnloadByTag. Pool: InitializeAll, "
                 + "InitializeGroup. Asset: LoadGroupByLabel<T>, ReleaseGroup, DownloadDependencies. Loading: "
                 + "Begin, Await. Haptic: Play, SetEnabled. Counter: Stop. World Pointer: UnregisterAll. "
                 + "LocalSave: Save, SaveAll. What is not a step is a call that takes a runtime object or the "

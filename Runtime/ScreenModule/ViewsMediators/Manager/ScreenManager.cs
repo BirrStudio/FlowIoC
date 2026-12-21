@@ -15,5 +15,11 @@ namespace FlowIoC.ScreenModule.ViewsMediators.Manager
     {
         public bool IsRegistered { get; set; }
         public ScreenManagerVO ManagerData = new();
+
+        /// <summary>
+        /// The manager's data names its own object, which holds its canvas, before its view
+        /// registers in Start: the stage hides and shows the manager through it.
+        /// </summary>
+        private void Awake() => ManagerData.Root = transform;
     }
 }

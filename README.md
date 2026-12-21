@@ -1266,10 +1266,11 @@ provider runs its coroutine to the end before it pools anything.
 
 Every Service among them ships the calls that are fixed steps of a flow as Commands nested in its
 interface, under `Commands` — type the interface, press `.`, and the list is every step it ships:
-`IScreenService.Commands.LoadAll`, `LoadByTag`, `HideAll`, `HideByTag`, `UnloadAll`, `UnloadByTag`;
-`IPoolService.Commands.InitializeAll`, `InitializeGroup`; `IAssetService.Commands.LoadGroupByLabel<T>`,
-`ReleaseGroup`, `DownloadDependencies`. The argument is given at the binding, a step that waits on its
-work holds the sequence, and the flow reads from the Context:
+`IScreenService.Commands.LoadAll`, `LoadByTag`, `HideAll`, `HideByTag`, `HideStage`, `ShowStage`, `UnloadAll`,
+`UnloadByTag`; `IPoolService.Commands.InitializeAll`, `InitializeGroup`;
+`IAssetService.Commands.LoadGroupByLabel<T>`, `ReleaseGroup`, `DownloadDependencies`. The argument is
+given at the binding, a step that waits on its work holds the sequence, and the flow reads from the
+Context:
 
 ```csharp
 CommandBinder.Bind(_signals.Incoming.LeaveMatch)

@@ -20,12 +20,12 @@ namespace FlowIoC.ScreenModule.Model.Registry
         [ShowInModelViewer] private readonly Dictionary<int, ScreenManagerVO> _managers = new();
         [ShowInModelViewer] private readonly Dictionary<(int managerId, Type viewType), ScreenEntry> _screens = new();
 
-        public void RegisterScreenManager(ScreenManagerVO manager)
+        public bool RegisterScreenManager(ScreenManagerVO manager)
         {
             if (manager == null)
             {
                 FlowLogger.LogError(SystemLogType.Screen, "[ScreenRegistryModel] Screen manager is null!");
-                return;
+                return false;
             }
 
             if (manager.ScreenLayerList == null || manager.ScreenLayerList.Count == 0)
@@ -34,12 +34,15 @@ namespace FlowIoC.ScreenModule.Model.Registry
             if (_managers.ContainsKey(manager.ManagerID))
             {
                 FlowLogger.LogError(SystemLogType.Screen, $"[ScreenRegistryModel] Manager has already been registered with ID: {manager.ManagerID}");
-                return;
+                return false;
             }
 
             _managers[manager.ManagerID] = manager;
             FlowLogger.Log(SystemLogType.Screen, $"[ScreenRegistryModel.RegisterScreenManager][manager({manager.ManagerID})]");
+            return true;
         }
+
+        public IReadOnlyCollection<ScreenManagerVO> GetAllScreenManagers() => _managers.Values;
 
         public ScreenManagerVO GetScreenManager(int managerId)
         {

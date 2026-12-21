@@ -22,6 +22,13 @@ namespace FlowIoC.ScreenModule.Service
         CheckSubService Check { get; }
         TryGetSubService TryGet { get; }
         HideSubService Hide { get; }
+
+        /// <summary>
+        /// Takes every screen off the stage and puts it back, closing none: <c>_screenService.Stage.Hide()</c>,
+        /// <c>_screenService.Stage.Show()</c>.
+        /// </summary>
+        StageSubService Stage { get; }
+
         UnloadSubService Unload { get; }
 
         /// <summary>
@@ -29,8 +36,8 @@ namespace FlowIoC.ScreenModule.Service
         /// the one name a game knows - the Service it injects - is also where its steps are found:
         /// <c>.ToSequence&lt;IScreenService.Commands.LoadByTag&gt;(ScreenTag.GroupA)</c>. Each step is
         /// a file of its own, <c>IScreenService.Commands.&lt;Step&gt;.cs</c>: LoadAll and LoadByTag
-        /// hold the sequence until the screens are in; HideAll, HideByTag, UnloadAll and
-        /// UnloadByTag act and return.
+        /// hold the sequence until the screens are in; HideAll, HideByTag, HideStage, ShowStage,
+        /// UnloadAll and UnloadByTag act and return.
         /// </summary>
         public static partial class Commands
         {
