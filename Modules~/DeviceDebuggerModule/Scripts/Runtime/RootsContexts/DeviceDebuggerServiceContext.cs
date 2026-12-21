@@ -44,6 +44,7 @@ namespace Modules.DeviceDebuggerModule.RootsContexts
             CommandBinder.Bind(_internalSignals.StopCapture).ToSequence<StopLogCaptureCommand>();
 
             CommandBinder.Bind(_internalSignals.Initialize)
+                .ToSequence<ChooseLayoutCommand>()
                 .ToSequence<InitializeDeviceDebuggerCommand>()
                 .ToSequence<ReportPanelStateCommand>();
 

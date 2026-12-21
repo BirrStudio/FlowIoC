@@ -26,6 +26,8 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         private const string TAB_ON_CLASS = "dd-tab-on";
         private const string TRIGGER_TAP_CLASS = "dd-trigger-tap";
         private const string BADGE_ON_CLASS = "dd-badge-on";
+        private const string DOCK_LEFT_CLASS = "dd-dock-left";
+        private const string DOCK_RIGHT_CLASS = "dd-dock-right";
 
         [SerializeField] private UIDocument _document;
 
@@ -62,6 +64,7 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
 
         private DebugTrigger _triggerKind = DebugTrigger.Button;
         private DebugCorner _corner = DebugCorner.BottomRight;
+        private DebugDock _dock = DebugDock.FullScreen;
         private float _bottomInset;
         private float _triggerMargin;
         private float _tripleTapWindowSeconds;
@@ -144,6 +147,23 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             _triggerLabel.text = _triggerLabelText;
             _triggerLabel.style.display = config.Trigger == DebugTrigger.Button ? DisplayStyle.Flex : DisplayStyle.None;
             RefreshTriggerVisibility();
+        }
+
+        /// <summary>
+        /// Covers the screen, or docks the open panel to an edge at the layout's width - never wider
+        /// than the screen - with a hairline where it meets the game.
+        /// </summary>
+        public void ApplyLayout(DebugLayoutCVO layout)
+        {
+            if (!_built || layout == null) return;
+
+            _dock = layout.Dock;
+            _panel.EnableInClassList(DOCK_LEFT_CLASS, _dock == DebugDock.Left);
+            _panel.EnableInClassList(DOCK_RIGHT_CLASS, _dock == DebugDock.Right);
+            _panel.style.width = _dock == DebugDock.FullScreen ? new StyleLength(StyleKeyword.Null) : new StyleLength(layout.DockWidth);
+
+            _appliedSafeArea = new Rect(-1f, -1f, 0f, 0f);
+            ApplySafeArea();
         }
 
         public void SetErrorBadge(int unread)
@@ -366,10 +386,11 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             float bottom = Mathf.Max(0f, size.y - bottomRight.y) + _bottomInset;
 
             // The panel keeps the whole screen and pads its content, so the strips a notch or a
-            // rounded corner takes are covered rather than left showing the game through them.
-            _panel.style.paddingLeft = left;
+            // rounded corner takes are covered rather than left showing the game through them. A
+            // docked panel pads only the screen's edges it stands on; its inner edge faces the game.
+            _panel.style.paddingLeft = _dock == DebugDock.Right ? 0f : left;
             _panel.style.paddingTop = top;
-            _panel.style.paddingRight = right;
+            _panel.style.paddingRight = _dock == DebugDock.Left ? 0f : right;
             _panel.style.paddingBottom = bottom;
 
             // The pill sits in its corner, a finger's width in from the same insets. An invisible

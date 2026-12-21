@@ -39,6 +39,9 @@ namespace Modules.DeviceDebuggerModule.Models
         /// <summary>Moves on every SetOptions, so the view repaints only when discovery changed something.</summary>
         int OptionsVersion { get; }
 
+        /// <summary>The config's layout for this device, chosen at Setup; covering the screen until then.</summary>
+        DebugLayoutCVO Layout { get; }
+
         void AddLog(ConsoleLog log);
 
         void SetCapturing(bool on);
@@ -53,6 +56,8 @@ namespace Modules.DeviceDebuggerModule.Models
         void SetCommandOptionTypes(List<Type> types);
 
         void SetInfo(List<InfoRowVO> rows);
+
+        void SetLayout(DebugLayoutCVO layout);
 
         /// <summary>
         /// The debugger's own signal for a step option, one per option key for the Root's life - a

@@ -25,5 +25,8 @@ namespace Modules.DeviceDebuggerModule.Data.ValueObjects
         public DebugTab ActiveTab;
         public bool IsOpen;
         public int OptionsVersion;
+
+        /// <summary>How the panel stands on this device: covering the screen or docked to an edge.</summary>
+        public DebugLayoutCVO Layout;
     }
 }

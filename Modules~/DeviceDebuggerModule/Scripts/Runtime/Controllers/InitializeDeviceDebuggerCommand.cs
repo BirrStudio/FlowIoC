@@ -8,14 +8,16 @@ using Modules.DeviceDebuggerModule.Data.ValueObjects;
 using Modules.DeviceDebuggerModule.Models;
 using Modules.DeviceDebuggerModule.RootsContexts;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Modules.DeviceDebuggerModule.Controllers
 {
     /// <summary>
     /// Runs from Setup. In a development build or the Editor the panel child under the Root is
     /// switched on - it is authored inactive, so its view registers only now, after every Root
-    /// has bound - and the Info rows are read. In a release build the panel is destroyed and the
-    /// Root stays with a service that answers "not available".
+    /// has bound - the Info rows are read, and the layout's panel settings, when it names any,
+    /// go on the panel's document before it builds. In a release build the panel is destroyed and
+    /// the Root stays with a service that answers "not available".
     /// </summary>
     internal class InitializeDeviceDebuggerCommand : Command
     {
@@ -43,6 +45,10 @@ namespace Modules.DeviceDebuggerModule.Controllers
             }
 
             _model.SetInfo(_functionProvider.Call<ReadDeviceInfoFunction>().ExecuteAndGetResult<List<InfoRowVO>>());
+
+            PanelSettings settings = _model.Layout.PanelSettings;
+            if (settings != null && panel.TryGetComponent(out UIDocument document)) document.panelSettings = settings;
+
             panel.gameObject.SetActive(true);
         }
     }

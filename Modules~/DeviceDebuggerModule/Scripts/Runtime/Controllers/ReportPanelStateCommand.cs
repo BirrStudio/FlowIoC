@@ -28,7 +28,8 @@ namespace Modules.DeviceDebuggerModule.Controllers
                 Channels = FlowLogger.Channels.All,
                 ActiveTab = _model.ActiveTab,
                 IsOpen = _model.IsOpen,
-                OptionsVersion = _model.OptionsVersion
+                OptionsVersion = _model.OptionsVersion,
+                Layout = _model.Layout
             });
         }
     }

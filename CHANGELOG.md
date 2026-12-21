@@ -5,6 +5,14 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Device Debugger: CD_DeviceDebugger.HandheldLayout and DesktopLayout, one for phones and tablets and one for desktops and consoles. Each docks the open panel to the left or the right edge at a width, so a game plays on beside it, and names the panel settings to draw with. ChooseLayoutCommand picks one for the device, the Device Simulator included. Both default to covering the screen, as before.
+- Device Debugger: DeviceDebuggerPanelSettings_ScreenHeight sizes the panel by the screen's height, readable on a monitor or a TV, where the shipped physical-size settings draw a unit as 0.6 to 0.9 px.
+- Modules: Device Debugger 1.6.0.
+
 ## [1.48.4] - 2026-12-20
 
 ### Fixed

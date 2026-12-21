@@ -72,6 +72,23 @@
     flex-direction: column;
 }
 
+/* Docked to one edge, so a game on a wide screen plays on beside it: the layout gives the width,
+   never more than the screen, and a hairline marks where the panel meets the game. */
+
+.dd-panel.dd-dock-left {
+    right: auto;
+    max-width: 100%;
+    border-right-width: 1px;
+    border-right-color: rgba(255, 255, 255, 0.12);
+}
+
+.dd-panel.dd-dock-right {
+    left: auto;
+    max-width: 100%;
+    border-left-width: 1px;
+    border-left-color: rgba(255, 255, 255, 0.12);
+}
+
 .dd-bar {
     flex-direction: row;
     align-items: stretch;
