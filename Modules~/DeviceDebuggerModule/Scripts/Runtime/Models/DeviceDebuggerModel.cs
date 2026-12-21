@@ -11,6 +11,7 @@ using Modules.DeviceDebuggerModule.Entities;
 using Modules.DeviceDebuggerModule.Enums;
 using Modules.DeviceDebuggerModule.RootsContexts;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace Modules.DeviceDebuggerModule.Models
 {
@@ -42,6 +43,8 @@ namespace Modules.DeviceDebuggerModule.Models
 
         public bool IsOpen { get; private set; }
 
+        public bool IsTyping { get; private set; }
+
         public DebugTab ActiveTab { get; private set; } = DebugTab.Console;
 
         public IReadOnlyList<DebugOptionVO> Options => _options;
@@ -53,6 +56,8 @@ namespace Modules.DeviceDebuggerModule.Models
         public IReadOnlyList<InfoRowVO> Info => _info;
 
         public int OptionsVersion { get; private set; }
+
+        public UIDocument Document { get; private set; }
 
         public DeviceDebuggerModel()
         {
@@ -74,6 +79,8 @@ namespace Modules.DeviceDebuggerModule.Models
         public void SetCapturing(bool on) => IsCapturing = on;
 
         public void SetOpen(bool open) => IsOpen = open;
+
+        public void SetTyping(bool typing) => IsTyping = typing;
 
         public void SetActiveTab(DebugTab tab)
         {
@@ -101,6 +108,8 @@ namespace Modules.DeviceDebuggerModule.Models
 
             if (rows != null) _info.AddRange(rows);
         }
+
+        public void SetDocument(UIDocument document) => Document = document;
 
         public Signal TriggerFor(string optionKey, string label, out bool created)
         {

@@ -6,6 +6,7 @@ using Modules.DeviceDebuggerModule.Data.UnityObjects;
 using Modules.DeviceDebuggerModule.Data.ValueObjects;
 using Modules.DeviceDebuggerModule.Entities;
 using Modules.DeviceDebuggerModule.Enums;
+using UnityEngine.UIElements;
 
 namespace Modules.DeviceDebuggerModule.Models
 {
@@ -24,6 +25,9 @@ namespace Modules.DeviceDebuggerModule.Models
 
         bool IsOpen { get; }
 
+        /// <summary>Whether the keyboard's focus is in one of the panel's text inputs.</summary>
+        bool IsTyping { get; }
+
         /// <summary>Never Last; Console until a tab is chosen.</summary>
         DebugTab ActiveTab { get; }
 
@@ -39,11 +43,16 @@ namespace Modules.DeviceDebuggerModule.Models
         /// <summary>Moves on every SetOptions, so the view repaints only when discovery changed something.</summary>
         int OptionsVersion { get; }
 
+        /// <summary>The panel's UIDocument from Setup on; null in a release build, which has no panel.</summary>
+        UIDocument Document { get; }
+
         void AddLog(ConsoleLog log);
 
         void SetCapturing(bool on);
 
         void SetOpen(bool open);
+
+        void SetTyping(bool typing);
 
         /// <summary>Last keeps the current tab.</summary>
         void SetActiveTab(DebugTab tab);
@@ -53,6 +62,8 @@ namespace Modules.DeviceDebuggerModule.Models
         void SetCommandOptionTypes(List<Type> types);
 
         void SetInfo(List<InfoRowVO> rows);
+
+        void SetDocument(UIDocument document);
 
         /// <summary>
         /// The debugger's own signal for a step option, one per option key for the Root's life - a
