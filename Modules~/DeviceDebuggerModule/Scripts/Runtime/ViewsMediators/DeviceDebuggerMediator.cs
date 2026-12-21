@@ -52,6 +52,7 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             _view.OnCopyDetailTapped += CopyDetailTapped;
             _view.OnCopyInfoTapped += CopyInfoTapped;
             _view.OnLogSelected += LogSelected;
+            _view.OnTypingChanged += TypingChanged;
             _view.OnTick += Tick;
 
             _signals.PanelStateChanged.AddListener(PanelStateChanged);
@@ -73,6 +74,7 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             _view.OnCopyDetailTapped -= CopyDetailTapped;
             _view.OnCopyInfoTapped -= CopyInfoTapped;
             _view.OnLogSelected -= LogSelected;
+            _view.OnTypingChanged -= TypingChanged;
             _view.OnTick -= Tick;
 
             _signals.PanelStateChanged.RemoveListener(PanelStateChanged);
@@ -101,6 +103,8 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         private void CopyDetailTapped(ConsoleLog row) => _signals.CopyLog.Dispatch(row);
 
         private void CopyInfoTapped() => _signals.CopyInfo.Dispatch();
+
+        private void TypingChanged(bool typing) => _signals.SetTyping.Dispatch(typing);
 
         private void FilterChanged()
         {

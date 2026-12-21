@@ -42,6 +42,7 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         public event Action<ConsoleLog> OnCopyDetailTapped;
         public event Action OnCopyInfoTapped;
         public event Action<ConsoleLog> OnLogSelected;
+        public event Action<bool> OnTypingChanged;
         public event Action<float> OnTick;
 
         private VisualElement _root;
@@ -72,6 +73,8 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         private Rect _appliedSafeArea = new(-1f, -1f, 0f, 0f);
         private readonly TripleTapCounter _tapCounter = new();
         private readonly ScreenPresses _presses = new();
+        private IPanel _watchedPanel;
+        private bool _typing;
         private bool _built;
 
         /// <summary>What the Console shows; the painter owns it, the mediator reads it.</summary>
@@ -92,6 +95,8 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
 
         private void OnDisable()
         {
+            StopWatchingPanel();
+
             if (!_built) return;
 
             _trigger.UnregisterCallback<PointerUpEvent>(TriggerPressed);
@@ -107,6 +112,8 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
             if (_built && _appliedSafeArea != Screen.safeArea) ApplySafeArea();
 
             if (_built) CountZoneTaps();
+
+            if (_built) WatchPanel();
 
             OnTick?.Invoke(Time.unscaledDeltaTime);
         }
@@ -175,6 +182,8 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
         public void ShowPanel(bool open)
         {
             if (!_built) return;
+
+            if (!open) LetGo();
 
             _panel.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
             _trigger.style.display = open ? DisplayStyle.None : DisplayStyle.Flex;
@@ -324,6 +333,99 @@ namespace Modules.DeviceDebuggerModule.ViewsMediators
                 if (_tapCounter.Press(point, _trigger.worldBound, Time.unscaledTime, _tripleTapWindowSeconds))
                     OnTriggerTapped?.Invoke();
             }
+        }
+
+        /// <summary>
+        /// Hooks the panel's tree once the panel exists, and again if UI Toolkit gives the document
+        /// another: its navigation is dropped and its focus watched.
+        /// </summary>
+        private void WatchPanel()
+        {
+            IPanel panel = _root.panel;
+
+            if (panel == _watchedPanel) return;
+
+            StopWatchingPanel();
+
+            if (panel == null) return;
+
+            panel.visualTree.RegisterCallback<NavigationMoveEvent>(DropNavigation, TrickleDown.TrickleDown);
+            panel.visualTree.RegisterCallback<NavigationSubmitEvent>(DropNavigation, TrickleDown.TrickleDown);
+            panel.visualTree.RegisterCallback<FocusInEvent>(FocusEntered, TrickleDown.TrickleDown);
+            panel.visualTree.RegisterCallback<FocusOutEvent>(FocusLeft, TrickleDown.TrickleDown);
+            _watchedPanel = panel;
+        }
+
+        private void StopWatchingPanel()
+        {
+            if (_watchedPanel == null) return;
+
+            _watchedPanel.visualTree.UnregisterCallback<NavigationMoveEvent>(DropNavigation, TrickleDown.TrickleDown);
+            _watchedPanel.visualTree.UnregisterCallback<NavigationSubmitEvent>(DropNavigation, TrickleDown.TrickleDown);
+            _watchedPanel.visualTree.UnregisterCallback<FocusInEvent>(FocusEntered, TrickleDown.TrickleDown);
+            _watchedPanel.visualTree.UnregisterCallback<FocusOutEvent>(FocusLeft, TrickleDown.TrickleDown);
+            _watchedPanel = null;
+
+            // The focus events stop with the hook, so the Model hears now that nothing is typed in:
+            // a panel switched off mid-word would otherwise leave IsTyping true and the game deaf.
+            SetTyping(false);
+        }
+
+        /// <summary>
+        /// The keyboard and the pad are the game's, which plays on under the panel or beside it. UI
+        /// Toolkit would walk the rows with the arrow keys and press the last one clicked again with
+        /// Enter, or with Space where the game's input binds it to submit - often its jump or dodge,
+        /// so a row ran again on every jump. The panel's tree drops both kinds of
+        /// navigation before any row sees them; typing into a field is not navigation and goes on.
+        /// </summary>
+        private void DropNavigation(EventBase navigation)
+        {
+            navigation.StopPropagation();
+            _watchedPanel?.focusController.IgnoreEvent(navigation);
+        }
+
+        /// <summary>
+        /// Watched as it trickles down, where the event still names the element that took the focus:
+        /// the focus controller names a slider when its number field has it.
+        /// </summary>
+        private void FocusEntered(FocusInEvent focus) => SetTyping(IsTextInput(focus.target as VisualElement));
+
+        private void FocusLeft(FocusOutEvent focus) => SetTyping(false);
+
+        private static bool IsTextInput(VisualElement element)
+        {
+            for (; element != null; element = element.parent)
+            {
+                if (element.ClassListContains(TextInputBaseField<string>.ussClassName)) return true;
+            }
+
+            return false;
+        }
+
+        private void SetTyping(bool typing)
+        {
+            if (typing == _typing) return;
+
+            _typing = typing;
+            OnTypingChanged?.Invoke(typing);
+        }
+
+        /// <summary>
+        /// Ends what the tester left under way as the panel closes: a list one of its rows opened,
+        /// which UI Toolkit draws over the whole screen and would leave over the game, and the
+        /// focus, so nothing of the panel keeps the keyboard.
+        /// </summary>
+        private void LetGo()
+        {
+            if (_root.panel?.focusController.focusedElement is not VisualElement focused) return;
+
+            using (NavigationCancelEvent cancel = NavigationCancelEvent.GetPooled())
+            {
+                cancel.target = focused;
+                focused.SendEvent(cancel);
+            }
+
+            focused.Blur();
         }
 
         /// <summary>

@@ -71,6 +71,8 @@ namespace Modules.DeviceDebuggerModule.RootsContexts
             CommandBinder.Bind(_internalSignals.CopyLog).ToSequence<CopyLogCommand>();
 
             CommandBinder.Bind(_internalSignals.CopyInfo).ToSequence<CopyInfoCommand>();
+
+            CommandBinder.Bind(_internalSignals.SetTyping).ToSequence<SetTypingCommand>();
         }
 
         public override void Setup()

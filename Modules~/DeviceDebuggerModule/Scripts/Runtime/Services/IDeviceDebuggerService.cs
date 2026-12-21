@@ -1,4 +1,5 @@
 using Modules.DeviceDebuggerModule.Enums;
+using UnityEngine;
 
 namespace Modules.DeviceDebuggerModule.Services
 {
@@ -15,6 +16,23 @@ namespace Modules.DeviceDebuggerModule.Services
         bool IsAvailable { get; }
 
         bool IsOpen { get; }
+
+        /// <summary>
+        /// Whether one of the panel's text fields is being typed in. The game's input never stops
+        /// for the panel, so a game that reads the keyboard leaves its keys alone meanwhile, or a
+        /// WASD typed into the search walks the character. False in a release build.
+        /// </summary>
+        bool IsTyping { get; }
+
+        /// <summary>
+        /// Whether a point on the screen - pixels from the bottom left, the way Input System pointers
+        /// and Input.mousePosition give it - is over anything of the panel: the open panel, a list
+        /// one of its rows opened, the drawn trigger or the error badge. A tap on the panel reaches
+        /// the game's own input too, so a game that plays on under or beside it asks this where a
+        /// press begins, and leaves a press that began on the panel to the panel until its release.
+        /// False in a release build.
+        /// </summary>
+        bool IsPointerOverPanel(Vector2 screenPosition);
 
         /// <summary>Opens on the tab that was open before, or the Console when an error waits unread.</summary>
         void Show();

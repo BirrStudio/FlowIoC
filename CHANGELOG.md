@@ -5,6 +5,18 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Device Debugger: IDeviceDebuggerService.IsPointerOverPanel and IsTyping, so a game that plays on under the panel or beside it keeps the panel's presses and typing out of its own input.
+- Modules: Device Debugger 1.6.0.
+
+### Fixed
+
+- Device Debugger: closing the panel closes a list one of its rows had open; the list stayed over the game.
+- Device Debugger: the arrow keys no longer walk the rows, and Enter, or Space where the game's input binds it to submit, no longer presses the last row clicked again.
+
 ## [1.48.4] - 2026-12-20
 
 ### Fixed

@@ -1,9 +1,11 @@
 using FlowIoC.BaseModule.Constructables;
 using FlowIoC.BaseModule.Injectable.Attributes;
 using Modules.DeviceDebuggerModule.Constants;
+using Modules.DeviceDebuggerModule.Entities;
 using Modules.DeviceDebuggerModule.Enums;
 using Modules.DeviceDebuggerModule.Models;
 using Modules.DeviceDebuggerModule.Signals;
+using UnityEngine;
 
 namespace Modules.DeviceDebuggerModule.Services
 {
@@ -12,12 +14,16 @@ namespace Modules.DeviceDebuggerModule.Services
     /// step the Flow Console shows and the decisions - which tab, whether the panel exists in this
     /// build - are taken in a Command. PostConstruct starts the log capture: it runs during the
     /// module's own binding pass, so every Root bound after this one has its binding lines in
-    /// the ring, and a boot that fails on the phone is readable without a cable.
+    /// the ring, and a boot that fails on the phone is readable without a cable. What a game asks
+    /// about its input is read, not decided: whether a field is typed in, as the Model keeps it,
+    /// and whether a point is over the panel, picked from the panel's document.
     /// </summary>
     public class DeviceDebuggerService : IDeviceDebuggerService, IConstructable
     {
         [Inject] private IDeviceDebuggerModel _model { get; set; }
         [InjectSignal] private DeviceDebuggerInternalSignals _signals { get; set; }
+
+        private readonly PanelPointer _pointer = new();
 
         public bool IsPostConstructed { get; set; }
 
@@ -26,6 +32,10 @@ namespace Modules.DeviceDebuggerModule.Services
         public bool IsAvailable => DeviceDebuggerConstants.IsAvailable;
 
         public bool IsOpen => _model.IsOpen;
+
+        public bool IsTyping => _model.IsTyping;
+
+        public bool IsPointerOverPanel(Vector2 screenPosition) => _pointer.IsOver(_model.Document, screenPosition);
 
         public void PostConstruct() => _signals.StartCapture.Dispatch();
 

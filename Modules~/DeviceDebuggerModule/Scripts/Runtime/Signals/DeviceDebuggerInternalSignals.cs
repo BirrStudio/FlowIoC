@@ -41,6 +41,9 @@ namespace Modules.DeviceDebuggerModule.Signals
 
         public Signal CopyInfo = new();
 
+        /// <summary>The keyboard's focus went into one of the panel's text inputs (true) or left it (false).</summary>
+        public Signal<bool> SetTyping = new();
+
         /// <summary>The mediator asks when its view registers; the answer is PanelStateChanged.</summary>
         public Signal RequestPanelState = new();
 
