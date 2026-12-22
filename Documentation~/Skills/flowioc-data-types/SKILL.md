@@ -134,8 +134,8 @@ public class ShowMatchResultCommand : Command
   `Behaviour`, not a MonoBehaviour, and cannot be filed (CS0311); and no module shares a canvas for
   overlays at all - an overlay canvas exists only through the ScreenManager.
 
-A Mediator injects nothing but its View, so a screen that needs shared data dispatches, and a
-Command reads it.
+A Mediator injects nothing but its View, so shared data reaches a screen through a Command that reads
+it: the one that opened the screen, or the one a click on it dispatched.
 
 The module's own two slots - Scriptable Map and Mono Map - are read by its Model off the adapter
 in `PostConstruct`, and a Command asks the Model; a Command never reaches for the adapter.

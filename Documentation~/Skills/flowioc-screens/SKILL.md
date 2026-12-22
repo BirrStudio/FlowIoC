@@ -1,6 +1,6 @@
 ---
 name: flowioc-screens
-description: Use when adding or changing a UI screen in a FlowIoC Unity project - writing a screen module's context and ScreenCVO, opening a screen and filling it, updating one that is already open, closing it, guarding a screen's Mediator, writing a show or hide animation, or working out why a screen opens empty, opens twice, or has dead buttons.
+description: Use when adding or changing a UI screen in a FlowIoC Unity project - writing a screen module's context and ScreenCVO, opening a screen and filling it, updating one that is already open, closing it, guarding a screen's Mediator, writing a show or hide animation, drawing UI over something in the world, or working out why a screen opens empty, opens twice, or has dead buttons.
 ---
 
 # FlowIoC Screens
@@ -310,6 +310,25 @@ changed.
 **Outgoing** for what leaves the screen module, the **internal** holder for what stays. Paging
 between the maps on a match board is the screen's own business and never crosses a Connector;
 playing one of them leaves.
+
+## UI over something in the world, and UI that keeps moving
+
+Outside a test scene, an overlay canvas exists only through the ScreenManager, so a module with no
+screen never reaches a canvas. UI that stands over something in the world - an emote over a head, a bar
+over a unit - is drawn by a screen of the module that owns the object: the module registers the object's
+Transform with `IWorldPointerService` on a channel and sends it requests, and the screen registers as
+that channel's display. The world side never creates UI and never learns whether a request was applied.
+
+**UI that keeps moving sits on a ScreenManager layer with a canvas of its own.** That is motion lasting
+as long as the UI is up - a pointer following a unit all match, a bar over a head - and a moving element
+rebuilds its whole canvas every frame it moves. The game gives the layer it sets aside for it -
+`Layer_3` by convention - a Canvas and a GraphicRaycaster as overrides on its scene's ScreenManager
+instance. The shipped prefab stays one canvas; which layer gets its own is the game's decision. A layer
+still holds one screen, so two screens of moving UI up at the same time take two such layers.
+
+**An animation that plays and stops is not moving UI** - a screen's show or hide, a one-second pop: it
+stays on its screen's layer and needs no canvas, and a layer without one is not a finding to report or
+a caveat to repeat.
 
 ## A screen that must be up before Addressables is
 

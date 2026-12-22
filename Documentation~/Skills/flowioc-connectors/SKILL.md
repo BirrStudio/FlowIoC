@@ -64,6 +64,18 @@ public class HeroConnectorSubContext : Context
     private void OutgoingSignals() =>
         _playerProfileSignals.Outgoing.CurrencyChanged
             .Connect(_heroSignals.Incoming.CurrencyChanged);
+
+    public override void DestroyContext()
+    {
+        UnbindIncomingSignals();
+        UnbindOutgoingSignals();
+
+        base.DestroyContext();
+    }
+
+    private void UnbindIncomingSignals() => _heroSignals.Outgoing.DecreaseCurrency.Disconnect();
+
+    private void UnbindOutgoingSignals() => _playerProfileSignals.Outgoing.CurrencyChanged.Disconnect();
 }
 ```
 
@@ -92,7 +104,8 @@ initialise after the modules it wires, and breaks silently the day the scene is 
   `CameraConnectorSubContext`, not `MainCameraConnectorSubContext`. The Connector already sits in
   the application's main flow, so naming the pair repeats it.
 - Split the wiring into `IncomingSignals()` and `OutgoingSignals()` so a reader sees at a
-  glance what arrives and what leaves.
+  glance what arrives and what leaves, and undo it in `DestroyContext` with
+  `UnbindIncomingSignals()` and `UnbindOutgoingSignals()`.
 - Hold each holder in a private field named after the module: `_heroSignals`.
 
 ## Connecting

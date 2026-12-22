@@ -481,10 +481,10 @@ Bind these rather than writing your own.
 
 - **A retained Command with a path that resolves nothing.** The group hangs for ever; a warning
   names the Command after 10 seconds.
-- **A Command that waits without retaining.** It is back in its pool as soon as `Execute` returns,
-  and a pooled Command holds none of its injections in the Editor: its hook or delayed call throws a
-  `NullReferenceException` and a warning names the Command. Code after its own `Release()` is on a
-  pooled instance too - read what it needs into a local first.
+- **A Command that waits without retaining.** It is back in its pool as soon as `Execute` returns, and
+  in the Editor and a Development Build a pooled Command holds none of its injections: its hook or
+  delayed call throws a `NullReferenceException` and a warning names the Command. Code after its own
+  `Release()` is on a pooled instance too - read what it needs into a local first.
 - **A field instead of a property** under `[Inject]`, `[InjectSignal]` or `[SignalParam]`. Skipped
   without a word; null at runtime.
 - **Expecting the signal's payload in `Execute`.** It arrives through `[SignalParam]`; a
@@ -539,9 +539,16 @@ return logs.Count + "\n" + new FlowIoC.Editor.Console.FlowConsoleExport().ToText
 ```
 
 The first line of the answer is the `since` for the next read. A module's channel is its folder
-name; the framework's own are `Signal`, `Command`, `Injection`, `Context`, `Screen`, `Pool` and
-`Asset`. Do not switch *Mirror into Unity's console* on instead: it floods Unity's console with
-every line, and it is the developer's own setting.
+name, and a test module's files log on the module they test; the framework's own channels are `Signal`,
+`Command`, `Injection`, `Context`, `Screen`, `Pool` and `Asset`. Do not switch *Mirror into Unity's
+console* on instead: it floods Unity's console with every line, and it is the developer's own setting.
+
+**On a device** a player mirrors only warnings and errors, so an agent testing a Development Build
+starts it with `adb shell "am start -n <package>/<activity> -e unity '-flowioc-logcat'"` - quoted, or
+`am` reads the `-f` itself - and reads the plain rows with `adb logcat -s Unity`; no rebuild is needed.
+The activity is `com.unity3d.player.UnityPlayerGameActivity` or
+`com.unity3d.player.UnityPlayerActivity`: `adb shell cmd package resolve-activity --brief <package>`
+names it.
 
 Unity driven from a terminal is not the focused window, and a project whose *Run In Background* is
 off stops advancing frames there: `Time.frameCount` stays put, the Game view is never drawn, and a
