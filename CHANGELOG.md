@@ -5,6 +5,17 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Agent rules: the block every session reads is 548 lines rather than 665, 26% less text. Each rule keeps a short form there, grouped under headings; its reasons, examples and failure modes are in the skill for that kind of work, which the block says to read first.
+- Agent skills: scaffolding covers a module's sample and its unit tests, screens the UI over something in the world and the UI that keeps moving, controllers a flow read from a device, connectors how a Connector undoes its wiring.
+
+### Fixed
+
+- Agent skills: a pooled Command loses its injections in a Development Build too, not only in the Editor; shared data reaches a screen through the Command that opened it, or the one a click dispatched.
+
 ## [1.48.4] - 2026-12-20
 
 ### Fixed

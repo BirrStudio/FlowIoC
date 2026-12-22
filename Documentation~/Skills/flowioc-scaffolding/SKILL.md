@@ -1,6 +1,6 @@
 ---
 name: flowioc-scaffolding
-description: Use when creating, extending or deleting a module in a FlowIoC Unity project - a new main, screen or test module, a Shared or Signals assembly on a module that already exists, which folder a module's public and internal signal holder each lives in and which of the two carries Incoming and Outgoing, generating the files for a Model or a View, or when namespaces and .csproj.DotSettings need rebuilding after any of that.
+description: Use when creating, extending or deleting a module in a FlowIoC Unity project - a new main, screen or test module, a Shared or Signals assembly on a module that already exists, which folder a module's public and internal signal holder each lives in and which of the two carries Incoming and Outgoing, generating the files for a Model or a View, a module's sample or its unit tests, or when namespaces and .csproj.DotSettings need rebuilding after any of that.
 ---
 
 # FlowIoC Scaffolding
@@ -80,7 +80,7 @@ Decide the rest before pressing Create:
 | `Systems` | ticked for you by **Role = System**. The module wants a surface - one injection instead of eight, or a chained list of what is available. A System needs no `System.cs`, so untick it for a module whose work is followed through its Context's command flow |
 | `Constants`, `Enums` | the module has either |
 | `Scenes`, `Resources`, `Art`, `Scriptables` | the module owns assets of that kind |
-| `Shared` | the module publishes data other modules read. Starts unticked. The public signal holder is **not** in here - that lives in `Scripts/Signals/`, which is a tick of its own |
+| `Shared` | the module publishes data other modules read. Starts unticked, because a module pays for that assembly on the day it actually publishes something, and is not offered to a test module. The public signal holder is **not** in here - that lives in `Scripts/Signals/`, which is a tick of its own |
 | `Signals` | the module has a public surface. Starts **ticked**, forced on for a screen module, not offered to a test module. Untick it for a Service that answers its caller rather than announcing, and for a Connector, which owns no signals at all |
 | `zSubModules`, `zTestModules`, `zScreenModules` | other modules will hang under this one |
 
@@ -215,7 +215,10 @@ genType.GetMethod("CreateModuleStructure",
 ```
 
 All fourteen arguments go in: `Invoke` fills no optional parameter on its own, and a shorter list
-is a `TargetParameterCountException` before anything runs.
+is a `TargetParameterCountException` before anything runs. Copy the call from here each time, even if
+you read it earlier in the session: one rebuilt from the package source or from a summary of an
+earlier one gets a field where there is a property, or a setting the window would have filled, and
+leaves a module half made.
 
 **The name is the bare one, for a Test or a Screen module too.** The generator appends the type's
 suffix - `"Player"` with type Test is `PlayerTestModule`, with type Screen `PlayerScreenModule` -
@@ -321,7 +324,8 @@ Then, for the module you just made:
   context is listed on the test Root in its test module's scene.
 - **Inside a test module, assets go under `Editor/`.** `Prefabs`, `Resources`, `Scriptables` and
   `Art` of a test module or a test screen sit in its `Editor/` folder; Module Scanner moves one left
-  at the root. A folder holding Addressables entries stays at the root: Addressables takes no
+  at the root. `Scenes/` and `Scripts/` stay at the root, every script wrapped in
+  `#if UNITY_EDITOR`, and so does a folder holding Addressables entries: Addressables takes no
   asset from an Editor folder.
 - **A test module of your own.** Made through the generator too, so it carries the mandatory
   folders; a test module copied or written by hand is the one the scanner finds a folder short.
@@ -335,6 +339,28 @@ Then, for the module you just made:
   (`SD_Player_Test` in the test module's `Scriptables/`, filed in place of the original, with
   `IsTest` ticked on `LocalSaveServiceRoot`), never a field on the test Root; the data-types skill
   has the whole of it. Then press Play in that scene.
+
+## A module's sample, and its unit tests
+
+What a module hands the reader is the scene its test module runs, already built, so installing the
+module is the only step there is. That holds for the modules FlowIoC ships and for the ones a game
+writes.
+
+**Unit tests live outside the module.** There is no assembly of tests under a module's `Scripts/`: the
+shape `Create Module` writes has no `Tests` folder, and adding one gives the module a second assembly
+nothing else in the project has. A game that wants unit tests for its own modules writes them in a test
+assembly of its own outside every module folder, such as `Assets/Tests/`, referencing the modules'
+assemblies. FlowIoC itself and the ready-made modules it installs are not tested from a game: they are
+tested where they are made, and a copy of such a test breaks the day the module updates.
+
+**A versioned module's test module stays as it shipped.** A module installed from the Module Library
+whose card carries a `Version:` line - a Service such as ResourceFly or Haptic, or any other module the
+package keeps updating - shows its sample in the package's own look. A game does not restyle that
+module's test scene or test screens - not their font, colours or sprites: the change buys nothing, and
+every update then asks about each file it touched. A game's own font goes into `TMP Settings` as the
+Default Font Asset and onto the game's own screens, and TMP Essentials' `LiberationSans SDF`, which a
+shipped sample names, may be moved but stays in the project. An install-once module - `Update: never`
+on its card, like Main or BotBar - is the game's to rewrite, its test module included.
 
 ## A panel a module ships
 
