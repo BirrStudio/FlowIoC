@@ -3,6 +3,7 @@ using FlowIoC.BaseModule.Injectable.Attributes;
 using FlowIoC.ConsoleModule;
 using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Models;
+using Modules.AdsModule.Shared.Enums;
 
 namespace Modules.AdsModule.Controllers
 {
@@ -17,9 +18,11 @@ namespace Modules.AdsModule.Controllers
         {
             ShowVO current = _model.Current;
 
-            if (current == null)
+            // A network may report the reward after the close: that show is already answered, and an
+            // interstitial opened since has earned nothing.
+            if (current == null || current.Format != AdFormat.Rewarded)
             {
-                FlowLogger.Log($"Reward earned - {_reward} with no show in progress; ignored.");
+                FlowLogger.Log($"Reward earned - {_reward} with no rewarded show in progress; ignored.");
                 return;
             }
 

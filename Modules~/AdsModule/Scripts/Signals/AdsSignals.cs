@@ -21,12 +21,12 @@ namespace Modules.AdsModule.Signals
         /// <summary>An ad is on screen: format and placement. Pause the game, mute the audio.</summary>
         public Signal<AdFormat, string> Opened = new();
 
-        /// <summary>The ad left the screen: format and placement. Whoever asked has already been answered.</summary>
+        /// <summary>The ad left the screen: format and placement. After RewardGranted when the reward was earned, before the asker is answered.</summary>
         public Signal<AdFormat, string> Closed = new();
 
         /// <summary>
         /// A rewarded ad was watched to its reward: the placement. Once per show, at its close,
-        /// just before the asker hears Rewarded. What a game counts rewarded views from.
+        /// before Closed and before the asker hears Rewarded. What a game counts rewarded views from.
         /// </summary>
         public Signal<string> RewardGranted = new();
 
