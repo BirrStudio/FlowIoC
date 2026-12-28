@@ -4,6 +4,7 @@ using FlowIoC.ConsoleModule;
 using Modules.AdsModule.Data.ValueObjects;
 using Modules.AdsModule.Models;
 using Modules.AdsModule.Shared.Enums;
+using UnityEngine;
 
 namespace Modules.AdsModule.Controllers
 {
@@ -18,11 +19,12 @@ namespace Modules.AdsModule.Controllers
         {
             ShowVO current = _model.Current;
 
-            // A network may report the reward after the close: that show is already answered, and an
-            // interstitial opened since has earned nothing.
+            // Later than the wait after a close: that show is already answered, and an interstitial
+            // opened since has earned nothing. The time says how much longer the wait had to be.
             if (current == null || current.Format != AdFormat.Rewarded)
             {
-                FlowLogger.Log($"Reward earned - {_reward} with no rewarded show in progress; ignored.");
+                FlowLogger.Log($"Reward earned - {_reward} with no rewarded show in progress; ignored. "
+                    + $"The last rewarded ad was answered {Time.realtimeSinceStartup - _model.LastRewardedTime:0.00} s ago.");
                 return;
             }
 

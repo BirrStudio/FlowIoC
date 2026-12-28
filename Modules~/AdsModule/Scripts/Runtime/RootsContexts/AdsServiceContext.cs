@@ -75,7 +75,9 @@ namespace Modules.AdsModule.RootsContexts
 
             CommandBinder.Bind(_signals.RewardEarned).ToSequence<RecordRewardCommand>();
 
-            CommandBinder.Bind(_signals.Closed).ToSequence<FinishShowCommand>();
+            CommandBinder.Bind(_signals.Closed)
+                .ToSequence<WaitForLateRewardCommand>()
+                .ToSequence<FinishShowCommand>();
 
             CommandBinder.Bind(_signals.RevenuePaid).ToSequence<AnnounceRevenueCommand>();
 

@@ -99,7 +99,9 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 "AdsServiceRoot into the scene the game boots from, Initialize Order -85, right behind "
                 + "Analytics. CD_Ads ships filed on its adapter: InitializeOnLaunch (on), "
                 + "InterstitialEnabled (on), InterstitialMinIntervalSeconds (0), CooldownAfterRewardedSeconds (0), "
-                + "MaxInterstitialsPerSession (0, no cap), ShowTimeoutSeconds (10), BannerEnabled (on).");
+                + "MaxInterstitialsPerSession (0, no cap), ShowTimeoutSeconds (10), "
+                + "LateRewardWaitSeconds (0.5, how long a rewarded ad closed without its reward waits for a late one), "
+                + "BannerEnabled (on).");
             painter.Image(_images.Get("AdsRootHierarchy.png"),
                 "AdsServiceRoot in MainScene, in the Services band.");
             painter.Image(_images.Get("AdsRootAdapter.png"),
@@ -239,14 +241,14 @@ namespace FlowIoC.Editor.Help.Pages.Modules
                 + "    void OnDisplayed(AdFormat format);\n"
                 + "    void OnDisplayFailed(AdFormat format, string error);\n"
                 + "    void OnClicked(AdFormat format);\n"
-                + "    void OnRewardEarned(AdRewardVO reward);   // before OnClosed\n"
+                + "    void OnRewardEarned(AdRewardVO reward);   // before OnClosed, or just after\n"
                 + "    void OnClosed(AdFormat format);\n"
                 + "    void OnRevenuePaid(AdRevenueVO revenue);\n"
                 + "}");
             painter.Paragraph(
-                "A provider reports on the main thread and decides nothing. RewardEarned comes before "
-                + "Closed; a plug over an SDK that cannot promise the order holds its Closed until the "
-                + "reward answer has arrived.");
+                "A provider reports on the main thread and decides nothing. A reward reported after "
+                + "Closed still counts within CD_Ads' LateRewardWaitSeconds; a plug over an SDK that needs "
+                + "longer holds its Closed until the reward answer has arrived.");
 
             painter.Separator();
             painter.SubHeading("Your own plug");

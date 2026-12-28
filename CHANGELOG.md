@@ -5,6 +5,13 @@ All notable changes to this package are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.49.0] - 2026-12-28
+
+### Added
+
+- Ads: a rewarded ad that closes before its reward is reported waits up to LateRewardWaitSeconds (CD_Ads, 0.5) for it, so the player is no longer left unpaid. Closed and the answer wait with it after an early close; 0 turns the wait off.
+- Modules: Ads 1.5.0.
+
 ## [1.48.5] - 2026-12-28
 
 ### Fixed

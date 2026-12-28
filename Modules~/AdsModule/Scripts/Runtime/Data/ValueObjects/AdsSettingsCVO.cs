@@ -25,6 +25,9 @@ namespace Modules.AdsModule.Data.ValueObjects
         [Tooltip("Seconds a show may go unanswered before it counts as failed. 0: no timeout.")]
         public float ShowTimeoutSeconds = 10f;
 
+        [Tooltip("Seconds a rewarded ad that closed without its reward waits for a late one before it counts as dismissed. Closed and the answer wait with it. 0: no wait.")]
+        public float LateRewardWaitSeconds = 0.5f;
+
         [Tooltip("Off: no banner is loaded or shown. The value at boot; IAdsService.SetBannerEnabled changes it for the session.")]
         public bool BannerEnabled = true;
     }

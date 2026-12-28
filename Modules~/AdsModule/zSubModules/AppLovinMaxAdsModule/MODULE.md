@@ -34,8 +34,8 @@ AppLovinMaxAdsProvider, CD_AppLovinMaxAds, mediation debugger
   SDK wants a different shape and typed fields refuse a wrong string. A missing filing is the
   framework's error; an empty id for the running store is the provider's, once, at initialize.
 - **One to one onto the listener.** Every MAX callback is handed on as it comes; the module
-  decides. `OnAdReceivedRewardEvent` comes before `OnAdHiddenEvent`, which is the order the
-  listener asks for.
+  decides. MAX's docs do not promise `OnAdReceivedRewardEvent` before `OnAdHiddenEvent`; the
+  module waits `LateRewardWaitSeconds` for one that comes after.
 - **Every MAX event on Unity's main thread.** `MaxSdkBase.InvokeEventsOnUnityMainThread` is set
   before the subscriptions; without it MAX raised revenue events on a background thread, and the
   signal they dispatch ran Commands there (found on Android 16: interstitial revenue was lost).
